@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
+import { playWishlist } from "@/lib/sfx";
 import { useAuth } from "@/context/AuthContext";
 
 type Ctx = {
@@ -64,6 +65,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const toggle = useCallback(
     async (slug: string) => {
       const removing = slugs.includes(slug);
+      playWishlist(!removing);
       const next = removing ? slugs.filter((s) => s !== slug) : [...slugs, slug];
       setSlugs(next);
 

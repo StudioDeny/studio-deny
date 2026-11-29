@@ -276,55 +276,52 @@ export function Navbar() {
         </div>
 
         {/* Mega Menu Dropdown Panel — anchored immediately below navbar at top-full (z-[90]) */}
-        <AnimatePresence>
-          {(() => {
-            const activeCat = megaMenu.find((c) => c.id === openDropdown);
-            if (!activeCat || (activeCat.links.length === 0 && activeCat.products.length === 0)) return null;
-            return (
-              <>
+        {(() => {
+          const activeCat = megaMenu.find((c) => c.id === openDropdown);
+          const showMega = Boolean(activeCat && (activeCat.links.length > 0 || activeCat.products.length > 0));
+          return (
+            <AnimatePresence>
+              {showMega && activeCat && (
                 <motion.div
                   key="mega-menu-backdrop"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
+                  transition={{ duration: 0.18, ease: "easeOut" }}
                   data-overlay
-                  className="fixed inset-x-0 bottom-0 top-[84px] z-[80] bg-black/25 backdrop-blur-[2px] pointer-events-auto"
+                  className="fixed inset-x-0 bottom-0 top-[84px] z-[80] bg-black/20 pointer-events-auto"
                   onClick={() => setOpenDropdown(null)}
                 />
-                {/* Full-width Floating Dropdown Panel Container — z-[90] sits under main bar z-[100] */}
+              )}
+              {showMega && activeCat && (
                 <motion.div
                   key="mega-menu-panel-container"
-                  initial={{ opacity: 0, y: 0 }}
+                  initial={{ opacity: 0, y: shouldReduceMotion ? 0 : -6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 0 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] as const }}
+                  exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -6 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] as const }}
                   onMouseEnter={handleMouseEnterPanel}
                   onMouseLeave={handleMouseLeaveNav}
-                  className="absolute top-full left-0 right-0 w-full z-[90] bg-white border-b border-black/10 overflow-y-auto overscroll-contain min-h-[320px] max-h-[calc(100dvh-var(--topbar-h))]"
+                  className="absolute top-full left-0 right-0 w-full z-[90] bg-white border-b border-black/10 shadow-xl overflow-y-auto overscroll-contain min-h-[300px] max-h-[calc(100dvh-var(--topbar-h))]"
                   data-lenis-prevent
                 >
                   {/* Invisible hover bridge connecting nav tab row to dropdown container */}
                   <div className="absolute -top-4 inset-x-0 h-4 bg-transparent pointer-events-auto" />
 
-                  {/* Smooth category-to-category crossfade transition */}
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                      key={activeCat.id}
-                      initial={{ opacity: 0, x: shouldReduceMotion ? 0 : 8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: shouldReduceMotion ? 0 : -8 }}
-                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] as const }}
-                      className="w-full"
-                    >
-                      <MegaMenuPanel category={activeCat} onNavigate={() => setOpenDropdown(null)} variant="desktop" />
-                    </motion.div>
-                  </AnimatePresence>
+                  <motion.div
+                    key={activeCat.id}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.14, ease: "easeOut" }}
+                    className="w-full"
+                  >
+                    <MegaMenuPanel category={activeCat} onNavigate={() => setOpenDropdown(null)} variant="desktop" />
+                  </motion.div>
                 </motion.div>
-              </>
-            );
-          })()}
-        </AnimatePresence>
+              )}
+            </AnimatePresence>
+          );
+        })()}
 
         {/* Inline search panel — attached to navbar, not full screen */}
         <AnimatePresence>

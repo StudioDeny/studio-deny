@@ -181,7 +181,7 @@ export function CartDrawer() {
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="border-t border-border p-5 space-y-4" style={{ background: "var(--color-muted)" }}>
+          <div className="border-t border-border p-5 space-y-4 bg-white">
             {/* Breakdown */}
             <div className="space-y-2 text-mono" style={{ fontSize: "11px", letterSpacing: "0.15em" }}>
               <div className="flex justify-between text-muted-foreground">

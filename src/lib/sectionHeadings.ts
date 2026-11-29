@@ -10,6 +10,11 @@ type HeadingRow = { heading_text: string; text_color: string | null; eyebrow_tex
 let cache: Record<string, HeadingRow> | null = null;
 let inflight: Promise<Record<string, HeadingRow> | null> | null = null;
 
+export function invalidateSectionHeadingsCache() {
+  cache = null;
+  inflight = null;
+}
+
 export async function loadSectionHeadings(): Promise<Record<string, HeadingRow> | null> {
   if (cache) return cache;
   if (!inflight) {
@@ -44,14 +49,15 @@ export function useSectionHeading(
 
   useEffect(() => {
     let cancelled = false;
+    setValue(resolve(cache?.[key]));
     loadSectionHeadings().then((headings) => {
       if (cancelled) return;
       const row = headings?.[key];
-      if (row) setValue(resolve(row));
+      setValue(resolve(row));
     });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, fallbackText, fallbacks?.eyebrow, fallbacks?.subtitle]);
 
   return value;
 }

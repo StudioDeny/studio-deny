@@ -5,6 +5,7 @@ import { getLoyaltySettings, DEFAULT_LOYALTY_SETTINGS } from "@/lib/settings";
 import { Minus, Plus, Trash2, ArrowRight, ShieldCheck, ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
 import { thumbImage } from "@/lib/image";
+import { playTap } from "@/lib/sfx";
 
 export const Route = createFileRoute("/cart")({
   component: CartPage,
@@ -26,75 +27,79 @@ function CartPage() {
 
   if (items.length === 0) {
     return (
-      <section className="px-4 sm:px-8 lg:px-16 py-32 text-center min-h-[60vh] flex flex-col items-center justify-center">
-        <ShoppingBag className="size-16 text-muted-foreground/20 mb-6" />
-        <div className="text-display text-muted-foreground/30 leading-none" style={{ fontSize: "clamp(60px, 10vw, 120px)" }}>
-          EMPTY BAG
+      <section className="px-4 sm:px-8 lg:px-14 py-20 md:py-28 min-h-[60vh] flex items-center justify-center">
+        <div className="w-full max-w-md rounded-2xl bg-white/80 backdrop-blur-md border border-black/8 p-10 sm:p-12 text-center shadow-2xs">
+          <div className="size-12 rounded-full bg-black/[0.04] flex items-center justify-center mx-auto mb-5">
+            <ShoppingBag className="size-5 text-zinc-500" />
+          </div>
+          <h1 className="font-medium text-xl sm:text-2xl tracking-[-0.02em] text-zinc-950 uppercase">
+            Your Bag Is Empty
+          </h1>
+          <p className="mt-2.5 text-xs sm:text-sm text-zinc-500 leading-relaxed">
+            Nothing to check out yet. Explore the latest drops and find your fit.
+          </p>
+          <Link
+            to="/shop"
+            className="mt-7 h-11 px-7 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 transition-colors inline-flex items-center gap-2 text-mono text-[11px] font-medium tracking-[0.18em] uppercase"
+          >
+            BROWSE DROPS <ArrowRight className="size-3.5" />
+          </Link>
         </div>
-        <p className="text-mono mt-6 text-muted-foreground" style={{ fontSize: "12px", letterSpacing: "0.2em" }}>
-          NOTHING TO CHECK OUT. GO GRAB A FIT.
-        </p>
-        <Link
-          to="/shop"
-          className="mt-10 border border-border px-10 py-4 text-mono hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-2"
-          style={{ fontSize: "11px", letterSpacing: "0.2em" }}
-        >
-          BROWSE DROPS <ArrowRight className="size-3.5" />
-        </Link>
       </section>
     );
   }
 
-  return (
-    <section className="px-4 sm:px-8 lg:px-16 mt-8 md:mt-16 pb-24">
-      {/* Header */}
-      <div className="mb-10 md:mb-16">
-        <div className="text-mono text-primary mb-3 flex items-center gap-2" style={{ fontSize: "11px", letterSpacing: "0.3em" }}>
-          <span className="size-1 bg-primary rounded-full pulse-dot" />
-          YOUR BAG
-        </div>
-        <h1 className="type-h2">
-          CHECKOUT.
-        </h1>
-      </div>
+  const totalQty = items.reduce((sum, it) => sum + it.qty, 0);
 
-      <div className="grid lg:grid-cols-[1fr_420px] gap-10 lg:gap-16">
-        {/* Cart Items */}
-        <div>
+  return (
+    <section className="px-4 sm:px-8 lg:px-14 pt-6 md:pt-10 pb-20 max-w-[1440px] mx-auto">
+      {/* Minimal Centered Header */}
+      <header className="mb-8 md:mb-12 max-w-2xl mx-auto text-center">
+        <div className="text-mono text-[10px] tracking-[0.28em] text-zinc-500 uppercase mb-2">
+          YOUR BAG · {totalQty} {totalQty === 1 ? "ITEM" : "ITEMS"}
+        </div>
+        <h1
+          className="font-medium tracking-[-0.025em] text-zinc-950 uppercase"
+          style={{ fontSize: "clamp(1.75rem, 3vw, 2.5rem)", lineHeight: 1.08 }}
+        >
+          SHOPPING BAG
+        </h1>
+      </header>
+
+      <div className="grid lg:grid-cols-[1fr_400px] gap-6 lg:gap-10 items-start">
+        {/* Cart Items Column */}
+        <div className="space-y-5">
           {/* Shipping Progress Bar */}
-          <div className="mb-8 p-5 border border-border bg-surface/50">
+          <div className="rounded-2xl bg-white/80 backdrop-blur-md border border-black/8 p-5 shadow-2xs">
             {subtotal >= FREE_SHIP ? (
-              <p className="text-mono font-bold flex items-center gap-2 bg-secondary text-secondary-foreground px-2.5 py-1 -m-1 w-fit" style={{ fontSize: "11px", letterSpacing: "0.25em" }}>
-                <span className="size-1.5 bg-secondary-foreground rounded-full pulse-dot inline-block" />
-                FREE SHIPPING UNLOCKED ✓
-              </p>
+              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 text-emerald-700 px-3 py-1 text-mono text-[10px] font-medium tracking-[0.18em] uppercase">
+                <span className="size-1.5 bg-emerald-600 rounded-full" />
+                Free shipping unlocked
+              </div>
             ) : (
-              <p className="text-mono text-muted-foreground flex justify-between" style={{ fontSize: "11px", letterSpacing: "0.2em" }}>
-                <span>
-                  ADD <span className="text-primary font-semibold">{formatINR(remaining)}</span> FOR FREE SHIPPING
-                </span>
+              <p className="text-mono text-[11px] tracking-[0.14em] uppercase text-zinc-600">
+                Add <span className="text-zinc-950 font-semibold">{formatINR(remaining)}</span> more for free shipping
               </p>
             )}
-            <div className="mt-4 h-1 overflow-hidden bg-background">
+            <div className="mt-3.5 h-1.5 rounded-full overflow-hidden bg-black/[0.06]">
               <div
-                className="h-full transition-all duration-1000 ease-out"
+                className="h-full rounded-full transition-all duration-700 ease-out"
                 style={{
                   width: `${pct}%`,
-                  background: pct >= 100 ? "var(--secondary)" : "var(--primary)",
-                  boxShadow: pct > 0 ? `0 0 12px ${pct >= 100 ? "var(--secondary)" : "var(--primary)"}` : "none",
+                  backgroundColor: pct >= 100 ? "#059669" : "#09090b",
                 }}
               />
             </div>
           </div>
 
           {/* Items List */}
-          <ul className="divide-y divide-border border-y border-border">
+          <ul className="rounded-2xl bg-white/80 backdrop-blur-md border border-black/8 divide-y divide-black/8 px-5 sm:px-6 shadow-2xs">
             {items.map((it) => (
-              <li key={it.product.slug + it.size} className="py-6 sm:py-8 flex gap-5 sm:gap-8 group">
+              <li key={it.product.slug + it.size} className="py-5 sm:py-6 flex gap-4 sm:gap-6 group">
                 <Link
                   to="/product/$slug"
                   params={{ slug: it.product.slug }}
-                  className="w-28 sm:w-36 overflow-hidden shrink-0 border border-border bg-surface block relative"
+                  className="w-24 sm:w-28 overflow-hidden rounded-xl shrink-0 border border-black/8 bg-surface block relative"
                   style={{ aspectRatio: "4/5" }}
                 >
                   <img
@@ -103,65 +108,72 @@ function CartPage() {
                     alt={it.product.name}
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </Link>
-                <div className="flex-1 min-w-0 flex flex-col justify-between py-1">
-                  <div>
-                    <div className="flex justify-between items-start gap-4">
-                      <div>
-                        <div className="text-mono text-muted-foreground mb-1.5" style={{ fontSize: "10px", letterSpacing: "0.25em" }}>
-                          {it.product.category.toUpperCase()}
-                        </div>
-                        <Link
-                          to="/product/$slug"
-                          params={{ slug: it.product.slug }}
-                          className="font-semibold hover:text-primary transition-colors text-base sm:text-lg leading-tight block"
-                        >
-                          {it.product.name}
-                        </Link>
-                        <div className="text-muted-foreground mt-2" style={{ fontSize: "13px" }}>
-                          SIZE {it.size}
-                        </div>
+                <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+                  <div className="flex justify-between items-start gap-4">
+                    <div className="min-w-0">
+                      <div className="text-mono text-[10px] tracking-[0.2em] uppercase text-zinc-400 mb-1">
+                        {it.product.category}
                       </div>
-                      <div className="text-right">
-                        <span className="text-mono font-bold block" style={{ fontSize: "15px" }}>
-                          {formatINR(it.product.price * it.qty)}
+                      <Link
+                        to="/product/$slug"
+                        params={{ slug: it.product.slug }}
+                        className="font-medium text-zinc-950 hover:text-zinc-600 transition-colors text-sm sm:text-base leading-snug block"
+                      >
+                        {it.product.name}
+                      </Link>
+                      <span className="inline-block mt-2 rounded-full bg-black/[0.04] border border-black/8 px-2.5 py-0.5 text-mono text-[10px] tracking-[0.12em] uppercase text-zinc-600">
+                        SIZE {it.size}
+                      </span>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="text-mono font-medium text-sm sm:text-base text-zinc-950 block">
+                        {formatINR(it.product.price * it.qty)}
+                      </span>
+                      {it.product.compareAt && (
+                        <span className="text-mono text-zinc-400 line-through block mt-0.5 text-xs">
+                          {formatINR(it.product.compareAt * it.qty)}
                         </span>
-                        {it.product.compareAt && (
-                          <span className="text-mono text-muted-foreground line-through block mt-1" style={{ fontSize: "11px" }}>
-                            {formatINR(it.product.compareAt * it.qty)}
-                          </span>
-                        )}
-                      </div>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex items-end justify-between flex-wrap gap-2 mt-6">
-                    <div className="flex items-center border border-border bg-surface h-10">
-                      <button
-                        className="h-full px-3 sm:px-4 hover:text-primary transition-colors hover:bg-background"
-                        onClick={() => setQty(it.product.slug, it.size, it.qty - 1)}
-                        aria-label="Decrease quantity"
-                      >
-                        <Minus className="size-3.5" />
-                      </button>
-                      <span className="text-mono text-center w-8" style={{ fontSize: "13px" }}>{it.qty}</span>
-                      <button
-                        className="h-full px-3 sm:px-4 hover:text-primary transition-colors hover:bg-background disabled:opacity-30 disabled:pointer-events-none"
-                        onClick={() => setQty(it.product.slug, it.size, it.qty + 1)}
-                        disabled={it.stock != null && it.qty >= it.stock}
-                        aria-label="Increase quantity"
-                      >
-                        <Plus className="size-3.5" />
-                      </button>
+                  <div className="flex items-center justify-between flex-wrap gap-3 mt-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center rounded-full border border-black/10 bg-white h-9 px-1">
+                        <button
+                          type="button"
+                          className="size-7 rounded-full flex items-center justify-center text-zinc-700 hover:bg-black/5 transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                          onClick={() => { playTap(); setQty(it.product.slug, it.size, it.qty - 1); }}
+                          disabled={it.qty <= 1}
+                          aria-label="Decrease quantity"
+                        >
+                          <Minus className="size-3" />
+                        </button>
+                        <span className="text-mono text-center w-7 text-xs font-medium text-zinc-950">{it.qty}</span>
+                        <button
+                          type="button"
+                          className="size-7 rounded-full flex items-center justify-center text-zinc-700 hover:bg-black/5 transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                          onClick={() => { playTap(); setQty(it.product.slug, it.size, it.qty + 1); }}
+                          disabled={it.stock != null && it.qty >= it.stock}
+                          aria-label="Increase quantity"
+                        >
+                          <Plus className="size-3" />
+                        </button>
+                      </div>
+                      {it.stock != null && it.qty >= it.stock && (
+                        <span className="text-mono text-[10px] tracking-[0.12em] uppercase text-amber-700">
+                          Only {it.stock} in stock
+                        </span>
+                      )}
                     </div>
                     <button
-                      onClick={() => remove(it.product.slug, it.size)}
-                      className="text-mono text-muted-foreground hover:text-destructive flex items-center gap-1.5 transition-colors border-b border-transparent hover:border-destructive pb-0.5"
-                      style={{ fontSize: "10px", letterSpacing: "0.15em" }}
+                      onClick={() => { playTap(); remove(it.product.slug, it.size); }}
+                      className="rounded-full px-3 py-1 text-mono text-[10px] tracking-[0.14em] uppercase text-zinc-400 hover:bg-red-500/10 hover:text-red-600 inline-flex items-center gap-1.5 transition-colors"
                     >
-                      <Trash2 className="size-3" /> REMOVE
+                      <Trash2 className="size-3" /> Remove
                     </button>
                   </div>
                 </div>
@@ -172,58 +184,49 @@ function CartPage() {
 
         {/* Order Summary Sidebar */}
         <aside className="lg:sticky lg:top-24 h-fit">
-          <div className="bg-surface border border-border p-6 sm:p-8 relative overflow-hidden grain">
-            {/* Top corner accents */}
-            <div className="absolute top-0 left-0 size-4 border-t border-l border-primary/50" />
-            <div className="absolute top-0 right-0 size-4 border-t border-r border-primary/50" />
+          <div className="rounded-2xl bg-white border border-black/10 p-6 sm:p-7 shadow-xs">
+            <h2 className="text-xs font-semibold tracking-[0.18em] uppercase text-zinc-950 pb-4 border-b border-black/8">
+              Order Summary
+            </h2>
 
-            <h2 className="text-display mb-6 tracking-wider" style={{ fontSize: "32px" }}>ORDER SUMMARY</h2>
-            
-            <div className="space-y-4 text-mono relative z-10" style={{ fontSize: "12px", letterSpacing: "0.15em" }}>
-              <div className="flex justify-between text-muted-foreground">
-                <span>SUBTOTAL</span>
-                <span className="text-foreground">{formatINR(subtotal)}</span>
+            <div className="space-y-3.5 pt-5 text-xs">
+              <div className="flex justify-between text-zinc-500">
+                <span className="text-mono tracking-[0.14em] uppercase">Subtotal</span>
+                <span className="text-mono font-medium text-zinc-950">{formatINR(subtotal)}</span>
               </div>
-              <div className="flex justify-between text-muted-foreground">
-                <span>SHIPPING</span>
-                <span className={shipping === 0 ? "text-primary font-bold" : "text-foreground"}>
+              <div className="flex justify-between text-zinc-500">
+                <span className="text-mono tracking-[0.14em] uppercase">Shipping</span>
+                <span className={`text-mono font-medium ${shipping === 0 ? "text-emerald-600" : "text-zinc-950"}`}>
                   {shipping === 0 ? "FREE" : formatINR(shipping)}
                 </span>
               </div>
-              
-              <div className="border-t border-border pt-5 mt-5">
-                <div className="flex justify-between items-end">
-                  <span className="text-muted-foreground">TOTAL</span>
-                  <div className="text-right">
-                    <span className="text-mono text-muted-foreground block mb-1" style={{ fontSize: "10px" }}>INR</span>
-                    <span className="text-display text-primary glow-primary-sm leading-none" style={{ fontSize: "40px" }}>
-                      {formatINR(subtotal + shipping)}
-                    </span>
-                  </div>
-                </div>
+
+              <div className="border-t border-black/8 pt-4 mt-4 flex justify-between items-baseline">
+                <span className="text-mono text-[11px] tracking-[0.16em] uppercase text-zinc-500">Total (INR)</span>
+                <span className="text-mono font-semibold text-2xl tracking-tight text-zinc-950">
+                  {formatINR(subtotal + shipping)}
+                </span>
               </div>
             </div>
 
             <button
               onClick={() => navigate({ to: "/checkout" })}
-              className="w-full mt-8 bg-foreground text-background font-bold text-mono flex items-center justify-center gap-3 hover:bg-primary hover:text-primary-foreground transition-all duration-300 relative z-10 group"
-              style={{ height: "60px", fontSize: "13px", letterSpacing: "0.25em" }}
+              className="w-full mt-6 h-[52px] rounded-full bg-zinc-950 text-white hover:bg-zinc-800 active:scale-[0.99] font-medium text-mono text-xs tracking-[0.2em] uppercase flex items-center justify-center gap-2.5 transition-all duration-200 group shadow-xs"
             >
-              PROCEED TO CHECKOUT 
-              <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
+              PROCEED TO CHECKOUT
+              <ArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" />
             </button>
 
-            <div className="mt-6 flex items-center justify-center gap-2 text-mono text-muted-foreground relative z-10" style={{ fontSize: "10px", letterSpacing: "0.15em" }}>
-              <ShieldCheck className="size-3.5 text-primary" /> SECURE ENCRYPTED CHECKOUT
+            <div className="mt-4 flex items-center justify-center gap-1.5 text-mono text-[10px] tracking-[0.14em] uppercase text-zinc-400">
+              <ShieldCheck className="size-3.5 text-zinc-500" /> Secure encrypted checkout
             </div>
           </div>
-          
+
           <Link
             to="/shop"
-            className="block mt-6 text-center text-mono text-muted-foreground hover:text-primary transition-colors"
-            style={{ fontSize: "11px", letterSpacing: "0.2em" }}
+            className="block mt-5 text-center text-mono text-[11px] tracking-[0.18em] uppercase text-zinc-500 hover:text-zinc-950 transition-colors"
           >
-            ← CONTINUE SHOPPING
+            ← Continue Shopping
           </Link>
         </aside>
       </div>

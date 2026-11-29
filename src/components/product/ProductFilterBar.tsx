@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, Search as SearchIcon, SlidersHorizontal, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatINR } from "@/context/CartContext";
+import { playTap } from "@/lib/sfx";
 import {
   DISCOUNT_STEPS,
   EMPTY_FACTS,
@@ -19,6 +20,20 @@ import {
   type Filters,
   type Sort,
 } from "@/lib/productFilters";
+
+const SIDEBAR_KEY = "sd_filters_sidebar_open";
+// Whether the desktop filter sidebar is shown. Remembered between visits.
+export function useSidebarOpen(): [boolean, () => void] {
+  const [open, setOpen] = useState(() => {
+    try { return localStorage.getItem(SIDEBAR_KEY) !== "0"; } catch { return true; }
+  });
+  const toggle = () => setOpen((o) => {
+    const next = !o;
+    try { localStorage.setItem(SIDEBAR_KEY, next ? "1" : "0"); } catch { /* private mode */ }
+    return next;
+  });
+  return [open, toggle];
+}
 
 // Live stock for the filters: loaded on mount and re-read whenever the tab
 // comes back into view, so sold-out sizes drop out without a reload.
@@ -66,9 +81,13 @@ type Props = {
   allCategoriesLabel: string;
   showSearch?: boolean;
   trailing?: ReactNode;
+  // Desktop: the facets live in <ProductFilterSidebar /> beside the grid instead.
+  sidebar?: boolean;
+  sidebarOpen?: boolean;
+  onToggleSidebar?: () => void;
 };
 
-export function ProductFilterBar({ filters, options, onChange, onClear, resultCount, allCategoriesLabel, showSearch, trailing }: Props) {
+export function ProductFilterBar({ filters, options, onChange, onClear, resultCount, allCategoriesLabel, showSearch, trailing, sidebar, sidebarOpen = true, onToggleSidebar }: Props) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const active = activeFilterCount(filters);
 
@@ -112,56 +131,127 @@ export function ProductFilterBar({ filters, options, onChange, onClear, resultCo
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-3 py-4 border-y border-border">
-        {/* Phones */}
-        <button
-          type="button"
-          onClick={() => setSheetOpen(true)}
-          className={`md:hidden h-10 px-4 shrink-0 border inline-flex items-center gap-2 text-xs font-semibold tracking-[0.12em] uppercase ${active ? "border-foreground bg-foreground text-background" : "border-border bg-background"}`}
-        >
-          <SlidersHorizontal className="size-3.5" /> FILTERS{active > 0 && ` (${active})`}
-        </button>
-        <SortSelect value={filters.sort} onChange={(sort) => onChange({ sort })} className="md:hidden min-w-0 flex-1 max-w-[220px]" />
+      <div className="rounded-2xl bg-white/80 backdrop-blur-md border border-black/8 px-4 md:px-5 py-2.5 shadow-2xs">
+        <div className="flex w-full min-h-11 items-center gap-3 md:gap-5">
+          {/* Phones: one Filters button + sort */}
+          <button
+            type="button"
+            onClick={() => setSheetOpen(true)}
+            className="md:hidden h-9 px-3.5 rounded-full border border-black/10 bg-white inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] uppercase transition-all hover:border-zinc-950"
+          >
+            <SlidersHorizontal className="size-3.5" />
+            Filters
+            <AnimatePresence>
+              {active > 0 && (
+                <motion.span
+                  key="badge"
+                  initial={{ scale: 0.4, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.4, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="min-w-[18px] h-[18px] px-1 rounded-full bg-zinc-950 text-white text-[10px] leading-[18px] text-center"
+                >
+                  {active}
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </button>
+          <SortSelect value={filters.sort} onChange={(sort) => onChange({ sort })} className="md:hidden min-w-0 flex-1 max-w-[200px]" />
 
-        {/* Desktop */}
-        <div className="hidden md:flex items-center gap-2 flex-wrap">
-          {showSearch && <SearchBox value={filters.q} onChange={(q) => onChange({ q })} className="w-48" />}
-          <CategorySelect {...ctx} allLabel={allCategoriesLabel} className="w-52" />
-          <FacetPopover label="SIZE" count={filters.sizes.length} width="w-64"><SizeOptions {...ctx} /></FacetPopover>
-          <FacetPopover label="COLOUR" count={filters.colors.length}><ColorOptions {...ctx} /></FacetPopover>
-          <FacetPopover label="PRICE" count={filters.min != null || filters.max != null ? 1 : 0}><PriceOptions {...ctx} /></FacetPopover>
-          <DiscountSelect {...ctx} className="w-44" />
-          <FacetPopover label="MORE" count={moreCount}><MoreOptions {...ctx} /></FacetPopover>
-        </div>
+          {/* Desktop, sidebar layout: show / hide the sidebar */}
+          {sidebar && onToggleSidebar && (
+            <button
+              type="button"
+              onClick={onToggleSidebar}
+              aria-expanded={sidebarOpen}
+              className={`hidden md:inline-flex h-9 px-4 rounded-full border items-center gap-2 text-[11px] font-medium tracking-[0.14em] uppercase transition-all duration-200 ${
+                sidebarOpen
+                  ? "border-black/10 bg-white text-zinc-800 hover:border-zinc-950 hover:bg-zinc-950 hover:text-white"
+                  : "border-zinc-950 bg-zinc-950 text-white hover:bg-zinc-800"
+              }`}
+            >
+              <SlidersHorizontal className="size-3.5" />
+              {sidebarOpen ? "Hide filters" : "Show filters"}
+            </button>
+          )}
 
-        <div className="ml-auto flex items-center gap-4 shrink-0">
-          <span className="text-xs font-semibold tracking-[0.12em] uppercase text-muted-foreground whitespace-nowrap">{pieces(resultCount)}</span>
-          {trailing}
-          <div className="hidden md:flex items-center gap-2">
-            <span className="text-xs font-semibold tracking-[0.12em] uppercase text-muted-foreground">SORT</span>
-            <SortSelect value={filters.sort} onChange={(sort) => onChange({ sort })} />
+          {/* Desktop: facets */}
+          <nav aria-label="Filters" className={`${sidebar ? "hidden" : "hidden md:flex"} items-center gap-2.5 min-w-0 flex-wrap`}>
+            {showSearch && <SearchBox value={filters.q} onChange={(q) => onChange({ q })} className="w-44" />}
+            <CategorySelect {...ctx} allLabel={allCategoriesLabel} className="w-44" />
+            <FacetPopover label="Size" count={filters.sizes.length} width="w-64"><SizeOptions {...ctx} /></FacetPopover>
+            <FacetPopover label="Colour" count={filters.colors.length}><ColorOptions {...ctx} /></FacetPopover>
+            <FacetPopover label="Price" count={filters.min != null || filters.max != null ? 1 : 0}><PriceOptions {...ctx} /></FacetPopover>
+            <DiscountSelect {...ctx} className="w-40" />
+            <FacetPopover label="More" count={moreCount}><MoreOptions {...ctx} /></FacetPopover>
+          </nav>
+
+          {/* Results + sort */}
+          <div className="ml-auto flex items-center gap-3.5 shrink-0">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={resultCount}
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 4 }}
+                transition={{ duration: 0.18 }}
+                className="text-[11px] font-mono font-medium tracking-[0.16em] uppercase text-zinc-500 whitespace-nowrap"
+              >
+                {pieces(resultCount)}
+              </motion.span>
+            </AnimatePresence>
+            {trailing}
+            <div className="hidden md:flex items-center gap-2">
+              <span className="text-[11px] font-mono font-medium tracking-[0.16em] uppercase text-zinc-500">Sort</span>
+              <SortSelect value={filters.sort} onChange={(sort) => onChange({ sort })} className="w-44" />
+            </div>
           </div>
         </div>
-      </div>
 
-      {tags.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 pt-4">
-          {tags.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={t.clear}
-              aria-label={`Remove filter ${t.label}`}
-              className="h-8 px-3 bg-surface text-xs font-semibold tracking-[0.1em] uppercase inline-flex items-center gap-2 hover:bg-foreground hover:text-background transition-colors"
+        {/* Active filters: chips animate in and out and reflow */}
+        <AnimatePresence initial={false}>
+          {tags.length > 0 && (
+            <motion.div
+              key="tags"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
             >
-              {t.label} <X className="size-3" />
-            </button>
-          ))}
-          <button type="button" onClick={onClear} className="h-8 px-1 text-xs font-semibold tracking-[0.1em] uppercase underline underline-offset-4 hover:text-primary">
-            CLEAR ALL
-          </button>
-        </div>
-      )}
+              <motion.div layout className="flex flex-wrap items-center gap-2 pt-3 mt-2.5 border-t border-black/8">
+                <AnimatePresence initial={false} mode="popLayout">
+                  {tags.map((t) => (
+                    <motion.button
+                      key={t.key}
+                      layout
+                      type="button"
+                      onClick={t.clear}
+                      aria-label={`Remove filter ${t.label}`}
+                      initial={{ opacity: 0, scale: 0.85 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.85 }}
+                      transition={{ duration: 0.18 }}
+                      className="group h-7 px-3 rounded-full bg-black/[0.04] border border-black/10 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 text-[11px] font-medium tracking-[0.1em] uppercase inline-flex items-center gap-1.5 transition-all duration-200"
+                    >
+                      {t.label}
+                      <X className="size-3 opacity-55 group-hover:opacity-100" />
+                    </motion.button>
+                  ))}
+                </AnimatePresence>
+                <motion.button
+                  layout
+                  type="button"
+                  onClick={onClear}
+                  className="h-7 px-1 text-xs font-semibold tracking-[0.1em] uppercase text-muted-foreground hover:text-foreground underline underline-offset-4 decoration-border transition-colors"
+                >
+                  Clear all
+                </motion.button>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
       <AnimatePresence>
         {sheetOpen && (
@@ -229,6 +319,122 @@ export function ProductFilterBar({ filters, options, onChange, onClear, resultCo
   );
 }
 
+// Desktop sidebar: every filter stacked in a sticky column, each section collapsible.
+// Same controls and logic as the top bar; phones use the Filters sheet instead.
+export function ProductFilterSidebar({ filters, options, onChange, onClear, allCategoriesLabel, showSearch, open = true }: Omit<Props, "resultCount" | "trailing" | "sidebar" | "sidebarOpen" | "onToggleSidebar"> & { open?: boolean }) {
+  const toggle = (key: ListKey, v: string) => {
+    const cur = filters[key];
+    onChange({ [key]: cur.some((x) => same(x, v)) ? cur.filter((x) => !same(x, v)) : [...cur, v] });
+  };
+  const ctx = { filters, options, onChange, toggle };
+  const active = activeFilterCount(filters);
+  const moreCount = filters.brands.length + [filters.stock, filters.sale, filters.best, filters.fresh].filter(Boolean).length;
+
+  return (
+    <motion.aside
+      aria-label="Filters"
+      aria-hidden={!open}
+      initial={false}
+      animate={{ width: open ? 248 : 0, opacity: open ? 1 : 0 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className="hidden md:block shrink-0 self-start md:sticky md:top-24 overflow-hidden"
+      data-lenis-prevent
+    >
+    <div className="w-[248px] max-h-[calc(100vh-7.5rem)] overflow-y-auto no-scrollbar rounded-2xl bg-white/80 backdrop-blur-md border border-black/8 p-5 shadow-2xs">
+      <div className="flex items-center justify-between pb-3.5 border-b border-black/10">
+        <span className="text-xs font-medium tracking-[0.16em] uppercase text-zinc-900 flex items-center gap-2">
+          Filters
+          {active > 0 && (
+            <span className="min-w-[18px] h-[18px] px-1.5 rounded-full bg-zinc-950 text-white text-[10px] leading-[18px] text-center font-mono">
+              {active}
+            </span>
+          )}
+        </span>
+        <AnimatePresence>
+          {active > 0 && (
+            <motion.button
+              key="clear"
+              type="button"
+              onClick={onClear}
+              initial={{ opacity: 0, x: 6 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 6 }}
+              transition={{ duration: 0.2 }}
+              className="rounded-full px-2.5 py-0.5 text-[10px] font-medium tracking-[0.14em] uppercase text-zinc-500 hover:bg-zinc-950 hover:text-white transition-colors"
+            >
+              Clear
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {showSearch && (
+        <SideSection title="Search">
+          <SearchBox value={filters.q} onChange={(q) => onChange({ q })} className="w-full" />
+        </SideSection>
+      )}
+      {options.categories.length > 0 && (
+        <SideSection title="Category">
+          <CategorySelect {...ctx} allLabel={allCategoriesLabel} className="w-full" />
+        </SideSection>
+      )}
+      <SideSection title="Size" count={filters.sizes.length}><SizeOptions {...ctx} /></SideSection>
+      <SideSection title="Colour" count={filters.colors.length}><ColorOptions {...ctx} /></SideSection>
+      <SideSection title="Price" count={filters.min != null || filters.max != null ? 1 : 0} defaultOpen={filters.min != null || filters.max != null}><PriceOptions {...ctx} /></SideSection>
+      <SideSection title="Discount" count={filters.off ? 1 : 0} defaultOpen={!!filters.off}><DiscountSelect {...ctx} className="w-full" /></SideSection>
+      <SideSection title="More" count={moreCount} defaultOpen={moreCount > 0}><MoreOptions {...ctx} /></SideSection>
+    </div>
+    </motion.aside>
+  );
+}
+
+function SideSection({ title, count = 0, defaultOpen = true, children }: { title: string; count?: number; defaultOpen?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section className="border-b border-black/8 last:border-b-0">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="group w-full flex items-center justify-between py-3.5 text-[11px] font-medium tracking-[0.16em] uppercase text-zinc-700 hover:text-zinc-950 transition-colors"
+      >
+        <span className="flex items-center gap-2">
+          {title}
+          <AnimatePresence>
+            {count > 0 && (
+              <motion.span
+                key="n"
+                initial={{ scale: 0.4, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.4, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="min-w-[18px] h-[18px] px-1 rounded-full bg-zinc-950 text-white text-[10px] leading-[18px] text-center font-mono"
+              >
+                {count}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </span>
+        <ChevronDown className={`size-3.5 text-zinc-400 group-hover:text-zinc-950 transition-all duration-300 ${open ? "rotate-180" : ""}`} />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="body"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="pb-4 pt-0.5">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}
+
 type Ctx = {
   filters: Filters;
   options: FilterOptions;
@@ -251,16 +457,34 @@ function FacetPopover({ label, count, width = "w-72", children }: { label: strin
       <PopoverTrigger asChild>
         <button
           type="button"
-          className={`group h-10 px-4 border inline-flex items-center gap-2 text-xs font-semibold tracking-[0.12em] uppercase transition-colors ${count > 0 ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground data-[state=open]:border-foreground"}`}
+          className={`group relative h-9 px-4 rounded-full border inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] uppercase transition-all duration-200 ${
+            count > 0
+              ? "border-zinc-950 bg-zinc-950 text-white shadow-xs"
+              : "border-black/10 bg-white text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 data-[state=open]:border-zinc-950 data-[state=open]:text-zinc-950"
+          }`}
         >
-          {label}{count > 0 && ` (${count})`}
-          <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
+          {label}
+          <AnimatePresence>
+            {count > 0 && (
+              <motion.span
+                key="count"
+                initial={{ scale: 0.4, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.4, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="min-w-[18px] h-[18px] px-1 rounded-full bg-white text-zinc-950 text-[10px] leading-[18px] text-center font-mono"
+              >
+                {count}
+              </motion.span>
+            )}
+          </AnimatePresence>
+          <ChevronDown className="size-3 transition-transform duration-300 group-data-[state=open]:rotate-180" />
         </button>
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        sideOffset={6}
-        className={`${width} rounded-none border-border bg-background p-5 shadow-none max-h-[60vh] overflow-y-auto`}
+        sideOffset={10}
+        className={`${width} rounded-2xl border border-black/10 bg-white/95 backdrop-blur-md p-5 shadow-xl max-h-[60vh] overflow-y-auto data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:slide-in-from-top-2 data-[state=closed]:slide-out-to-top-1 duration-200`}
         data-lenis-prevent
       >
         {children}
@@ -283,11 +507,13 @@ function SelectBox({ value, onChange, ariaLabel, active, className = "", childre
         aria-label={ariaLabel}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`appearance-none h-10 w-full pl-4 pr-9 border bg-background text-foreground text-xs font-semibold tracking-[0.12em] uppercase cursor-pointer outline-none truncate transition-colors focus-visible:border-foreground ${active ? "border-foreground" : "border-border hover:border-foreground"}`}
+        className={`appearance-none h-9 w-full pl-3.5 pr-8 rounded-full border bg-white text-[11px] font-medium tracking-[0.12em] uppercase cursor-pointer outline-none truncate transition-all duration-200 focus-visible:border-zinc-950 ${
+          active ? "border-zinc-950 text-zinc-950" : "border-black/10 text-zinc-700 hover:border-zinc-950 hover:text-zinc-950"
+        }`}
       >
         {children}
       </select>
-      <ChevronDown className="size-3.5 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+      <ChevronDown className="size-3.5 text-zinc-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none transition-transform duration-300" />
     </div>
   );
 }
@@ -303,14 +529,14 @@ function SortSelect({ value, onChange, className }: { value: Sort; onChange: (v:
 function SearchBox({ value, onChange, className = "" }: { value: string; onChange: (v: string) => void; className?: string }) {
   return (
     <div className={`relative ${className}`}>
-      <SearchIcon className="size-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+      <SearchIcon className="size-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none transition-colors" />
       <input
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Search drops…"
+        placeholder="Search…"
         aria-label="Search products"
-        className="h-10 w-full pl-9 pr-3 border border-border bg-background text-sm outline-none focus:border-foreground"
+        className="h-9 w-full pl-9 pr-3 rounded-full bg-white border border-black/10 text-xs outline-none placeholder:text-zinc-400 focus:border-zinc-950 transition-colors duration-200"
       />
     </div>
   );
@@ -345,9 +571,19 @@ function DiscountSelect({ filters, onChange, className }: Ctx & { className?: st
 
 function CheckRow({ checked, onClick, children }: { checked: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" role="checkbox" aria-checked={checked} onClick={onClick} className="group w-full flex items-center gap-3 py-1.5 text-left">
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      onClick={() => { playTap(); onClick(); }}
+      className="group w-full flex items-center gap-2.5 px-2.5 py-2 -mx-2.5 rounded-xl text-left hover:bg-black/[0.04] transition-colors"
+    >
       <span
-        className={`size-4 shrink-0 border flex items-center justify-center transition-colors ${checked ? "bg-foreground border-foreground text-background" : "border-foreground/40 group-hover:border-foreground"}`}
+        className={`size-4 shrink-0 rounded-[5px] border flex items-center justify-center transition-all duration-200 ${
+          checked
+            ? "bg-zinc-950 border-zinc-950 text-white"
+            : "border-black/20 bg-white group-hover:border-zinc-950"
+        }`}
       >
         {checked && <Check className="size-3" strokeWidth={3} />}
       </span>
@@ -362,7 +598,7 @@ function SizeOptions({ filters, options, toggle }: Ctx) {
   const shown = [...options.sizes, ...filters.sizes.filter((s) => !options.sizes.some((o) => same(o, s)))];
   if (shown.length === 0) return <Empty>No sizes in stock right now.</Empty>;
   return (
-    <div className="grid grid-cols-4 gap-1.5">
+    <div className="grid grid-cols-3 gap-1.5">
       {shown.map((s) => {
         const on = filters.sizes.some((x) => same(x, s));
         return (
@@ -370,8 +606,12 @@ function SizeOptions({ filters, options, toggle }: Ctx) {
             key={s}
             type="button"
             aria-pressed={on}
-            onClick={() => toggle("sizes", s)}
-            className={`h-9 px-1 border text-mono text-xs uppercase transition-colors ${on ? "bg-foreground text-background border-foreground" : "border-border hover:border-foreground"}`}
+            onClick={() => { playTap(); toggle("sizes", s); }}
+            className={`h-9 px-1 rounded-xl border text-[11px] font-medium tracking-[0.04em] uppercase whitespace-nowrap transition-all duration-200 ${
+              on
+                ? "bg-zinc-950 text-white border-zinc-950 shadow-2xs"
+                : "border-black/10 bg-white/70 text-zinc-700 hover:border-zinc-950 hover:bg-white hover:text-zinc-950"
+            }`}
           >
             {s}
           </button>
@@ -388,11 +628,11 @@ function ColorOptions({ filters, options, toggle }: Ctx) {
   ];
   if (shown.length === 0) return <Empty>No colours in stock right now.</Empty>;
   return (
-    <div>
+    <div className="space-y-0.5 max-h-48 overflow-y-auto pr-1">
       {shown.map((c) => (
         <CheckRow key={c.name} checked={filters.colors.some((x) => same(x, c.name))} onClick={() => toggle("colors", c.name)}>
-          <span className="size-4 shrink-0 border border-border" style={{ backgroundColor: c.hex }} />
-          <span className="text-sm">{c.name}</span>
+          <span className="size-4 shrink-0 rounded-full border border-black/15 shadow-2xs" style={{ backgroundColor: c.hex }} />
+          <span className="text-xs font-medium text-zinc-700 group-hover:text-zinc-950">{c.name}</span>
         </CheckRow>
       ))}
     </div>
@@ -402,16 +642,16 @@ function ColorOptions({ filters, options, toggle }: Ctx) {
 function PriceOptions({ filters, options, onChange }: Ctx) {
   const bands = PRICE_BANDS.filter((b) => (b.min ?? 0) <= options.priceMax && (b.max ?? Infinity) >= options.priceMin);
   return (
-    <div>
+    <div className="space-y-0.5 max-h-48 overflow-y-auto pr-1">
       {bands.map((b) => {
         const on = filters.min === b.min && filters.max === b.max;
         return (
           <CheckRow key={`${b.min}-${b.max}`} checked={on} onClick={() => onChange(on ? { min: null, max: null } : { min: b.min, max: b.max })}>
-            <span className="text-sm">{priceLabel(b.min, b.max)}</span>
+            <span className="text-xs font-medium text-zinc-700 group-hover:text-zinc-950">{priceLabel(b.min, b.max)}</span>
           </CheckRow>
         );
       })}
-      <div className="text-mono text-xs tracking-widest text-muted-foreground mt-3 mb-1.5">OR ENTER YOUR OWN (₹)</div>
+      <div className="text-mono text-[10px] tracking-[0.18em] text-zinc-500 mt-3.5 mb-2">CUSTOM RANGE (₹)</div>
       <div className="flex items-center gap-2">
         <input
           type="number"
@@ -421,9 +661,9 @@ function PriceOptions({ filters, options, onChange }: Ctx) {
           placeholder={`Min ${options.priceMin}`}
           value={filters.min ?? ""}
           onChange={(e) => onChange({ min: e.target.value ? Math.max(0, Number(e.target.value)) || null : null })}
-          className="h-9 w-full border border-border bg-background px-2 text-sm outline-none focus:border-foreground"
+          className="h-9 w-full rounded-xl border border-black/10 bg-white px-2.5 text-xs outline-none focus:border-zinc-950 transition-colors"
         />
-        <span className="text-muted-foreground">–</span>
+        <span className="text-zinc-400">–</span>
         <input
           type="number"
           inputMode="numeric"
@@ -432,7 +672,7 @@ function PriceOptions({ filters, options, onChange }: Ctx) {
           placeholder={`Max ${options.priceMax}`}
           value={filters.max ?? ""}
           onChange={(e) => onChange({ max: e.target.value ? Math.max(0, Number(e.target.value)) || null : null })}
-          className="h-9 w-full border border-border bg-background px-2 text-sm outline-none focus:border-foreground"
+          className="h-9 w-full rounded-xl border border-black/10 bg-white px-2.5 text-xs outline-none focus:border-zinc-950 transition-colors"
         />
       </div>
     </div>
@@ -441,17 +681,17 @@ function PriceOptions({ filters, options, onChange }: Ctx) {
 
 function MoreOptions({ filters, options, onChange, toggle }: Ctx) {
   return (
-    <div>
-      <CheckRow checked={filters.stock} onClick={() => onChange({ stock: !filters.stock })}><span className="text-sm">In stock only</span></CheckRow>
-      <CheckRow checked={filters.sale} onClick={() => onChange({ sale: !filters.sale })}><span className="text-sm">On sale</span></CheckRow>
-      <CheckRow checked={filters.best} onClick={() => onChange({ best: !filters.best })}><span className="text-sm">Best sellers</span></CheckRow>
-      <CheckRow checked={filters.fresh} onClick={() => onChange({ fresh: !filters.fresh })}><span className="text-sm">New in (last {NEW_IN_DAYS} days)</span></CheckRow>
+    <div className="space-y-0.5 max-h-48 overflow-y-auto pr-1">
+      <CheckRow checked={filters.stock} onClick={() => onChange({ stock: !filters.stock })}><span className="text-xs font-medium text-zinc-700 group-hover:text-zinc-950">In stock only</span></CheckRow>
+      <CheckRow checked={filters.sale} onClick={() => onChange({ sale: !filters.sale })}><span className="text-xs font-medium text-zinc-700 group-hover:text-zinc-950">On sale</span></CheckRow>
+      <CheckRow checked={filters.best} onClick={() => onChange({ best: !filters.best })}><span className="text-xs font-medium text-zinc-700 group-hover:text-zinc-950">Best sellers</span></CheckRow>
+      <CheckRow checked={filters.fresh} onClick={() => onChange({ fresh: !filters.fresh })}><span className="text-xs font-medium text-zinc-700 group-hover:text-zinc-950">New in (last {NEW_IN_DAYS} days)</span></CheckRow>
       {options.brands.length > 1 && (
         <>
-          <div className="text-mono text-xs tracking-widest text-muted-foreground mt-4 mb-1.5">BRAND</div>
+          <div className="text-mono text-[10px] tracking-[0.18em] text-zinc-500 mt-3.5 mb-1.5">BRAND</div>
           {options.brands.map((b) => (
             <CheckRow key={b} checked={filters.brands.some((x) => same(x, b))} onClick={() => toggle("brands", b)}>
-              <span className="text-sm">{b}</span>
+              <span className="text-xs font-medium text-zinc-700 group-hover:text-zinc-950">{b}</span>
             </CheckRow>
           ))}
         </>

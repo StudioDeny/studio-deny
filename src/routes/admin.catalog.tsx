@@ -3,6 +3,7 @@ import { Fragment, useEffect, useState } from "react";
 import {
   upsertBrand, upsertCategory, deleteBrand, deleteCategory,
   listBrands, listCategories, slugify,
+  listCategoryDescriptions, upsertCategoryDescription,
   type Brand, type Category,
 } from "@/lib/catalog";
 import { Plus, Trash2, Pencil, Check, X } from "lucide-react";
@@ -14,10 +15,11 @@ export const Route = createFileRoute("/admin/catalog")({
 
 function AdminCatalog() {
   const [cats, setCats] = useState<Category[]>([]);
+  const [catDescs, setCatDescs] = useState<Record<string, string>>({});
   const [brands, setBrands] = useState<Brand[]>([]);
   const [newCat, setNewCat] = useState("");
   const [newBrand, setNewBrand] = useState("");
-  const [editing, setEditing] = useState<{ kind: "cat" | "brand"; slug: string; name: string } | null>(null);
+  const [editing, setEditing] = useState<{ kind: "cat" | "brand"; slug: string; name: string; description?: string } | null>(null);
   const [newCatParent, setNewCatParent] = useState<string>("");
   // Inline "add subcategory" row, opened with + on a main category.
   const [subFor, setSubFor] = useState<string | null>(null);
@@ -32,6 +34,7 @@ function AdminCatalog() {
   // Load from Supabase on mount (client-only)
   useEffect(() => {
     listCategories().then(setCats);
+    listCategoryDescriptions().then(setCatDescs);
     listBrands().then(setBrands);
   }, []);
 
@@ -123,7 +126,9 @@ function AdminCatalog() {
         // Preserve the existing parentId so editing a child's name doesn't silently un-parent it.
         const existing = cats.find((c) => c.slug === editing.slug);
         await upsertCategory({ slug: editing.slug, name: editing.name, parentId: existing?.parentId ?? null });
+        await upsertCategoryDescription(editing.slug, editing.name, editing.description ?? "");
         setCats(await listCategories());
+        setCatDescs(await listCategoryDescriptions());
       } else {
         await upsertBrand({ slug: editing.slug, name: editing.name });
         setBrands(await listBrands());
@@ -167,14 +172,15 @@ function AdminCatalog() {
               {
                 slug: root.slug,
                 name: root.name,
+                description: catDescs[root.slug] ?? "",
                 meta: root.parentId ? "its main category was deleted" : undefined,
                 canHaveChildren: !root.parentId,
               },
               ...cats
                 .filter((c) => c.parentId === root.id)
-                .map((c) => ({ slug: c.slug, name: c.name, depth: 1 })),
+                .map((c) => ({ slug: c.slug, name: c.name, description: catDescs[c.slug] ?? "", depth: 1 })),
             ])}
-            onEdit={(it) => setEditing({ kind: "cat", slug: it.slug, name: it.name })}
+            onEdit={(it) => setEditing({ kind: "cat", slug: it.slug, name: it.name, description: it.description ?? "" })}
             onDelete={(slug) => removeCat(slug)}
             editing={editing?.kind === "cat" ? editing : null}
             setEditing={(p) => setEditing(p ? { kind: "cat", ...p } : null)}
@@ -261,13 +267,13 @@ function AddRow({ value, onChange, onAdd, placeholder }: {
   );
 }
 
-type Item = { slug: string; name: string; meta?: string; depth?: number; canHaveChildren?: boolean };
+type Item = { slug: string; name: string; description?: string; meta?: string; depth?: number; canHaveChildren?: boolean };
 function List({ items, onEdit, onDelete, editing, setEditing, onSaveEdit, onAddChild, renderAfter }: {
   items: Item[];
   onEdit: (it: Item) => void;
   onDelete: (slug: string) => void;
-  editing: { slug: string; name: string } | null;
-  setEditing: (p: { slug: string; name: string } | null) => void;
+  editing: { slug: string; name: string; description?: string } | null;
+  setEditing: (p: { slug: string; name: string; description?: string } | null) => void;
   onSaveEdit: () => void;
   onAddChild?: (it: Item) => void;
   renderAfter?: (it: Item) => React.ReactNode;
@@ -279,17 +285,29 @@ function List({ items, onEdit, onDelete, editing, setEditing, onSaveEdit, onAddC
         const isEdit = editing?.slug === it.slug;
         return (
           <Fragment key={it.slug}>
-            <li className={`flex items-center gap-2 p-2 ${it.depth ? "pl-8 bg-background/40" : ""}`}>
+            <li className={`flex items-start gap-2 p-2.5 ${it.depth ? "pl-8 bg-background/40" : ""}`}>
               {isEdit ? (
-                <>
-                  <input
-                    value={editing!.name}
-                    onChange={(e) => setEditing({ slug: editing!.slug, name: e.target.value })}
-                    className="flex-1 bg-background border border-border h-8 px-2 text-sm"
-                  />
-                  <button type="button" onClick={onSaveEdit} className="border border-border h-8 w-8 inline-flex items-center justify-center hover:border-primary hover:text-primary"><Check className="size-3" /></button>
-                  <button type="button" onClick={() => setEditing(null)} className="border border-border h-8 w-8 inline-flex items-center justify-center hover:border-primary hover:text-primary"><X className="size-3" /></button>
-                </>
+                <div className="flex-1 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={editing!.name}
+                      onChange={(e) => setEditing({ ...editing!, name: e.target.value })}
+                      placeholder="Category name"
+                      className="flex-1 bg-background border border-border h-8 px-2 text-sm"
+                    />
+                    <button type="button" onClick={onSaveEdit} className="border border-border h-8 w-8 inline-flex items-center justify-center hover:border-primary hover:text-primary"><Check className="size-3" /></button>
+                    <button type="button" onClick={() => setEditing(null)} className="border border-border h-8 w-8 inline-flex items-center justify-center hover:border-primary hover:text-primary"><X className="size-3" /></button>
+                  </div>
+                  {editing!.description !== undefined && (
+                    <textarea
+                      rows={2}
+                      value={editing!.description}
+                      onChange={(e) => setEditing({ ...editing!, description: e.target.value })}
+                      placeholder="Category description shown below the collection title…"
+                      className="w-full bg-background border border-border p-2 text-xs leading-relaxed resize-y"
+                    />
+                  )}
+                </div>
               ) : (
                 <>
                   <div className="flex-1 min-w-0">
@@ -299,6 +317,9 @@ function List({ items, onEdit, onDelete, editing, setEditing, onSaveEdit, onAddC
                       {it.meta && <span className="font-normal text-muted-foreground"> ({it.meta})</span>}
                     </div>
                     <div className="text-mono text-xs text-muted-foreground">{it.slug}</div>
+                    {it.description && (
+                      <div className="text-xs text-muted-foreground/80 mt-0.5 line-clamp-1">{it.description}</div>
+                    )}
                   </div>
                   {it.canHaveChildren && onAddChild && (
                     <button type="button" title="Add subcategory" aria-label={`Add subcategory under ${it.name}`} onClick={() => onAddChild(it)} className="border border-border h-8 w-8 inline-flex items-center justify-center hover:border-primary hover:text-primary"><Plus className="size-3.5" /></button>

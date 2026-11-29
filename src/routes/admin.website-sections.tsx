@@ -13,6 +13,7 @@ import { MediaField } from "@/components/admin/MediaField";
 import { MobileMediaField } from "@/components/admin/MobileMediaField";
 import { LinkPicker } from "@/components/admin/LinkPicker";
 import { invalidateWebsiteSectionsCache } from "@/lib/websiteSections";
+import { type SaleCard, type SaleConfig, DEFAULT_SALE_CARDS } from "@/components/home/SaleGrid";
 
 export const Route = createFileRoute("/admin/website-sections")({
   component: AdminWebsiteSections,
@@ -35,8 +36,19 @@ type HeroConfig = { slides: HeroSlide[] };
 type MarqueeConfig = { items: string[]; speed: number };
 type ArrivalsConfig = { cta_label: string; product_slugs: string[] };
 type LookbookConfig = { images: string[]; title: string };
-type WhyUsFeature = { label: string; desc: string };
-type WhyUsConfig = { features: WhyUsFeature[] };
+type WhyUsFeature = {
+  label: string;
+  desc: string;
+  video_url?: string;
+  media_type?: "video" | "image";
+};
+type WhyUsConfig = {
+  features: WhyUsFeature[];
+  title_font?: "sans" | "display" | "mono";
+  title_size?: "sm" | "md" | "lg";
+  desc_size?: "sm" | "md";
+  text_align?: "left" | "center";
+};
 type NewsletterConfig = { cta_label: string; success_heading?: string; success_body?: string };
 type FaqConfig = { view_all_label?: string };
 type SplitCard = { media_type: "image" | "video"; src: string; mobile_src?: string; mobile_media_type?: "image" | "video"; label: string; cta_href: string };
@@ -758,21 +770,107 @@ function SectionConfigForm({ section, onChange }: { section: WebsiteSection; onC
     case "why_us": {
       const c = cfg as Partial<WhyUsConfig>;
       const features: WhyUsFeature[] = c.features ?? [];
+      const updateFeature = (i: number, patch: Partial<WhyUsFeature>) => {
+        const next = [...features];
+        next[i] = { ...next[i], ...patch };
+        set("features", next);
+      };
+      const addFeature = () => {
+        set("features", [...features, { label: "NEW REASON", desc: "Describe why Studio Deny stands out.", video_url: "", media_type: "video" }]);
+      };
+      const removeFeature = (i: number) => {
+        set("features", features.filter((_, idx) => idx !== i));
+      };
       return (
         <div className="space-y-4">
           <div className="p-3 rounded bg-muted/60 text-sm text-muted-foreground">
-            The heading/eyebrow/second line is managed on the <strong className="text-foreground">Headings</strong> admin page (key: why_us).
+            The section heading/eyebrow is managed on the <strong className="text-foreground">Headings</strong> admin page (key: why_us). Add/remove cards, upload per-card background videos, and customize typography below.
           </div>
-          <div className="text-xs font-semibold tracking-widest text-foreground mt-2 mb-1">PILLARS (4 items)</div>
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="border border-border rounded p-3 space-y-2 bg-muted/20">
-              <div className="text-xs font-semibold tracking-widest text-muted-foreground">PILLAR {i + 1}</div>
-              <F label="LABEL">
-                <input value={features[i]?.label ?? ""} onChange={(e) => { const next = [...features]; next[i] = { ...next[i], label: e.target.value }; set("features", next); }} className="inp" />
+
+          {/* Typography & Alignment */}
+          <div className="border border-border rounded p-3 space-y-3 bg-muted/20">
+            <div className="text-xs font-semibold tracking-widest text-foreground">TYPOGRAPHY &amp; LAYOUT</div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <F label="TITLE FONT">
+                <select value={c.title_font ?? "sans"} onChange={(e) => set("title_font", e.target.value)} className="inp">
+                  <option value="sans">Minimal Sans</option>
+                  <option value="display">Display</option>
+                  <option value="mono">Mono</option>
+                </select>
+              </F>
+              <F label="TITLE SIZE">
+                <select value={c.title_size ?? "md"} onChange={(e) => set("title_size", e.target.value)} className="inp">
+                  <option value="sm">Small</option>
+                  <option value="md">Medium</option>
+                  <option value="lg">Large</option>
+                </select>
+              </F>
+              <F label="DESC SIZE">
+                <select value={c.desc_size ?? "sm"} onChange={(e) => set("desc_size", e.target.value)} className="inp">
+                  <option value="sm">Small</option>
+                  <option value="md">Medium</option>
+                </select>
+              </F>
+              <F label="ALIGNMENT">
+                <select value={c.text_align ?? "left"} onChange={(e) => set("text_align", e.target.value)} className="inp">
+                  <option value="left">Left</option>
+                  <option value="center">Center</option>
+                </select>
+              </F>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <div className="text-xs font-semibold tracking-widest text-foreground">
+              REASON CARDS ({features.length})
+            </div>
+            <button
+              type="button"
+              onClick={addFeature}
+              className="px-3 py-1.5 bg-primary text-primary-foreground text-xs font-mono font-semibold tracking-widest hover:opacity-90"
+            >
+              + ADD CARD
+            </button>
+          </div>
+
+          {features.length === 0 && (
+            <div className="p-4 border border-dashed border-border text-xs text-muted-foreground text-center">
+              No cards yet. Click &ldquo;+ ADD CARD&rdquo; to create one.
+            </div>
+          )}
+
+          {features.map((feat, i) => (
+            <div key={i} className="border border-border rounded p-3 space-y-3 bg-muted/20">
+              <div className="flex items-center justify-between">
+                <div className="text-xs font-semibold tracking-widest text-muted-foreground">CARD {i + 1}</div>
+                <button
+                  type="button"
+                  onClick={() => removeFeature(i)}
+                  className="text-xs font-mono text-red-600 hover:underline"
+                >
+                  REMOVE CARD
+                </button>
+              </div>
+              <F label="TITLE / LABEL">
+                <input value={feat.label ?? ""} onChange={(e) => updateFeature(i, { label: e.target.value })} className="inp" />
               </F>
               <F label="DESCRIPTION">
-                <textarea rows={2} value={features[i]?.desc ?? ""} onChange={(e) => { const next = [...features]; next[i] = { ...next[i], desc: e.target.value }; set("features", next); }} className="inp" />
+                <textarea rows={2} value={feat.desc ?? ""} onChange={(e) => updateFeature(i, { desc: e.target.value })} className="inp" />
               </F>
+              <MediaField
+                label="BACKGROUND VIDEO (OR IMAGE)"
+                value={{ url: feat.video_url ?? "", type: feat.media_type ?? "video" }}
+                onChange={(m) => updateFeature(i, { video_url: m.url, media_type: m.type })}
+              />
+              {feat.video_url && (
+                <button
+                  type="button"
+                  onClick={() => updateFeature(i, { video_url: "", media_type: "video" })}
+                  className="text-xs font-mono text-muted-foreground hover:text-red-600 underline"
+                >
+                  Remove background video
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -1036,13 +1134,167 @@ function SectionConfigForm({ section, onChange }: { section: WebsiteSection; onC
       );
     }
     case "sale": {
-      const c = cfg as Partial<{ cta_label: string }>;
+      const c = cfg as Partial<SaleConfig>;
+      const cards: SaleCard[] = (c.cards && c.cards.length > 0) ? c.cards : DEFAULT_SALE_CARDS;
+      const updateCard = (i: number, patch: Partial<SaleCard>) => {
+        const next = [...cards];
+        next[i] = { ...next[i], ...patch };
+        set("cards", next);
+      };
+      const removeCard = (i: number) => {
+        set("cards", cards.filter((_, idx) => idx !== i));
+      };
+      const moveCard = (i: number, dir: -1 | 1) => {
+        const j = i + dir;
+        if (j < 0 || j >= cards.length) return;
+        const next = [...cards];
+        [next[i], next[j]] = [next[j], next[i]];
+        set("cards", next);
+      };
+      const addCard = () => {
+        const newCard: SaleCard = {
+          id: `sale-${Date.now()}`,
+          title: "SALE DROP",
+          button_label: "VIEW COLLECTION",
+          link: "/shop?onsale=true",
+          image_url: "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=1200&q=80",
+        };
+        set("cards", [...cards, newCard]);
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="p-3 rounded bg-muted/60 text-sm text-muted-foreground">
+            Tiered promotional cards wall (inspired by editorial streetwear lookbooks). Displays high-impact full-bleed photography with percentage off titles (e.g. 20% OFF, 30% OFF), custom links, and an outlined "VIEW COLLECTION" button.
+          </div>
+
+          <div className="border border-border rounded p-4 space-y-3 bg-muted/20">
+            <div className="flex items-center justify-between">
+              <label className="flex items-center gap-2 text-xs font-semibold tracking-widest text-foreground cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={c.show_heading ?? false}
+                  onChange={(e) => set("show_heading", e.target.checked)}
+                  className="rounded border-border size-4 accent-primary"
+                />
+                SHOW SECTION HEADING
+              </label>
+            </div>
+            {c.show_heading && (
+              <F label="HEADING TEXT">
+                <input
+                  value={c.heading_text ?? ""}
+                  onChange={(e) => set("heading_text", e.target.value)}
+                  className="inp"
+                  placeholder="TIERED SALE"
+                />
+              </F>
+            )}
+          </div>
+
+          <div className="space-y-4">
+            <div className="text-xs font-semibold tracking-widest text-foreground/80 uppercase">
+              SALE CARDS ({cards.length})
+            </div>
+
+            {cards.map((card, i) => (
+              <div key={card.id || i} className="border border-border rounded p-4 space-y-3 bg-muted/20">
+                <div className="flex items-center justify-between pb-2 border-b border-border/50">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold tracking-widest text-foreground font-mono">
+                      CARD {i + 1}
+                    </span>
+                    <span className="text-xs text-muted-foreground font-mono">
+                      — {card.title}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => moveCard(i, -1)}
+                      disabled={i === 0}
+                      className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                      title="Move up"
+                    >
+                      <ChevronUp className="size-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveCard(i, 1)}
+                      disabled={i === cards.length - 1}
+                      className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                      title="Move down"
+                    >
+                      <ChevronDown className="size-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeCard(i)}
+                      className="p-1 text-muted-foreground hover:text-red-500"
+                      title="Delete card"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <F label="TITLE (e.g. 20% OFF, FLAT 30% OFF)">
+                    <input
+                      value={card.title}
+                      onChange={(e) => updateCard(i, { title: e.target.value })}
+                      className="inp"
+                      placeholder="20% OFF"
+                    />
+                  </F>
+                  <F label="BUTTON LABEL">
+                    <input
+                      value={card.button_label ?? "EXPLORE"}
+                      onChange={(e) => updateCard(i, { button_label: e.target.value })}
+                      className="inp"
+                      placeholder="EXPLORE"
+                    />
+                  </F>
+                </div>
+
+                <F label="CARD / BUTTON GOES TO">
+                  <LinkPicker
+                    value={card.link ?? "/shop"}
+                    onChange={(href) => updateCard(i, { link: href })}
+                  />
+                </F>
+
+                <MediaField
+                  label="PHOTO / VIDEO"
+                  value={{ url: card.image_url, type: card.media_type ?? "image" }}
+                  onChange={(v) => updateCard(i, { image_url: v.url, media_type: v.type })}
+                />
+              </div>
+            ))}
+
+            <button
+              type="button"
+              onClick={addCard}
+              className="w-full h-11 rounded border border-dashed border-border text-xs font-semibold tracking-widest text-muted-foreground hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2"
+            >
+              + ADD SALE CARD
+            </button>
+          </div>
+        </div>
+      );
+    }
+    case "community": {
       return (
         <div className="space-y-4">
-          <div className="p-3 rounded bg-muted/60 text-sm text-muted-foreground">
-            Products appear here automatically when you tick <strong className="text-foreground">On Sale</strong> on their product form, newest first. The heading is managed on the <strong className="text-foreground">Headings</strong> admin page (key: sale).
-          </div>
-          <F label="CTA LABEL"><input value={c.cta_label ?? ""} onChange={(e) => set("cta_label", e.target.value)} className="inp" placeholder="EXPLORE COLLECTION" /></F>
+          <p className="text-sm text-muted-foreground">
+            Worn by Community photos are managed in the dedicated Community CMS. Photos are rendered in a clean 3-column portrait grid wall without headings or CTAs.
+          </p>
+          <a
+            href="/admin/community-cms"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-xs font-mono font-semibold tracking-widest hover:opacity-90 transition-opacity"
+          >
+            OPEN COMMUNITY CMS →
+          </a>
         </div>
       );
     }

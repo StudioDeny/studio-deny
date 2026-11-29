@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { skeletonStyle } from "@/lib/skeleton";
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag } from "lucide-react";
+import { ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react";
 import { getVariantStock, type Product, type VariantStock } from "@/lib/productsStore";
 import { useCart, formatINR } from "@/context/CartContext";
 import { useQuickAdd } from "@/context/QuickAddContext";
 import { responsiveImage } from "@/lib/image";
 import { useTouchHover } from "@/hooks/useTouchHover";
+import { playSlide } from "@/lib/sfx";
 
 // One product card used by every product carousel on the homepage
 // (Best Sellers, New Arrivals, Sale). Photo on top; name and price below it.
@@ -32,34 +33,40 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
   }, [product.image, product.hoverImage, product.gallery]);
 
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  // Auto-scroll through next photos on hover
-  useEffect(() => {
-    if (!hover || photos.length <= 1) {
-      setActivePhotoIndex(0);
-      return;
-    }
-    // Phone touch-hover: straight to the second photo, and it stays.
-    if (touchHover && !mouseHover) {
-      setActivePhotoIndex(1);
-      return;
-    }
+  const prevPhoto = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    playSlide();
+    setActivePhotoIndex((prev) => (prev - 1 + photos.length) % photos.length);
+  };
 
-    const interval = setInterval(() => {
-      setActivePhotoIndex((prev) => (prev + 1) % photos.length);
-    }, 1400);
+  const nextPhoto = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    playSlide();
+    setActivePhotoIndex((prev) => (prev + 1) % photos.length);
+  };
 
-    return () => clearInterval(interval);
-  }, [hover, touchHover, mouseHover, photos.length]);
-
-  // Scrub through photos as mouse moves across the card width
-  const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleTouchStart = (e: React.TouchEvent) => {
     if (photos.length <= 1) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width > 0) {
-      const xRatio = (e.clientX - rect.left) / rect.width;
-      const index = Math.min(photos.length - 1, Math.max(0, Math.floor(xRatio * photos.length)));
-      setActivePhotoIndex(index);
+    const t = e.touches[0];
+    touchStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (photos.length <= 1 || !touchStartRef.current) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStartRef.current.x;
+    const dy = t.clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+    if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        setActivePhotoIndex((prev) => (prev + 1) % photos.length);
+      } else {
+        setActivePhotoIndex((prev) => (prev - 1 + photos.length) % photos.length);
+      }
     }
   };
 
@@ -76,16 +83,19 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
       ref={tileRef}
       className={`group relative shrink-0 flex flex-col text-left ${sizeClass}`}
       onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => { setHover(false); setShowSizes(false); setActivePhotoIndex(0); }}
-      onMouseMove={handleMouseMove}
+      onMouseLeave={() => { setHover(false); setShowSizes(false); }}
     >
       {/* Photo area: fills the card above the name and price */}
-      <div className="relative flex-1 min-h-0 overflow-hidden bg-surface rounded-2xl">
+      <div
+        className="relative h-[380px] sm:h-[440px] md:h-[480px] lg:h-[540px] shrink-0 overflow-hidden bg-surface rounded-2xl"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         {/* Product Photos Stack with Crossfade */}
         {photos.map((src, i) => (
           <img
             key={src + i}
-            {...responsiveImage(src, { maxWidth: 828, sizes: "(min-width: 768px) 290px, (min-width: 640px) 260px, 220px" })}
+            {...responsiveImage(src, { maxWidth: 828, sizes: "(min-width: 1024px) 380px, (min-width: 768px) 350px, (min-width: 640px) 310px, 260px" })}
             style={skeletonStyle}
             alt={i === 0 ? product.name : ""}
             loading="lazy"
@@ -97,11 +107,42 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
 
         {product.tag && (
           <span
-            className="absolute top-2.5 left-2.5 z-10 text-mono font-semibold uppercase text-zinc-950 bg-white/85 backdrop-blur-md border border-white/40 px-2.5 py-0.5 leading-none shadow-xs rounded-full"
-            style={{ fontSize: "9px", letterSpacing: "0.14em" }}
+            className="absolute top-2 left-2 z-10 font-mono font-medium uppercase text-foreground/90 bg-white/60 backdrop-blur-sm border border-white/30 px-2 py-0.5 leading-none rounded-full"
+            style={{ fontSize: "7px", letterSpacing: "0.16em" }}
           >
             {product.tag.toUpperCase()}
           </span>
+        )}
+
+        {photos.length > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous product image"
+              onClick={prevPhoto}
+              className="group/arrow hidden md:flex absolute left-2.5 top-1/2 -translate-y-1/2 z-20 size-8 rounded-full items-center justify-center bg-white/75 backdrop-blur-md border border-white/50 text-zinc-900 shadow-md opacity-0 -translate-x-2 scale-90 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-100 hover:bg-black hover:text-white hover:border-black hover:scale-110 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            >
+              <ChevronLeft className="size-4 transition-transform duration-200 group-hover/arrow:-translate-x-0.5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next product image"
+              onClick={nextPhoto}
+              className="group/arrow hidden md:flex absolute right-2.5 top-1/2 -translate-y-1/2 z-20 size-8 rounded-full items-center justify-center bg-white/75 backdrop-blur-md border border-white/50 text-zinc-900 shadow-md opacity-0 translate-x-2 scale-90 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-100 hover:bg-black hover:text-white hover:border-black hover:scale-110 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            >
+              <ChevronRight className="size-4 transition-transform duration-200 group-hover/arrow:translate-x-0.5" />
+            </button>
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
+              {photos.map((_, idx) => (
+                <span
+                  key={idx}
+                  className={`h-1 rounded-full transition-all duration-200 ${
+                    idx === activePhotoIndex ? "w-3 bg-white" : "w-1 bg-white/55"
+                  }`}
+                />
+              ))}
+            </div>
+          </>
         )}
 
         {/* Quick add — open centered modal */}
@@ -137,9 +178,8 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
         </div>
       </div>
 
-      {/* Name and price, below the photo. Fixed minimum height (room for a
-          two-line name + price) so every card's photo is the same size. */}
-      <div className="pt-3 min-h-[4.5rem] shrink-0 flex flex-col items-center gap-1 text-center min-w-0">
+      {/* Name and price, below the photo. Fixed photo height above keeps every card aligned while showing the full name. */}
+      <div className="pt-3 flex flex-col items-center justify-start gap-1 text-center min-w-0">
         <p className="text-sm sm:text-base font-bold uppercase tracking-[0.02em] leading-snug text-foreground">{product.name}</p>
         <p className="text-mono text-sm font-semibold text-foreground/80">{formatINR(product.price)}</p>
       </div>

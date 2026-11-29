@@ -69,53 +69,76 @@ export function MegaMenuPanel({
   const nameOverlay = (product: MegaMenuProduct) => (
     <>
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" />
-      <div className="absolute bottom-4 left-4 right-4 z-10 flex items-end justify-between">
-        <div className="min-w-0 pr-2">
-          <p className="text-white font-semibold text-xs sm:text-sm tracking-wide truncate">
+      <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 flex items-end justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-white font-medium text-xs sm:text-[13px] tracking-wide truncate">
             {product.label}
           </p>
-          <span className="text-white/75 text-xs font-mono mt-0.5 block">{formatINR(product.price)}</span>
+          <span className="text-white/80 text-xs font-mono mt-0.5 block">{formatINR(product.price)}</span>
         </div>
-        <span className="text-xs text-white tracking-widest font-semibold shrink-0 flex items-center gap-1 group-hover:translate-x-1 transition-transform opacity-90 font-mono">
+        <span className="rounded-full bg-white/15 backdrop-blur-sm border border-white/25 px-2.5 py-1 text-[10px] text-white tracking-[0.14em] font-mono shrink-0 group-hover:bg-white group-hover:text-black transition-colors duration-200">
           SHOP →
         </span>
       </div>
     </>
   );
 
+  const desktopCols =
+    category.products.length <= 2
+      ? "grid-cols-2 max-w-[680px]"
+      : category.products.length === 3
+        ? "grid-cols-3 max-w-[1000px]"
+        : "grid-cols-4";
+
   return (
-    <div className={isDesktop ? "flex items-stretch min-h-[320px] w-full bg-white text-black" : "flex flex-col gap-6 bg-white text-black"}>
-      {/* Navigation Links Column (Width 220–240px, Minimal Luxury Typography) */}
+    <div className={isDesktop ? "w-full bg-transparent text-black" : "flex flex-col gap-6 bg-white text-black"}>
+      <div className={isDesktop ? "max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 py-6 flex items-stretch gap-8 min-h-[300px]" : "contents"}>
+      {/* Navigation Links Column */}
       {isDesktop ? (
         <motion.div
           variants={containerVariants}
           initial="hidden"
           animate="show"
-          className="w-[220px] lg:w-[240px] shrink-0 overflow-y-auto overscroll-contain custom-scrollbar p-6 lg:px-8 flex flex-col border-r border-black/5 bg-white"
+          className="w-[240px] lg:w-[260px] shrink-0 overflow-y-auto overscroll-contain custom-scrollbar pr-6 flex flex-col justify-between border-r border-black/8"
           data-lenis-prevent
         >
-          <div className="flex flex-col gap-1.5 my-auto">
-            {category.links.length > 0 ? (
-              category.links.map((l) => (
-                <motion.div key={l.id} variants={linkVariants}>
-                  {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                  <Link
-                    to={l.href as any}
-                    onClick={onNavigate}
-                    activeProps={{ className: "text-black font-semibold underline underline-offset-4 decoration-black/30" }}
-                    inactiveProps={{ className: "text-black/60 font-normal" }}
-                    className="group py-1.5 text-sm tracking-wide hover:text-black transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center justify-between capitalize w-full bg-transparent font-body"
-                  >
-                    <span>{l.label}</span>
-                    <span className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] text-xs text-black/40 font-mono">
-                      →
-                    </span>
-                  </Link>
-                </motion.div>
-              ))
-            ) : (
-              <p className="text-xs text-black/40 py-2 font-mono italic">No category links.</p>
-            )}
+          <div>
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-black/8">
+              <span className="text-mono text-[10px] tracking-[0.24em] uppercase text-zinc-500">
+                {category.label}
+              </span>
+              {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+              <Link
+                to={`/collections/${category.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` as any}
+                onClick={onNavigate}
+                className="text-mono text-[10px] tracking-[0.16em] uppercase text-zinc-900 hover:underline underline-offset-4"
+              >
+                VIEW ALL →
+              </Link>
+            </div>
+            <div className="flex flex-col gap-0.5">
+              {category.links.length > 0 ? (
+                category.links.map((l) => (
+                  <motion.div key={l.id} variants={linkVariants}>
+                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                    <Link
+                      to={l.href as any}
+                      onClick={onNavigate}
+                      activeProps={{ className: "bg-black/[0.05] text-black font-medium" }}
+                      inactiveProps={{ className: "text-black/65 font-normal" }}
+                      className="group px-3 -mx-3 py-2 rounded-xl text-[13px] tracking-wide hover:bg-black/[0.04] hover:text-black transition-all duration-200 flex items-center justify-between capitalize w-full font-body"
+                    >
+                      <span>{l.label}</span>
+                      <span className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 text-xs text-black/45 font-mono">
+                        →
+                      </span>
+                    </Link>
+                  </motion.div>
+                ))
+              ) : (
+                <p className="text-xs text-black/40 py-2 font-mono italic">No category links.</p>
+              )}
+            </div>
           </div>
         </motion.div>
       ) : (
@@ -134,36 +157,56 @@ export function MegaMenuPanel({
         )
       )}
 
-      {/* Edge-to-Edge Editorial Image Cards (20px Spacing, 1.02x Zoom on Hover) */}
+      {/* Editorial Image Cards */}
       {category.products.length > 0 ? (
         isDesktop ? (
           <motion.div
             variants={containerVariants}
             initial="hidden"
             animate="show"
-            className="grid grid-cols-2 items-center flex-1 min-w-0 p-5 gap-5 bg-white"
+            className={`grid ${desktopCols} items-center flex-1 min-w-0 gap-4`}
           >
             {category.products.map((p) => (
               <motion.div key={p.id} variants={productVariants} className="w-full">
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                <Link to={p.href as any} onClick={onNavigate} className="group min-w-0 w-full flex items-center justify-center">
-                  {/* Whole photo at its own aspect ratio, never cropped: the
-                      panel grows to fit it (up to 460px, less on short
-                      screens) instead of the photo being cut to a fixed
-                      panel height. The name sits on the photo itself. */}
-                  <span className="relative max-w-full overflow-hidden rounded-xs">
+                <Link to={p.href as any} onClick={onNavigate} className="group block w-full">
+                  <div className="relative w-full aspect-[4/5] max-h-[360px] overflow-hidden rounded-2xl bg-surface border border-black/8">
                     <img
                       {...responsiveImage(p.imageUrl, { maxWidth: 828, sizes: "25vw" })}
                       alt={p.label}
                       loading="lazy"
                       decoding="async"
-                      className="block w-auto h-auto max-w-full max-h-[min(460px,calc(100dvh-var(--topbar-h)-40px))]"
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
                     {nameOverlay(p)}
-                  </span>
+                  </div>
                 </Link>
               </motion.div>
             ))}
+            {category.products.length === 1 && (
+              <motion.div variants={productVariants} className="w-full">
+                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                <Link
+                  to={`/collections/${category.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` as any}
+                  onClick={onNavigate}
+                  className="group block w-full"
+                >
+                  <div className="relative w-full aspect-[4/5] max-h-[360px] overflow-hidden rounded-2xl bg-zinc-950 text-white p-6 flex flex-col justify-between border border-black/10">
+                    <span className="text-mono text-[10px] tracking-[0.24em] uppercase text-white/55">
+                      COLLECTION
+                    </span>
+                    <div>
+                      <div className="text-xl font-medium tracking-[-0.02em] uppercase leading-tight">
+                        Explore All {category.label}
+                      </div>
+                      <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white text-zinc-950 px-3.5 py-1.5 text-mono text-[10px] font-medium tracking-[0.16em] uppercase group-hover:bg-white/90 transition-colors">
+                        SHOP COLLECTION →
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </motion.div>
+            )}
           </motion.div>
         ) : (
           <motion.div variants={mobileCards} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 px-4 pb-4">
@@ -176,7 +219,7 @@ export function MegaMenuPanel({
         )
       ) : (
         isDesktop && (
-          <div className="flex-1 flex flex-col items-center justify-center p-6 my-5 mr-5 rounded-xs border border-dashed border-black/10 bg-neutral-50/50 text-center text-xs tracking-widest text-black/35 font-mono">
+          <div className="flex-1 flex flex-col items-center justify-center p-6 rounded-2xl border border-dashed border-black/10 bg-black/[0.02] text-center text-xs tracking-widest text-black/35 font-mono">
             <span>NO FEATURED ITEMS</span>
           </div>
         )
@@ -185,6 +228,7 @@ export function MegaMenuPanel({
       {category.links.length === 0 && category.products.length === 0 && !isDesktop && (
         <p className="text-sm text-muted-foreground p-6">Nothing in this menu yet.</p>
       )}
+      </div>
     </div>
   );
 }

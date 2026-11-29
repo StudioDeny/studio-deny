@@ -1,6 +1,13 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { upsertProduct, type Product, type GalleryItem } from "@/lib/productsStore";
+import {
+  upsertProduct,
+  listAllAdminProducts,
+  getMatchingProductSlugs,
+  setMatchingProductSlugs,
+  type Product,
+  type GalleryItem,
+} from "@/lib/productsStore";
 import { listCategories, listBrands, listProductCategoryIds, setProductCategories, type Category, type Brand } from "@/lib/catalog";
 import { listSizesForCategory, sortSizeLabels, type Size } from "@/lib/sizes";
 import { supabase } from "@/lib/supabase";
@@ -88,6 +95,18 @@ export function ProductForm({
   // Single item = one quantity, no colours or sizes (one ONE SIZE row).
   const [single, setSingle] = useState(false);
   const [singleQty, setSingleQty] = useState("");
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [matchingSlugs, setMatchingSlugs] = useState<string[]>([]);
+  const [pairSearch, setPairSearch] = useState("");
+
+  useEffect(() => {
+    listAllAdminProducts().then(setAllProducts);
+  }, []);
+
+  useEffect(() => {
+    if (!initial?.slug) { setMatchingSlugs([]); return; }
+    getMatchingProductSlugs(initial.slug).then(setMatchingSlugs);
+  }, [initial?.slug]);
 
   useEffect(() => {
     if (!p.categoryId) { setSizesForCategory([]); return; }
@@ -209,6 +228,7 @@ export function ProductForm({
               : cards.reduce((sum, c) => sum + Object.values(c.sizes).reduce((t, q) => t + Number(q), 0), 0);
             await onSave(final);
             await setProductCategories(final.slug, categoryIds.length > 0 ? categoryIds : final.categoryId ? [final.categoryId] : []);
+            await setMatchingProductSlugs(final.slug, final.name, matchingSlugs);
             const result = await saveStockPlan(final.slug, plan);
             const note = describeSaveResult(result);
             if (note) {
@@ -509,6 +529,98 @@ export function ProductForm({
             placeholder="Machine wash cold inside out. Hang dry. Do not bleach. Do not tumble dry."
           />
         </Field>
+
+        {/* Matching / Pair-With Products */}
+        <div className="border border-border p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-mono text-xs tracking-widest text-muted-foreground">
+              MATCHING PRODUCTS / PAIR IT WITH ({matchingSlugs.length} SELECTED)
+            </div>
+            {matchingSlugs.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setMatchingSlugs([])}
+                className="text-mono text-[11px] tracking-widest text-muted-foreground hover:text-foreground underline"
+              >
+                CLEAR
+              </button>
+            )}
+          </div>
+
+          {matchingSlugs.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {matchingSlugs.map((slug) => {
+                const prod = allProducts.find((item) => item.slug === slug);
+                return (
+                  <span
+                    key={slug}
+                    className="inline-flex items-center gap-2 border border-border bg-surface px-2.5 py-1.5 text-xs"
+                  >
+                    {prod?.image && (
+                      <img src={prod.image} alt="" className="size-6 object-cover" />
+                    )}
+                    <span className="font-medium">{prod?.name ?? slug}</span>
+                    <button
+                      type="button"
+                      onClick={() => setMatchingSlugs((prev) => prev.filter((s) => s !== slug))}
+                      className="text-muted-foreground hover:text-foreground"
+                      aria-label={`Remove ${prod?.name ?? slug}`}
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
+          )}
+
+          <input
+            type="search"
+            value={pairSearch}
+            onChange={(e) => setPairSearch(e.target.value)}
+            placeholder="Search products to pair with…"
+            className="inp"
+          />
+
+          <div className="max-h-56 overflow-y-auto divide-y divide-border border border-border bg-background">
+            {allProducts
+              .filter((item) => item.slug !== (p.slug || initial?.slug))
+              .filter((item) => {
+                const q = pairSearch.trim().toLowerCase();
+                if (!q) return true;
+                return item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || item.slug.toLowerCase().includes(q);
+              })
+              .slice(0, 30)
+              .map((item) => {
+                const picked = matchingSlugs.includes(item.slug);
+                return (
+                  <button
+                    key={item.slug}
+                    type="button"
+                    onClick={() =>
+                      setMatchingSlugs((prev) =>
+                        picked ? prev.filter((s) => s !== item.slug) : [...prev, item.slug]
+                      )
+                    }
+                    className={`w-full flex items-center gap-3 p-2 text-left transition-colors ${
+                      picked ? "bg-primary/10" : "hover:bg-surface"
+                    }`}
+                  >
+                    <img src={item.image} alt="" className="size-9 object-cover shrink-0 bg-surface" />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-medium truncate">{item.name}</div>
+                      <div className="text-mono text-[10px] text-muted-foreground uppercase">
+                        {item.category} · ₹{item.price}
+                      </div>
+                    </div>
+                    <span className="text-mono text-[10px] tracking-widest uppercase px-2 py-1 border border-border">
+                      {picked ? "ADDED" : "+ PAIR"}
+                    </span>
+                  </button>
+                );
+              })}
+          </div>
+        </div>
 
         <button
           type="submit"

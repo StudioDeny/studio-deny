@@ -5,7 +5,6 @@ import type { CommunityPhoto } from "@/types/database";
 import { toast } from "sonner";
 import { Trash2, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { MediaField } from "@/components/admin/MediaField";
-import { BENTO_SLOTS, BENTO_SLOT_COUNT } from "@/lib/communityBento";
 import { thumbImage } from "@/lib/image";
 
 export const Route = createFileRoute("/admin/community-cms")({
@@ -40,9 +39,7 @@ function CommunityCmsAdmin() {
     setDirty(true);
   };
 
-  // A slot added here exists only on this page until SAVE inserts it. Without
-  // this, deleting every photo left the page with nothing to click and the
-  // homepage section hidden for good (it renders only with photos).
+  // A slot added here exists only on this page until SAVE inserts it.
   const addSlot = () => {
     setRows((r) => [
       ...r,
@@ -117,96 +114,87 @@ function CommunityCmsAdmin() {
     <div>
       <h1 className="text-display text-4xl md:text-5xl mb-2">COMMUNITY.</h1>
       <p className="text-muted-foreground text-sm mb-8">
-        Manage the "Worn By Our Community" bento grid. The layout itself is fixed — exactly {BENTO_SLOT_COUNT}
-        {" "}slots, each a fixed shape (hero / tall / wide / standard) — so you choose which photo sits in which
-        position. Reorder to change what shows where. The section stays hidden on the homepage until at least
-        one photo is saved.
+        Manage the "Worn By Community" photo grid. Displayed on the homepage as a clean 3-column portrait grid wall (4:5 aspect ratio) without headings or buttons. For clean, balanced rows, keep photos in multiples of 3 (e.g. 3, 6, 9 photos).
       </p>
 
-      {/* Live-layout preview — same shapes/order as the real homepage section */}
+      {/* Live-layout preview — 3 columns, 4:5 portrait aspect ratio */}
       <div className="mb-8">
-        <div className="text-mono text-xs tracking-widest text-muted-foreground mb-2">PREVIEW — MATCHES THE HOMEPAGE LAYOUT</div>
-        <div className="grid grid-cols-4 auto-rows-[70px] gap-1.5 max-w-md border border-border bg-surface p-2">
-          {BENTO_SLOTS.map((slot, idx) => {
-            const photo = rows[idx];
-            return (
-              <div key={idx} className={`relative overflow-hidden border border-border/60 bg-muted/30 ${slot.className}`}>
-                {photo?.image_url ? (
-                  photo.media_type === "video" ? (
-                    <video src={photo.image_url} className="w-full h-full object-cover" muted playsInline />
-                  ) : (
-                    <img src={thumbImage(photo.image_url, 400)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                  )
-                ) : null}
-                <span className="absolute bottom-0.5 left-0.5 bg-black/70 text-white text-xs font-mono px-1 tracking-widest">
-                  {slot.shape.toUpperCase()}
-                </span>
-              </div>
-            );
-          })}
+        <div className="text-mono text-xs tracking-widest text-muted-foreground mb-2">PREVIEW — 3-COLUMN PORTRAIT GRID (HOMEPAGE LAYOUT)</div>
+        <div className="grid grid-cols-3 gap-1 max-w-lg border border-border bg-black p-1">
+          {rows.map((photo, idx) => (
+            <div key={photo.id || idx} style={{ aspectRatio: "4/5" }} className="relative overflow-hidden bg-neutral-900 border border-neutral-800">
+              {photo?.image_url ? (
+                photo.media_type === "video" ? (
+                  <video src={photo.image_url} className="w-full h-full object-cover" muted playsInline />
+                ) : (
+                  <img src={thumbImage(photo.image_url, 400)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                )
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-[10px] font-mono text-muted-foreground">EMPTY</div>
+              )}
+              <span className="absolute bottom-1 left-1 bg-black/80 text-white text-[10px] font-mono px-1">
+                #{idx + 1}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-6">
-        {rows.map((photo, idx) => {
-          const slot = BENTO_SLOTS[idx];
-          return (
-            <div key={photo.id} className="relative border border-border overflow-hidden bg-surface">
-              <div className="relative aspect-square">
-                {!photo.image_url ? (
-                  <div className="w-full h-full flex items-center justify-center text-mono text-xs tracking-widest text-muted-foreground">
-                    UPLOAD BELOW
-                  </div>
-                ) : photo.media_type === "video" ? (
-                  <video src={photo.image_url} className="w-full h-full object-cover" autoPlay loop muted playsInline />
-                ) : (
-                  <img src={thumbImage(photo.image_url, 400)} alt={photo.handle ?? ""} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                )}
-                <button type="button" onClick={() => remove(photo.id)}
-                  className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-1 hover:bg-red-600 transition-colors">
-                  <Trash2 className="size-3" />
-                </button>
-                <div className="absolute top-1 left-1 flex gap-1">
-                  <button type="button" onClick={() => reorder(photo.id, -1)} disabled={idx === 0}
-                    className="bg-black/70 text-white rounded-full p-1 hover:bg-primary disabled:opacity-30 transition-colors">
-                    <ChevronLeft className="size-3" />
-                  </button>
-                  <button type="button" onClick={() => reorder(photo.id, 1)} disabled={idx === rows.length - 1}
-                    className="bg-black/70 text-white rounded-full p-1 hover:bg-primary disabled:opacity-30 transition-colors">
-                    <ChevronRight className="size-3" />
-                  </button>
+        {rows.map((photo, idx) => (
+          <div key={photo.id} className="relative border border-border overflow-hidden bg-surface">
+            <div className="relative aspect-[4/5] bg-black">
+              {!photo.image_url ? (
+                <div className="w-full h-full flex items-center justify-center text-mono text-xs tracking-widest text-muted-foreground">
+                  UPLOAD BELOW
                 </div>
-                <span className="absolute bottom-1 left-1 bg-black/70 text-white text-xs font-mono px-1.5 py-0.5 tracking-widest">
-                  {slot ? slot.shape.toUpperCase() : "NOT SHOWN"}
-                </span>
+              ) : photo.media_type === "video" ? (
+                <video src={photo.image_url} className="w-full h-full object-cover" autoPlay loop muted playsInline />
+              ) : (
+                <img src={thumbImage(photo.image_url, 400)} alt={photo.handle ?? ""} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+              )}
+              <button type="button" onClick={() => remove(photo.id)}
+                className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-1 hover:bg-red-600 transition-colors">
+                <Trash2 className="size-3" />
+              </button>
+              <div className="absolute top-1 left-1 flex gap-1">
+                <button type="button" onClick={() => reorder(photo.id, -1)} disabled={idx === 0}
+                  className="bg-black/70 text-white rounded-full p-1 hover:bg-primary disabled:opacity-30 transition-colors">
+                  <ChevronLeft className="size-3" />
+                </button>
+                <button type="button" onClick={() => reorder(photo.id, 1)} disabled={idx === rows.length - 1}
+                  className="bg-black/70 text-white rounded-full p-1 hover:bg-primary disabled:opacity-30 transition-colors">
+                  <ChevronRight className="size-3" />
+                </button>
               </div>
-              <div className="p-2 space-y-2">
-                <input
-                  value={photo.handle ?? ""}
-                  onChange={(e) => editLocal(photo.id, { handle: e.target.value || null })}
-                  className="w-full bg-background border border-border h-7 px-2 text-xs font-mono"
-                  placeholder="@handle (optional)"
-                />
-                <MediaField
-                  value={{ url: photo.image_url, type: photo.media_type }}
-                  onChange={(v) => editLocal(photo.id, { image_url: v.url, media_type: v.type })}
-                />
-              </div>
+              <span className="absolute bottom-1 left-1 bg-black/70 text-white text-xs font-mono px-1.5 py-0.5 tracking-widest">
+                PHOTO {idx + 1}
+              </span>
             </div>
-          );
-        })}
-        {rows.length < BENTO_SLOT_COUNT && (
-          <button
-            type="button"
-            onClick={addSlot}
-            className="aspect-square border border-dashed border-border flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-foreground hover:border-foreground transition-colors"
-          >
-            <Plus className="size-5" />
-            <span className="text-mono text-xs tracking-widest">
-              ADD {BENTO_SLOTS[rows.length].shape.toUpperCase()} PHOTO
-            </span>
-          </button>
-        )}
+            <div className="p-2 space-y-2">
+              <input
+                value={photo.handle ?? ""}
+                onChange={(e) => editLocal(photo.id, { handle: e.target.value || null })}
+                className="w-full bg-background border border-border h-7 px-2 text-xs font-mono"
+                placeholder="@handle (optional note)"
+              />
+              <MediaField
+                value={{ url: photo.image_url, type: photo.media_type }}
+                onChange={(v) => editLocal(photo.id, { image_url: v.url, media_type: v.type })}
+              />
+            </div>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={addSlot}
+          className="aspect-[4/5] border border-dashed border-border flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-foreground hover:border-foreground transition-colors"
+        >
+          <Plus className="size-5" />
+          <span className="text-mono text-xs tracking-widest">
+            ADD PHOTO
+          </span>
+        </button>
       </div>
 
       <div className="flex items-center gap-3">

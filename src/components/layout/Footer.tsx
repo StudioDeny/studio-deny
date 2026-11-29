@@ -79,9 +79,9 @@ function MagneticFooterLogo() {
             isDragging
               ? { y: 0, rotateZ: 0 }
               : {
-                  y: [0, -4, 0],
-                  rotateZ: [-0.5, 0.5, -0.5],
-                }
+                y: [0, -4, 0],
+                rotateZ: [-0.5, 0.5, -0.5],
+              }
           }
           transition={{
             duration: 4.5,

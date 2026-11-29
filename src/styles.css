@@ -161,6 +161,7 @@
 }
 
 @layer utilities {
+
   /* Type scale. Use these roles instead of inventing sizes.
      T1 display · T2 page title (H1) · T3 section (H2) · T4 subsection (H3)
      Body and UI text use Tailwind's text-sm / text-base; small labels use text-xs. */
@@ -372,6 +373,7 @@
      changed colour: dark-on-black in the footer, white-on-white in the
      brand strip. */
   @media (hover: hover) {
+
     .btn-fill:hover .btn-fill-bg,
     .btn-fill-trigger:hover .btn-fill-bg {
       transform: scaleX(1);
@@ -405,6 +407,7 @@
 
   /* Hover-capable devices only — see above. */
   @media (hover: hover) {
+
     .btn-fill:hover .btn-fill-front,
     .btn-fill-trigger:hover .btn-fill-front {
       clip-path: inset(0 0 0 100%);
@@ -418,6 +421,7 @@
 
   /* Hover-capable devices only — see above. */
   @media (hover: hover) {
+
     .btn-fill:hover .btn-fill-back,
     .btn-fill-trigger:hover .btn-fill-back {
       clip-path: inset(0 0 0 0);

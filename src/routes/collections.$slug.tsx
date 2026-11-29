@@ -15,8 +15,9 @@ import {
   type Filters,
 } from "@/lib/productFilters";
 import { ProductCard } from "@/components/product/ProductCard";
-import { ProductFilterBar, useFilterFacts } from "@/components/product/ProductFilterBar";
+import { ProductFilterBar, ProductFilterSidebar, useFilterFacts, useSidebarOpen } from "@/components/product/ProductFilterBar";
 import { QuoteLoader } from "@/components/ui/QuoteLoader";
+import { useSectionHeading } from "@/lib/sectionHeadings";
 import { preloadResponsive } from "@/lib/preload";
 import { responsiveImage } from "@/lib/image";
 import { buildMeta, buildLinks, SITE_URL, collectionJsonLd } from "@/lib/seo";
@@ -56,6 +57,7 @@ function CollectionPage() {
   const [all, setAll] = useState<Category[]>([]);
   const [loyaltySettings, setLoyaltySettings] = useState(DEFAULT_LOYALTY_SETTINGS);
   const facts = useFilterFacts();
+  const [sidebarOpen, toggleSidebar] = useSidebarOpen();
   const pageRef = useRef<HTMLElement>(null);
   useScrollAnchor(pageRef);
 
@@ -81,6 +83,9 @@ function CollectionPage() {
 
   const cat = useMemo(() => all.find((c) => c.slug.toLowerCase() === slug.toLowerCase()), [all, slug]);
   const title = (cat?.name ?? slug.replace(/-/g, " ")).toUpperCase();
+  const collectionHeading = useSectionHeading(`collection:${slug.toLowerCase()}`, title, {
+    subtitle: COL_DESC[slug.toLowerCase()],
+  });
 
   // On a collection, the category filter picks one of its subcategories.
   const filters = useMemo(() => filtersFromSearch(search), [search]);
@@ -96,17 +101,17 @@ function CollectionPage() {
     navigate({ search: searchFromFilters({ ...filtersFromSearch({}), sort: filters.sort }), replace: true, resetScroll: false });
 
   const gridSwitcher = (
-    <div className="hidden sm:flex items-center border border-border">
+    <div className="hidden sm:flex items-center rounded-full overflow-hidden border border-black/10 bg-white/80 backdrop-blur-sm h-9">
       <button
         type="button"
         aria-label="2 columns view"
         aria-pressed={gridCols === 2}
         onClick={() => setGridCols(2)}
-        className={`px-2.5 h-[34px] transition-colors ${gridCols === 2 ? "bg-foreground text-background" : "hover:text-primary"}`}
+        className={`px-3 h-full transition-colors ${gridCols === 2 ? "bg-zinc-950 text-white" : "text-zinc-500 hover:text-zinc-950"}`}
       >
-        <div className="w-4 h-4 border border-current flex justify-between p-[1px]">
-          <div className="w-[6px] h-full bg-current" />
-          <div className="w-[6px] h-full bg-current" />
+        <div className="w-3.5 h-3.5 border border-current flex justify-between p-[1px]">
+          <div className="w-[5px] h-full bg-current" />
+          <div className="w-[5px] h-full bg-current" />
         </div>
       </button>
       <button
@@ -114,9 +119,9 @@ function CollectionPage() {
         aria-label="4 columns view"
         aria-pressed={gridCols === 4}
         onClick={() => setGridCols(4)}
-        className={`px-2.5 h-[34px] transition-colors border-l border-border ${gridCols === 4 ? "bg-foreground text-background" : "hover:text-primary"}`}
+        className={`px-3 h-full transition-colors border-l border-black/10 ${gridCols === 4 ? "bg-zinc-950 text-white" : "text-zinc-500 hover:text-zinc-950"}`}
       >
-        <div className="w-4 h-4 grid grid-cols-2 gap-[1px] p-[1px]">
+        <div className="w-3.5 h-3.5 grid grid-cols-2 gap-[1px] p-[1px]">
           <div className="bg-current" />
           <div className="bg-current" />
           <div className="bg-current" />
@@ -126,58 +131,89 @@ function CollectionPage() {
     </div>
   );
 
-  const gridClass = `grid gap-2 sm:gap-3 ${gridCols === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"}`;
+  const gridClass = `grid gap-x-2.5 gap-y-7 sm:gap-x-3.5 sm:gap-y-10 ${gridCols === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"}`;
 
   return (
-    <section ref={pageRef} className="px-4 sm:px-8 lg:px-16 mt-4 md:mt-8 pb-16 max-w-[1700px] mx-auto">
-      <div className="mb-6">
-        <div className="text-mono text-xs tracking-[0.3em] text-primary mb-2">COLLECTION</div>
-        <h1 className="type-h2">{title}.</h1>
-      </div>
+    <section ref={pageRef} className="px-4 sm:px-8 lg:px-14 pt-6 md:pt-10 pb-20 max-w-[1680px] mx-auto">
+      {/* Minimal Editorial Collection Header */}
+      <header className="mb-8 md:mb-10 max-w-2xl mx-auto text-center">
+        <div className="text-mono text-[10px] tracking-[0.28em] text-zinc-500 uppercase mb-2">
+          {collectionHeading.eyebrow || "COLLECTION"}
+        </div>
+        <h1
+          className="font-medium tracking-[-0.025em] text-zinc-950 uppercase"
+          style={{ fontSize: "clamp(1.75rem, 3vw, 2.5rem)", lineHeight: 1.08 }}
+        >
+          {title}
+        </h1>
+        {collectionHeading.subtitle && (
+          <p className="mt-3 text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-lg mx-auto font-normal">
+            {collectionHeading.subtitle}
+          </p>
+        )}
+      </header>
 
-      <ProductFilterBar
-        filters={filters}
-        options={options}
-        onChange={setFilters}
-        onClear={clearAll}
-        resultCount={filtered.length}
-        allCategoriesLabel={`ALL ${title}`}
-        trailing={gridSwitcher}
-      />
+      <div className="md:flex md:items-start md:gap-6">
+        <ProductFilterSidebar
+          open={sidebarOpen}
+          filters={filters}
+          options={options}
+          onChange={setFilters}
+          onClear={clearAll}
+          allCategoriesLabel={`ALL ${title}`}
+        />
+        <div className="min-w-0 flex-1">
+          <ProductFilterBar
+            sidebar
+            sidebarOpen={sidebarOpen}
+            onToggleSidebar={toggleSidebar}
+            filters={filters}
+            options={options}
+            onChange={setFilters}
+            onClear={clearAll}
+            resultCount={filtered.length}
+            allCategoriesLabel={`ALL ${title}`}
+            trailing={gridSwitcher}
+          />
 
-      <div className="mt-6">
-        {/* Stays mounted and is told when to leave, so it can hold for its
-            minimum time and fade out over the finished grid. */}
-        <QuoteLoader active={!loaded} />
-        {!loaded ? (
-          // The loader is fixed and portalled, so it adds no height. With the
-          // grid empty the document collapses to header + filters + footer,
-          // and the scroll position carried over from the last page lands the
-          // visitor at the bottom of it. This holds the page at normal height.
-          <div className="min-h-screen" aria-hidden />
-        ) : filtered.length === 0 ? (
-          <div className="py-20 text-center border border-dashed border-border p-8">
-            <p className="text-mono text-sm text-muted-foreground uppercase tracking-widest mb-4">
-              {items.length === 0 ? "Nothing in this collection yet." : "No products match these filters."}
-            </p>
-            {activeFilterCount(filters) > 0 && (
-              <button onClick={clearAll} className="text-mono text-xs font-bold tracking-widest text-primary hover:underline">
-                CLEAR FILTERS →
-              </button>
+          <div className="mt-7">
+            {/* Stays mounted and is told when to leave, so it can hold for its
+                minimum time and fade out over the finished grid. */}
+            <QuoteLoader active={!loaded} />
+            {!loaded ? (
+              // The loader is fixed and portalled, so it adds no height. With the
+              // grid empty the document collapses to header + filters + footer,
+              // and the scroll position carried over from the last page lands the
+              // visitor at the bottom of it. This holds the page at normal height.
+              <div className="min-h-screen" aria-hidden />
+            ) : filtered.length === 0 ? (
+              <div className="py-20 px-8 text-center rounded-2xl bg-white/60 border border-black/8">
+                <p className="text-xs font-mono text-zinc-500 uppercase tracking-[0.2em] mb-4">
+                  {items.length === 0 ? "Nothing in this collection yet." : "No products match these filters."}
+                </p>
+                {activeFilterCount(filters) > 0 && (
+                  <button
+                    onClick={clearAll}
+                    className="rounded-full border border-zinc-950 px-5 py-2 text-mono text-[11px] font-medium tracking-[0.18em] uppercase text-zinc-950 hover:bg-zinc-950 hover:text-white transition-colors"
+                  >
+                    CLEAR FILTERS
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className={gridClass}>
+                {filtered.map((p, i) => (
+                  <ProductCard
+                    key={p.slug}
+                    product={p}
+                    priority={i < 4}
+                    imageSizes={gridCols === 2 ? "(min-width: 640px) 50vw, 100vw" : undefined}
+                  />
+                ))}
+              </div>
             )}
           </div>
-        ) : (
-          <div className={gridClass}>
-            {filtered.map((p, i) => (
-              <ProductCard
-                key={p.slug}
-                product={p}
-                priority={i < 4}
-                imageSizes={gridCols === 2 ? "(min-width: 640px) 50vw, 100vw" : undefined}
-              />
-            ))}
-          </div>
-        )}
+        </div>
       </div>
     </section>
   );

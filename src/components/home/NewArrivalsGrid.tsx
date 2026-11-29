@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { SiteLink } from "@/components/ui/SiteLink";
-import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { listProducts, type Product } from "@/lib/productsStore";
 import { useSectionHeading } from "@/lib/sectionHeadings";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
@@ -15,13 +14,12 @@ const DEFAULTS: ArrivalsConfig = { cta_label: "" };
 // newest first. "Explore collection" and "View All" open that filtered shop page.
 const NEW_ARRIVALS_HREF = "/shop";
 
-// Same uniform tile size as the Best Sellers section.
-const TILE_SIZE_CLASS = "w-[220px] sm:w-[260px] md:w-[290px] h-[370px] sm:h-[440px]";
+// Same uniform tile size as the Best Sellers section: 4 cards visible on desktop with fixed 6px gap.
+const TILE_SIZE_CLASS = "w-[260px] sm:w-[calc((100%-6px)/2)] md:w-[calc((100%-12px)/3)] lg:w-[calc((100%-18px)/4)]";
 
 export function NewArrivalsGrid() {
   const { config: cfg, isVisible: visible } = useWebsiteSectionConfig<ArrivalsConfig>("new_arrivals", DEFAULTS);
   const [products, setProducts] = useState<Product[]>([]);
-  const scrollerRef = useRef<HTMLDivElement>(null);
   const heading = useSectionHeading("new_arrivals", "NEW ARRIVALS");
 
   useEffect(() => {
@@ -29,10 +27,6 @@ export function NewArrivalsGrid() {
   }, []);
 
   if (!visible || products.length === 0) return null;
-
-  const slide = (dir: -1 | 1) => {
-    scrollerRef.current?.scrollBy({ left: dir * 360, behavior: "smooth" });
-  };
 
   return (
     <section className="py-16 sm:py-24 relative bg-[#E2E2E4]">
@@ -45,29 +39,10 @@ export function NewArrivalsGrid() {
         </EditorialHeading>
       </div>
 
-      <div className="group/carousel relative">
-        <button
-          type="button"
-          aria-label="Previous"
-          onClick={() => slide(-1)}
-          className="hidden sm:flex absolute rounded-full opacity-0 pointer-events-none group-hover/carousel:opacity-100 group-hover/carousel:pointer-events-auto z-[2] left-2 lg:left-4 top-1/2 -translate-y-1/2 size-10 items-center justify-center bg-background/90 border border-border hover:border-primary hover:text-primary transition-all duration-300 hover:bg-primary hover:text-primary-foreground hover:border-primary"
-        >
-          <ChevronLeft className="size-5" />
-        </button>
-        <button
-          type="button"
-          aria-label="Next"
-          onClick={() => slide(1)}
-          className="hidden sm:flex absolute rounded-full opacity-0 pointer-events-none group-hover/carousel:opacity-100 group-hover/carousel:pointer-events-auto z-[2] right-2 lg:right-4 top-1/2 -translate-y-1/2 size-10 items-center justify-center bg-background/90 border border-border hover:border-primary hover:text-primary transition-all duration-300 hover:bg-primary hover:text-primary-foreground hover:border-primary"
-        >
-          <ChevronRight className="size-5" />
-        </button>
-
-        <div ref={scrollerRef} className="flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth pb-2 px-4 sm:px-8 lg:px-16 no-scrollbar">
-          {products.map((p) => (
-            <ProductTile key={p.slug} product={p} sizeClass={TILE_SIZE_CLASS} />
-          ))}
-        </div>
+      <div className="flex gap-[6px] overflow-x-auto scroll-smooth pb-2 px-3 sm:px-5 lg:px-8 no-scrollbar">
+        {products.map((p) => (
+          <ProductTile key={p.slug} product={p} sizeClass={TILE_SIZE_CLASS} />
+        ))}
       </div>
       <div className="mt-10 sm:mt-12 flex justify-center px-4">
         <SiteLink

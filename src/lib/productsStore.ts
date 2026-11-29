@@ -254,3 +254,45 @@ export async function getVariantStockTotals(): Promise<Record<string, number>> {
 export function effectiveStock(product: Product, variantTotals: Record<string, number>): number {
   return variantTotals[product.slug] ?? product.stock;
 }
+
+const PAIR_KEY = (slug: string) => `pair_with:${slug}`;
+
+export async function getMatchingProductSlugs(slug: string): Promise<string[]> {
+  if (!slug) return [];
+  const { data, error } = await supabase
+    .from("section_headings")
+    .select("subtitle_text")
+    .eq("key", PAIR_KEY(slug))
+    .maybeSingle();
+  if (error || !data?.subtitle_text) return [];
+  try {
+    const parsed = JSON.parse(data.subtitle_text as string);
+    return Array.isArray(parsed) ? parsed.filter((s): s is string => typeof s === "string" && s.length > 0) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function setMatchingProductSlugs(slug: string, productName: string, matchingSlugs: string[]): Promise<void> {
+  const key = PAIR_KEY(slug);
+  const clean = Array.from(new Set(matchingSlugs.filter((s) => s && s !== slug)));
+  if (clean.length === 0) {
+    const { error } = await supabase.from("section_headings").delete().eq("key", key);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const { error } = await supabase
+    .from("section_headings")
+    .upsert(
+      {
+        key,
+        label: `Pair With: ${productName}`,
+        heading_text: productName.toUpperCase(),
+        text_color: null,
+        eyebrow_text: null,
+        subtitle_text: JSON.stringify(clean),
+      },
+      { onConflict: "key" }
+    );
+  if (error) throw new Error(error.message);
+}

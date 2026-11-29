@@ -3,17 +3,20 @@ import { skeletonStyle } from "@/lib/skeleton";
 import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import type { CommunityPhoto } from "@/types/database";
-import { useSectionHeading } from "@/lib/sectionHeadings";
-import { EditorialHeading, EditorialSubheading } from "@/components/ui/EditorialHeading";
-import { BENTO_SLOTS, BENTO_SLOT_COUNT } from "@/lib/communityBento";
-
 import { useWebsiteSectionConfig } from "@/lib/websiteSections";
+import { useSectionHeading } from "@/lib/sectionHeadings";
+import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { responsiveImage } from "@/lib/image";
+
+type CommunityConfig = {
+  heading_text?: string;
+  show_heading?: boolean;
+};
 
 export function CommunityBento() {
   const [photos, setPhotos] = useState<CommunityPhoto[]>([]);
-  const { isVisible: visible } = useWebsiteSectionConfig("community", {});
-  const heading = useSectionHeading("worn_by_community", "WORN BY OUR COMMUNITY");
+  const { config: cfg, isVisible: visible } = useWebsiteSectionConfig<CommunityConfig>("community", {});
+  const sectionHeading = useSectionHeading("worn_by_community", "WORN BY OUR COMMUNITY");
 
   useEffect(() => {
     supabase
@@ -21,68 +24,74 @@ export function CommunityBento() {
       .select("*")
       .eq("is_active", true)
       .order("position")
-      .then(({ data }) => { if (data) setPhotos(data); });
+      .then(({ data }) => {
+        if (data) setPhotos(data);
+      });
   }, []);
 
   if (!visible || photos.length === 0) return null;
 
-  // At most BENTO_SLOT_COUNT photos fill the 4x3 Bento rectangle (12 slots = 3 full rows)
-  const displayPhotos = photos.slice(0, BENTO_SLOT_COUNT);
+  // Heading fetched from backend (section_headings / website_sections config)
+  const headingText = cfg.heading_text?.trim() || sectionHeading.text || "WORN BY OUR COMMUNITY";
+  const showHeading = cfg.show_heading !== false;
+
+  // Complete balanced rows in a 3-column 4:5 portrait grid (multiples of 3, e.g. 6 or 9)
+  const displayCount = photos.length >= 3 ? Math.floor(photos.length / 3) * 3 : photos.length;
+  const displayPhotos = photos.slice(0, displayCount);
 
   return (
-    <section className="py-16 sm:py-24 px-4 sm:px-8 lg:px-16 border-t border-border bg-[#E2E2E4]">
-      <div className="mb-8 sm:mb-12 flex flex-col">
-        <EditorialHeading
-          className="type-h2"
-          style={heading.color ? { color: heading.color } : undefined}
-        >
-          {heading.text}
-        </EditorialHeading>
-      </div>
+    <section className="py-16 sm:py-24 relative bg-[#E2E2E4] overflow-hidden select-none">
+      {/* Section Heading from Backend */}
+      {showHeading && (
+        <div className="px-4 sm:px-8 lg:px-16 mb-8 sm:mb-12 flex flex-col items-center gap-6">
+          <EditorialHeading
+            className="type-h2"
+            style={sectionHeading.color ? { color: sectionHeading.color } : undefined}
+          >
+            {headingText}
+          </EditorialHeading>
+        </div>
+      )}
 
-      {/* 100% Flush 4x3 Sharp-Edge Bento Box Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-[180px] sm:auto-rows-[210px] lg:auto-rows-[230px] gap-3 sm:gap-4 grid-flow-dense">
-        {displayPhotos.map((photo, idx) => {
-          const spanClass = BENTO_SLOTS[idx % BENTO_SLOTS.length].className;
-          const isHero = idx === 0;
-
-          return (
-            <motion.div
-              key={photo.id}
-              initial={{ opacity: 0, scale: 0.98 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: idx * 0.04 }}
-              viewport={{ once: true }}
-              className={`relative overflow-hidden rounded-2xl border border-border group ${spanClass}`}
-            >
-              {photo.media_type === "video" ? (
-                <video src={photo.image_url} className="w-full h-full object-cover" autoPlay loop muted playsInline />
-              ) : (
-                <img {...responsiveImage(photo.image_url, { maxWidth: 1600, sizes: "(min-width: 640px) 50vw, 100vw" })} style={skeletonStyle} alt={photo.handle ?? "community"} className="w-full h-full object-cover" loading="lazy" decoding="async" />
-              )}
-
-              {/* Hero Bento Badge */}
-              {isHero && (
-                <div className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/20 bg-black/60 backdrop-blur-md text-xs text-mono tracking-[0.2em] font-bold text-white uppercase">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                  FEATURED FIT
-                </div>
-              )}
-
-              {/* Gradient Dark Overlay & Handle Tag */}
-              {photo.handle && (
-                <>
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                  <div className="absolute bottom-3 left-3.5 sm:bottom-4 sm:left-4 pointer-events-none z-10 flex items-center gap-2">
-                    <div className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15">
-                      <p className="text-xs sm:text-xs tracking-[0.15em] text-white text-mono font-semibold drop-shadow">{photo.handle}</p>
-                    </div>
-                  </div>
-                </>
-              )}
-            </motion.div>
-          );
-        })}
+      {/* 3-Column 4:5 Portrait Grid matching Sweats Collective reference — pure photos, no CTAs */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-0 w-full">
+        {displayPhotos.map((photo, idx) => (
+          <motion.div
+            key={photo.id}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: (idx % 3) * 0.1 }}
+            viewport={{ once: true }}
+            style={{ aspectRatio: "4/5" }}
+            className="relative group overflow-hidden w-full aspect-[4/5] bg-transparent flex flex-col justify-end"
+          >
+            {photo.media_type === "video" ? (
+              <video
+                key={photo.image_url}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                className="absolute inset-0 w-full h-full object-cover scale-[1.03] transition-transform duration-700 ease-out group-hover:scale-[1.07]"
+              >
+                <source src={photo.image_url} type="video/mp4" />
+              </video>
+            ) : (
+              <img
+                {...responsiveImage(photo.image_url, {
+                  maxWidth: 1920,
+                  sizes: "(min-width: 640px) 33vw, 100vw",
+                })}
+                style={skeletonStyle}
+                alt={photo.handle || "Community fit"}
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 w-full h-full object-cover object-center scale-[1.03] transition-transform duration-700 ease-out group-hover:scale-[1.07]"
+              />
+            )}
+          </motion.div>
+        ))}
       </div>
     </section>
   );

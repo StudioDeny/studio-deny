@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, useCallback, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
+import { playSuccess } from "@/lib/sfx";
 import { useAuth } from "@/context/AuthContext";
 import { getStoredProduct, type Product } from "@/lib/productsStore";
 
@@ -59,6 +60,8 @@ function persistClear(userId: string) {
 export function CartProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [items, setItems] = useState<CartItem[]>([]);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
   const [isOpen, setOpen] = useState(false);
   // Tracks which user's cart has finished loading from Supabase, so a mutation
   // fired mid-hydration (or while logged out) doesn't write through and race
@@ -116,31 +119,34 @@ export function CartProvider({ children }: { children: ReactNode }) {
       finalQty = stock != null ? Math.min(qty, stock) : qty;
       return [...prev, { product, size, qty: finalQty, variantId, stock }];
     });
+    playSuccess();
     setOpen(true);
     if (user && hydratedForRef.current === user.id && variantId) persistUpsertItem(user.id, variantId, finalQty);
   }, [user]);
 
   const remove = useCallback((slug: string, size: string) => {
-    let removedVariantId: string | undefined;
-    setItems((p) => {
-      removedVariantId = p.find((x) => x.product.slug === slug && x.size === size)?.variantId;
-      return p.filter((x) => !(x.product.slug === slug && x.size === size));
-    });
-    if (user && hydratedForRef.current === user.id && removedVariantId) persistRemoveItem(user.id, removedVariantId);
+    const existing = itemsRef.current.find((x) => x.product.slug === slug && x.size === size);
+    setItems((p) => p.filter((x) => !(x.product.slug === slug && x.size === size)));
+    if (user && hydratedForRef.current === user.id && existing?.variantId) {
+      persistRemoveItem(user.id, existing.variantId);
+    }
   }, [user]);
 
   const setQty = useCallback((slug: string, size: string, qty: number) => {
-    let finalQty = qty;
-    let variantId: string | undefined;
+    const existing = itemsRef.current.find((x) => x.product.slug === slug && x.size === size);
+    const finalQty = existing
+      ? Math.max(1, existing.stock != null ? Math.min(qty, existing.stock) : qty)
+      : Math.max(1, qty);
     setItems((p) =>
       p.map((x) => {
         if (x.product.slug !== slug || x.size !== size) return x;
-        finalQty = Math.max(1, x.stock != null ? Math.min(qty, x.stock) : qty);
-        variantId = x.variantId;
-        return { ...x, qty: finalQty };
+        const clamped = Math.max(1, x.stock != null ? Math.min(qty, x.stock) : qty);
+        return { ...x, qty: clamped };
       })
     );
-    if (user && hydratedForRef.current === user.id && variantId) persistUpsertItem(user.id, variantId, finalQty);
+    if (user && hydratedForRef.current === user.id && existing?.variantId) {
+      persistUpsertItem(user.id, existing.variantId, finalQty);
+    }
   }, [user]);
 
   const clear = useCallback(() => {

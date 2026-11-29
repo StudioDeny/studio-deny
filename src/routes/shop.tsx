@@ -15,7 +15,7 @@ import {
   type Filters,
 } from "@/lib/productFilters";
 import { ProductCard } from "@/components/product/ProductCard";
-import { ProductFilterBar, useFilterFacts } from "@/components/product/ProductFilterBar";
+import { ProductFilterBar, ProductFilterSidebar, useFilterFacts, useSidebarOpen } from "@/components/product/ProductFilterBar";
 import { QuoteLoader } from "@/components/ui/QuoteLoader";
 import { preloadResponsive } from "@/lib/preload";
 import { responsiveImage } from "@/lib/image";
@@ -43,6 +43,7 @@ function Shop() {
   const [loaded, setLoaded] = useState(false);
   const [loyaltySettings, setLoyaltySettings] = useState(DEFAULT_LOYALTY_SETTINGS);
   const facts = useFilterFacts();
+  const [sidebarOpen, toggleSidebar] = useSidebarOpen();
   const pageRef = useRef<HTMLElement>(null);
   useScrollAnchor(pageRef);
 
@@ -89,13 +90,35 @@ function Shop() {
   };
 
   return (
-    <section ref={pageRef} className="px-4 sm:px-8 lg:px-16 mt-8 md:mt-12 pb-24">
-      <div className="mb-6">
+    <section ref={pageRef} className="px-4 sm:px-8 lg:px-14 pt-6 md:pt-10 pb-20 max-w-[1680px] mx-auto">
+      <header className="mb-8 md:mb-10 max-w-2xl mx-auto text-center">
+        <div className="text-mono text-[10px] tracking-[0.28em] text-zinc-500 uppercase mb-2">
+          STUDIO DENY
+        </div>
         {/* ?best=1 is the Best Sellers page; ?arrivals=1 is the New Arrivals page. */}
-        <h1 className="type-h2">{filters.best ? "BEST SELLERS" : filters.arrivals ? "NEW ARRIVALS" : filters.onSale ? "SALE" : "SHOP"}</h1>
-      </div>
+        <h1
+          className="font-medium tracking-[-0.025em] text-zinc-950 uppercase"
+          style={{ fontSize: "clamp(1.75rem, 3vw, 2.5rem)", lineHeight: 1.08 }}
+        >
+          {filters.best ? "BEST SELLERS" : filters.arrivals ? "NEW ARRIVALS" : filters.onSale ? "SALE" : "SHOP"}
+        </h1>
+      </header>
 
+      <div className="md:flex md:items-start md:gap-6">
+      <ProductFilterSidebar
+        open={sidebarOpen}
+        filters={filters}
+        options={options}
+        onChange={setFilters}
+        onClear={clearAll}
+        allCategoriesLabel="ALL CATEGORIES"
+        showSearch
+      />
+      <div className="min-w-0 flex-1">
       <ProductFilterBar
+        sidebar
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={toggleSidebar}
         filters={filters}
         options={options}
         onChange={setFilters}
@@ -105,7 +128,7 @@ function Shop() {
         showSearch
       />
 
-      <div className="mt-6">
+      <div className="mt-7">
         {/* Stays mounted and is told when to leave, so it can hold for its
             minimum time and fade out over the finished grid. */}
         <QuoteLoader active={!loaded} />
@@ -135,7 +158,7 @@ function Shop() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-2.5 gap-y-7 sm:gap-x-3.5 sm:gap-y-10">
               {items.map((p, i) => <ProductCard key={p.slug} product={p} index={i} priority={i < 4} />)}
             </div>
 
@@ -171,6 +194,8 @@ function Shop() {
             )}
           </>
         )}
+      </div>
+      </div>
       </div>
     </section>
   );

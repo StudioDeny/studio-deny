@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Package, Zap, Shield, CheckCircle, ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useSectionHeading } from "@/lib/sectionHeadings";
-import { EditorialHeading, EditorialSubheading } from "@/components/ui/EditorialHeading";
 import {
   Carousel,
   CarouselContent,
@@ -11,12 +10,14 @@ import {
 } from "@/components/ui/carousel";
 import { useWebsiteSectionConfig } from "@/lib/websiteSections";
 
-type Feature = { label: string; desc: string };
+type Feature = { label: string; desc: string; video_url?: string; media_type?: "video" | "image" };
 type WhyUsConfig = {
   features: Feature[];
+  title_font?: "sans" | "display" | "mono";
+  title_size?: "sm" | "md" | "lg";
+  desc_size?: "sm" | "md";
+  text_align?: "left" | "center";
 };
-
-const ICONS = [Package, Zap, Shield, CheckCircle];
 
 const DEFAULTS: WhyUsConfig = { features: [] };
 
@@ -127,36 +128,77 @@ export function WhyUsSection() {
 
   if (!visible || cfg.features.length === 0) return null;
 
+  const titleFontClass =
+    cfg.title_font === "display"
+      ? "text-display uppercase"
+      : cfg.title_font === "mono"
+        ? "text-mono uppercase tracking-[0.06em]"
+        : "font-medium tracking-[-0.02em]";
+
+  const titleSizeClass =
+    cfg.title_size === "sm"
+      ? "text-lg sm:text-xl"
+      : cfg.title_size === "lg"
+        ? "text-2xl sm:text-3xl"
+        : "text-xl sm:text-2xl";
+
+  const descSizeClass = cfg.desc_size === "md" ? "text-sm sm:text-[15px]" : "text-xs sm:text-[13px]";
+  const alignClass = cfg.text_align === "center" ? "text-center items-center" : "text-left items-start";
+
   const renderCard = (feature: Feature, idx: number) => {
-    const Icon = ICONS[idx % ICONS.length];
+    const mediaUrl = feature.video_url?.trim();
+    const isImage =
+      feature.media_type === "image" ||
+      (mediaUrl ? /\.(png|jpe?g|webp|avif|gif)(\?|$)/i.test(mediaUrl) : false);
+
     return (
-      <article className="group/card h-full min-h-[340px] sm:min-h-[400px] flex flex-col justify-between border border-border bg-surface/40 p-6 sm:p-8 transition-colors duration-500 hover:bg-foreground hover:text-white rounded-2xl">
-        <div className="flex items-start justify-between gap-4">
-          <span
-            aria-hidden
-            className="text-display leading-[0.85] text-foreground/15 transition-colors duration-500 group-hover/card:text-white/25"
-            style={{ fontSize: "clamp(64px, 6vw, 96px)" }}
-          >
+      <article className="group/card relative h-full min-h-[380px] sm:min-h-[440px] flex flex-col justify-between overflow-hidden rounded-2xl bg-zinc-950 text-white border border-black/10 p-6 sm:p-7">
+        {/* Background Video or Image */}
+        {mediaUrl ? (
+          isImage ? (
+            <img
+              src={mediaUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-105"
+            />
+          ) : (
+            <video
+              key={mediaUrl}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-105"
+            >
+              <source src={mediaUrl} type="video/mp4" />
+            </video>
+          )
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 via-zinc-950 to-black" aria-hidden />
+        )}
+
+        {/* Dark Gradient Overlay for crisp minimal text legibility */}
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/25 transition-opacity duration-500 group-hover/card:opacity-90 pointer-events-none"
+          aria-hidden
+        />
+
+        {/* Top Row: Minimal Index */}
+        <div className={`relative z-10 flex ${cfg.text_align === "center" ? "justify-center" : "justify-start"}`}>
+          <span className="text-mono text-[11px] tracking-[0.25em] text-white/60">
             {String(idx + 1).padStart(2, "0")}
           </span>
-          <Icon
-            className="size-6 shrink-0 transition-transform duration-500 group-hover/card:-rotate-6 group-hover/card:scale-110"
-            strokeWidth={1.5}
-            aria-hidden
-          />
         </div>
 
-        <div>
-          <h3
-            className="text-display uppercase leading-[0.95]"
-            style={{ fontSize: "clamp(26px, 2.4vw, 34px)" }}
-          >
+        {/* Bottom Row: Minimal Typography */}
+        <div className={`relative z-10 pt-16 flex flex-col ${alignClass}`}>
+          <h3 className={`${titleFontClass} ${titleSizeClass} text-white leading-tight`}>
             {feature.label}
           </h3>
-          <p
-            className="mt-4 font-semibold leading-relaxed text-foreground/70 transition-colors duration-500 group-hover/card:text-white/75"
-            style={{ fontSize: "15px" }}
-          >
+          <p className={`mt-2.5 ${descSizeClass} text-white/75 leading-relaxed font-normal`}>
             {feature.desc}
           </p>
         </div>
@@ -168,15 +210,20 @@ export function WhyUsSection() {
   const scrollable = snaps > 1;
 
   return (
-    <section className="py-16 sm:py-24 px-4 sm:px-8 lg:px-16 border-t border-border/30 bg-[#E2E2E4] overflow-hidden">
-      <div>
-        <div className="mb-8 sm:mb-12 flex flex-col">
-          <EditorialHeading
-            className="type-h2"
-            style={heading.color ? { color: heading.color } : undefined}
+    <section className="py-16 sm:py-24 px-4 sm:px-8 lg:px-14 border-t border-black/8 bg-[#E2E2E4] overflow-hidden">
+      <div className="max-w-[1680px] mx-auto">
+        <div className="mb-8 sm:mb-12 text-center max-w-2xl mx-auto">
+          {heading.eyebrow && (
+            <div className="text-mono text-[10px] tracking-[0.28em] uppercase text-zinc-500 mb-2">
+              {heading.eyebrow}
+            </div>
+          )}
+          <h2
+            className="font-medium tracking-[-0.025em] text-zinc-950 uppercase"
+            style={{ fontSize: "clamp(1.75rem, 3vw, 2.5rem)", lineHeight: 1.08, ...(heading.color ? { color: heading.color } : {}) }}
           >
             {heading.text}
-          </EditorialHeading>
+          </h2>
         </div>
 
         <motion.div
@@ -199,8 +246,18 @@ export function WhyUsSection() {
               (screen-edge) start to the heading's left edge, measured rather
               than assumed. containScroll is off because containment would
               pull the first card back to the screen edge. */}
-          {/* Tablet and up: every card at once, no carousel. */}
-          <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {/* Tablet and up: adaptive grid for any number of cards. */}
+          <div
+            className={`hidden sm:grid gap-5 ${
+              cfg.features.length === 1
+                ? "sm:grid-cols-1 max-w-md mx-auto"
+                : cfg.features.length === 2
+                  ? "sm:grid-cols-2 max-w-4xl mx-auto"
+                  : cfg.features.length === 3
+                    ? "sm:grid-cols-3"
+                    : "sm:grid-cols-2 lg:grid-cols-4"
+            }`}
+          >
             {cfg.features.map((feature, idx) => (
               <div key={idx}>{renderCard(feature, idx)}</div>
             ))}

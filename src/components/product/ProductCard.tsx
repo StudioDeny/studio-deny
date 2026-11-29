@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { skeletonStyle } from "@/lib/skeleton";
 import { useRef, useState, useEffect } from "react";
-import { Heart, ShoppingBag, Check } from "lucide-react";
+import { Heart, ShoppingBag, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { getVariantStock, type Product, type VariantStock } from "@/lib/productsStore";
 import { useCart, formatINR } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -9,6 +9,7 @@ import { useWishlist } from "@/context/WishlistContext";
 import { useQuickAdd } from "@/context/QuickAddContext";
 import { responsiveImage } from "@/lib/image";
 import { useTouchHover } from "@/hooks/useTouchHover";
+import { playSlide } from "@/lib/sfx";
 
 export function ProductCard({
   product,
@@ -35,10 +36,23 @@ export function ProductCard({
   const [sizeOptions, setSizeOptions] = useState<VariantStock[]>([]);
   const [added, setAdded] = useState(false);
 
-  // Desktop: simple crossfade between main image and hover image only.
+  // Desktop: arrow-navigable photo stack (image, hover image, gallery) with dots on hover.
   // Mobile: swipeable photo strip (image, hover image, gallery) with dots.
-  const desktopPhotos = Array.from(new Set([product.image, product.hoverImage].filter(Boolean)));
-  const mobilePhotos = Array.from(new Set([product.image, product.hoverImage, ...(product.gallery ?? []).map((g) => g.url)].filter(Boolean)));
+  const allPhotos = Array.from(new Set([product.image, product.hoverImage, ...(product.gallery ?? []).map((g) => g.url)].filter(Boolean)));
+  const mobilePhotos = allPhotos;
+  const [desktopPhotoIndex, setDesktopPhotoIndex] = useState(0);
+  const prevDesktopPhoto = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    playSlide();
+    setDesktopPhotoIndex((prev) => (prev - 1 + allPhotos.length) % allPhotos.length);
+  };
+  const nextDesktopPhoto = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    playSlide();
+    setDesktopPhotoIndex((prev) => (prev + 1) % allPhotos.length);
+  };
   const [mobilePhotoIndex, setMobilePhotoIndex] = useState(0);
   const mobileScrollerRef = useRef<HTMLDivElement>(null);
   const handleMobileScroll = () => {
@@ -76,8 +90,7 @@ export function ProductCard({
     setTimeout(() => setAdded(false), 1600);
   };
 
-  // Desktop: show hover image (index 1) on hover, main image (index 0) otherwise
-  const activeDesktopIndex = hover && desktopPhotos.length > 1 ? 1 : 0;
+  const activeDesktopIndex = desktopPhotoIndex;
 
   return (
     <div
@@ -98,9 +111,9 @@ export function ProductCard({
           className="relative overflow-hidden rounded-2xl"
           style={{ aspectRatio: "3/4", background: "var(--color-surface)" }}
         >
-          {/* Desktop: simple crossfade between main and hover image only */}
+          {/* Desktop: crossfade between product photos with hover arrows */}
           <div className="hidden md:block absolute inset-0">
-            {desktopPhotos.map((url, i) => (
+            {allPhotos.map((url, i) => (
               <img
                 key={url + i}
                 {...responsiveImage(url, { maxWidth: 1280, sizes: imageSizes })}
@@ -112,6 +125,36 @@ export function ProductCard({
                   }`}
               />
             ))}
+            {allPhotos.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous product image"
+                  onClick={prevDesktopPhoto}
+                  className="group/arrow flex absolute left-2.5 top-1/2 -translate-y-1/2 z-20 size-8 rounded-full items-center justify-center bg-white/75 backdrop-blur-md border border-white/50 text-zinc-900 shadow-md opacity-0 -translate-x-2 scale-90 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-100 hover:bg-black hover:text-white hover:border-black hover:scale-110 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                >
+                  <ChevronLeft className="size-4 transition-transform duration-200 group-hover/arrow:-translate-x-0.5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next product image"
+                  onClick={nextDesktopPhoto}
+                  className="group/arrow flex absolute right-2.5 top-1/2 -translate-y-1/2 z-20 size-8 rounded-full items-center justify-center bg-white/75 backdrop-blur-md border border-white/50 text-zinc-900 shadow-md opacity-0 translate-x-2 scale-90 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-100 hover:bg-black hover:text-white hover:border-black hover:scale-110 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                >
+                  <ChevronRight className="size-4 transition-transform duration-200 group-hover/arrow:translate-x-0.5" />
+                </button>
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                  {allPhotos.map((_, idx) => (
+                    <span
+                      key={idx}
+                      className={`h-1 rounded-full transition-all duration-200 ${
+                        idx === activeDesktopIndex ? "w-3 bg-white" : "w-1 bg-white/55"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           {/* Mobile: swipeable photo strip + dot pagination (no hover on touch) */}
@@ -240,18 +283,18 @@ export function ProductCard({
           </div>
         </div>
 
-        {/* Product info — Increased size for legibility */}
-        <div className="mt-3 px-0.5 flex flex-col items-center text-center gap-1.5">
+        {/* Product info — Minimal typography aligned cleanly */}
+        <div className="mt-2.5 px-1 flex flex-col items-center text-center gap-1">
           <h3
-            className="font-semibold text-xs sm:text-sm leading-snug text-foreground group-hover:text-primary transition-colors tracking-[0.02em] uppercase"
+            className="font-medium text-xs sm:text-[13px] leading-snug text-zinc-900 group-hover:text-zinc-600 transition-colors tracking-[0.02em] uppercase"
           >
             {product.name}
           </h3>
 
           <div className="flex items-baseline justify-center gap-2 text-mono">
-            <span className="font-bold text-sm sm:text-base text-foreground">{formatINR(product.price)}</span>
+            <span className="font-medium text-xs sm:text-[13px] text-zinc-700">{formatINR(product.price)}</span>
             {hasDiscount && (
-              <span className="text-muted-foreground line-through text-xs sm:text-sm">
+              <span className="text-zinc-400 line-through text-[11px] sm:text-xs">
                 {formatINR(product.compareAt!)}
               </span>
             )}

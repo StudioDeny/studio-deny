@@ -3,6 +3,7 @@
 import { listProducts } from "./productsStore";
 import { supabase } from "./supabase";
 import { fetchAllRows } from "@/lib/fetchAll";
+import { invalidateSectionHeadingsCache } from "./sectionHeadings";
 
 export type Category = { id: string; slug: string; name: string; parentId: string | null };
 export type Brand = { id: string; slug: string; name: string };
@@ -47,6 +48,43 @@ export async function upsertCategory(input: { name: string; slug?: string; paren
     .from("categories")
     .upsert({ name: input.name, slug, parent_id: input.parentId ?? null, is_active: true }, { onConflict: "slug" });
   if (error) throw new Error(error.message);
+}
+
+export async function listCategoryDescriptions(): Promise<Record<string, string>> {
+  const { data, error } = await supabase
+    .from("section_headings")
+    .select("key, subtitle_text")
+    .like("key", "collection:%");
+  if (error) {
+    console.error("listCategoryDescriptions:", error.message);
+    return {};
+  }
+  const map: Record<string, string> = {};
+  for (const r of data ?? []) {
+    const slug = (r.key as string).replace(/^collection:/, "");
+    if (r.subtitle_text) map[slug] = r.subtitle_text as string;
+  }
+  return map;
+}
+
+export async function upsertCategoryDescription(slug: string, name: string, description: string): Promise<void> {
+  const key = `collection:${slug}`;
+  const trimmed = description.trim();
+  const { error } = await supabase
+    .from("section_headings")
+    .upsert(
+      {
+        key,
+        label: `${name} Collection`,
+        heading_text: name.toUpperCase(),
+        text_color: null,
+        eyebrow_text: null,
+        subtitle_text: trimmed || null,
+      },
+      { onConflict: "key" }
+    );
+  if (error) throw new Error(error.message);
+  invalidateSectionHeadingsCache();
 }
 
 // Subcategories go with their parent: a child left under a deleted parent
