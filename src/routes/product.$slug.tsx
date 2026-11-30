@@ -967,10 +967,16 @@ function PDP() {
       {/* Related Products */}
       {related.length > 0 && (
         <section className="px-4 sm:px-8 lg:px-14 max-w-[1680px] mx-auto mt-16 md:mt-20">
-          <div className="flex items-end justify-between mb-8">
-            <div>
-              <h2 className="text-display leading-none" style={{ fontSize: "clamp(36px, 5vw, 64px)" }}>YOU MIGHT ALSO RUN</h2>
+          <div className="mb-7">
+            <div className="text-mono text-[10px] tracking-[0.26em] uppercase text-zinc-500 mb-1.5">
+              MORE FROM THE DROP
             </div>
+            <h2
+              className="font-medium tracking-[-0.02em] text-zinc-950 uppercase"
+              style={{ fontSize: "clamp(1.35rem, 2.2vw, 1.9rem)" }}
+            >
+              YOU MIGHT ALSO RUN
+            </h2>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-x-2.5 gap-y-7 sm:gap-x-3.5 sm:gap-y-10">
             {related.map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}

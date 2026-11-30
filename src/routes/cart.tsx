@@ -185,7 +185,7 @@ function CartPage() {
         {/* Order Summary Sidebar */}
         <aside className="lg:sticky lg:top-24 h-fit">
           <div className="rounded-2xl bg-white border border-black/10 p-6 sm:p-7 shadow-xs">
-            <h2 className="text-xs font-semibold tracking-[0.18em] uppercase text-zinc-950 pb-4 border-b border-black/8">
+            <h2 className="font-sans text-xs font-semibold tracking-[0.18em] uppercase text-zinc-950 pb-4 border-b border-black/8">
               Order Summary
             </h2>
 
