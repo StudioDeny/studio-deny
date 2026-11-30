@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { Trash2, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { MediaField } from "@/components/admin/MediaField";
 import { thumbImage } from "@/lib/image";
+import { listAllAdminProducts, type Product } from "@/lib/productsStore";
+import { getCommunityProductLinks, saveCommunityProductLinks } from "@/lib/communityLinks";
 
 export const Route = createFileRoute("/admin/community-cms")({
   component: CommunityCmsAdmin,
@@ -18,14 +20,22 @@ const isDraft = (id: string) => id.startsWith(DRAFT_PREFIX);
 
 function CommunityCmsAdmin() {
   const [rows, setRows] = useState<CommunityPhoto[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [productLinks, setProductLinks] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const load = async () => {
-    const { data, error } = await supabase.from("community_photos").select("*").order("position");
+    const [{ data, error }, prods, links] = await Promise.all([
+      supabase.from("community_photos").select("*").order("position"),
+      listAllAdminProducts(),
+      getCommunityProductLinks(),
+    ]);
     if (error) toast.error(error.message);
     else setRows(data ?? []);
+    setProducts(prods);
+    setProductLinks(links);
     setLoading(false);
     setDirty(false);
   };
@@ -82,26 +92,53 @@ function CommunityCmsAdmin() {
     if (rows.some((r) => !r.image_url.trim())) return toast.error("Add a photo or video to every slot before saving.");
     setSaving(true);
     const drafts = rows.filter((r) => isDraft(r.id));
-    const results = await Promise.all([
-      ...rows
+    const nextLinks = { ...productLinks };
+    const insertedDrafts = drafts.length
+      ? await supabase
+          .from("community_photos")
+          .insert(
+            drafts.map((r) => ({ handle: r.handle, image_url: r.image_url, media_type: r.media_type, bento_size: r.bento_size, position: r.position, is_active: true }))
+          )
+          .select("id, position")
+      : null;
+
+    if (insertedDrafts?.error) {
+      setSaving(false);
+      return toast.error(insertedDrafts.error.message);
+    }
+
+    if (insertedDrafts?.data) {
+      for (const inserted of insertedDrafts.data as { id: string; position: number }[]) {
+        const draft = drafts.find((d) => d.position === inserted.position);
+        if (draft && nextLinks[draft.id]) {
+          nextLinks[inserted.id] = nextLinks[draft.id];
+          delete nextLinks[draft.id];
+        }
+      }
+    }
+
+    const results = await Promise.all(
+      rows
         .filter((r) => !isDraft(r.id))
         .map((r) =>
           supabase
             .from("community_photos")
             .update({ handle: r.handle, image_url: r.image_url, media_type: r.media_type, position: r.position })
             .eq("id", r.id)
-        ),
-      ...(drafts.length
-        ? [
-            supabase.from("community_photos").insert(
-              drafts.map((r) => ({ handle: r.handle, image_url: r.image_url, media_type: r.media_type, bento_size: r.bento_size, position: r.position, is_active: true }))
-            ),
-          ]
-        : []),
-    ]);
-    setSaving(false);
+        )
+    );
     const failed = results.find((res) => res.error);
-    if (failed?.error) return toast.error(failed.error.message);
+    if (failed?.error) {
+      setSaving(false);
+      return toast.error(failed.error.message);
+    }
+    try {
+      await saveCommunityProductLinks(nextLinks);
+    } catch (err) {
+      setSaving(false);
+      return toast.error(err instanceof Error ? err.message : "Could not save product links");
+    }
+    setSaving(false);
     toast.success("Saved");
     // New rows need their real ids before they can be edited or deleted again.
     if (drafts.length) await load();
@@ -178,6 +215,28 @@ function CommunityCmsAdmin() {
                 className="w-full bg-background border border-border h-7 px-2 text-xs font-mono"
                 placeholder="@handle (optional note)"
               />
+              <select
+                aria-label={`Product for photo ${idx + 1}`}
+                value={productLinks[photo.id] ?? ""}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setProductLinks((prev) => {
+                    const next = { ...prev };
+                    if (val) next[photo.id] = val;
+                    else delete next[photo.id];
+                    return next;
+                  });
+                  setDirty(true);
+                }}
+                className="w-full bg-background border border-border h-7 px-2 text-xs font-mono truncate"
+              >
+                <option value="">— No linked product —</option>
+                {products.map((prod) => (
+                  <option key={prod.slug} value={prod.slug}>
+                    {prod.name}
+                  </option>
+                ))}
+              </select>
               <MediaField
                 value={{ url: photo.image_url, type: photo.media_type }}
                 onChange={(v) => editLocal(photo.id, { image_url: v.url, media_type: v.type })}

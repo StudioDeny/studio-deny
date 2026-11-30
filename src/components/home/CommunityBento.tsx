@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { skeletonStyle } from "@/lib/skeleton";
 import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
@@ -7,6 +8,7 @@ import { useWebsiteSectionConfig } from "@/lib/websiteSections";
 import { useSectionHeading } from "@/lib/sectionHeadings";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { responsiveImage } from "@/lib/image";
+import { getCommunityProductLinks } from "@/lib/communityLinks";
 
 type CommunityConfig = {
   heading_text?: string;
@@ -15,6 +17,7 @@ type CommunityConfig = {
 
 export function CommunityBento() {
   const [photos, setPhotos] = useState<CommunityPhoto[]>([]);
+  const [productLinks, setProductLinks] = useState<Record<string, string>>({});
   const { config: cfg, isVisible: visible } = useWebsiteSectionConfig<CommunityConfig>("community", {});
   const sectionHeading = useSectionHeading("worn_by_community", "WORN BY OUR COMMUNITY");
 
@@ -27,6 +30,7 @@ export function CommunityBento() {
       .then(({ data }) => {
         if (data) setPhotos(data);
       });
+    getCommunityProductLinks().then(setProductLinks);
   }, []);
 
   if (!visible || photos.length === 0) return null;
@@ -65,6 +69,14 @@ export function CommunityBento() {
             style={{ aspectRatio: "4/5" }}
             className="relative group overflow-hidden w-full aspect-[4/5] bg-transparent flex flex-col justify-end"
           >
+            {productLinks[photo.id] && (
+              <Link
+                to="/product/$slug"
+                params={{ slug: productLinks[photo.id] }}
+                className="absolute inset-0 z-10"
+                aria-label={photo.handle ? `Shop look by ${photo.handle}` : "View product"}
+              />
+            )}
             {photo.media_type === "video" ? (
               <video
                 key={photo.image_url}
