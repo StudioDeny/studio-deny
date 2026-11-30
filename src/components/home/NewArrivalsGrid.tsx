@@ -29,8 +29,8 @@ export function NewArrivalsGrid() {
   if (!visible || products.length === 0) return null;
 
   return (
-    <section className="py-16 sm:py-24 relative bg-[#E2E2E4]">
-      <div className="px-4 sm:px-8 lg:px-16 mb-8 sm:mb-12 flex flex-col items-center gap-6">
+    <section className="py-12 sm:py-16 border-t border-black/8 relative bg-[#E2E2E4]">
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-8 sm:mb-10 flex flex-col items-center gap-6">
         <EditorialHeading
           className="type-h2"
           style={heading.color ? { color: heading.color } : undefined}

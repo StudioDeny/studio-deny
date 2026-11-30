@@ -24,9 +24,9 @@ export function FabricTabsSection() {
   if (!visible || !activeFabric) return null;
 
   return (
-    <section className="py-16 sm:py-24 px-4 sm:px-8 lg:px-16 border-y border-border bg-[#E2E2E4]">
-      <div className="max-w-[1560px] mx-auto">
-        <div className="mb-8 sm:mb-12 flex flex-col">
+    <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-y border-black/8 bg-[#E2E2E4]">
+      <div className="max-w-[1680px] mx-auto">
+        <div className="mb-8 sm:mb-10 flex flex-col">
           <EditorialHeading
             className="type-h2 mb-2"
             style={productSpecsHeading.color ? { color: productSpecsHeading.color } : undefined}

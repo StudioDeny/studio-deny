@@ -72,8 +72,8 @@ export function NewsletterSection() {
   if (!visible) return null;
 
   return (
-    <section id="cta-end" className="py-16 sm:py-24 border-t border-border/30 bg-[#E2E2E4]">
-      <div className="max-w-[760px] mx-auto px-4 sm:px-8 text-center flex flex-col items-center">
+    <section id="cta-end" className="py-12 sm:py-16 border-t border-black/8 bg-[#E2E2E4]">
+      <div className="max-w-[760px] mx-auto px-4 sm:px-8 lg:px-14 text-center flex flex-col items-center">
         <EditorialHeading className="type-h2" style={heading.color ? { color: heading.color } : undefined}>
           {heading.text}
         </EditorialHeading>

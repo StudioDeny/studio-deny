@@ -32,9 +32,9 @@ export function TestimonialsSection() {
   if (!visible || testimonials.length === 0) return null;
 
   return (
-    <section className="py-16 sm:py-24 overflow-hidden bg-[#E2E2E4]">
-      <div className="max-w-[1560px] mx-auto px-4 sm:px-8 lg:px-16">
-        <div className="mb-8 sm:mb-12 text-center flex flex-col items-center">
+    <section className="py-12 sm:py-16 border-t border-black/8 overflow-hidden bg-[#E2E2E4]">
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14">
+        <div className="mb-8 sm:mb-10 text-center flex flex-col items-center">
           <EditorialHeading
             className="type-h2 whitespace-pre-line"
             style={heading.color ? { color: heading.color } : undefined}

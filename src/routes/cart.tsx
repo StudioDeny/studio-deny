@@ -52,7 +52,7 @@ function CartPage() {
   const totalQty = items.reduce((sum, it) => sum + it.qty, 0);
 
   return (
-    <section className="px-4 sm:px-8 lg:px-14 pt-6 md:pt-10 pb-20 max-w-[1440px] mx-auto">
+    <section className="px-4 sm:px-8 lg:px-14 pt-6 md:pt-10 pb-20 max-w-[1680px] mx-auto">
       {/* Minimal Centered Header */}
       <header className="mb-8 md:mb-12 max-w-2xl mx-auto text-center">
         <div className="text-mono text-[10px] tracking-[0.28em] text-zinc-500 uppercase mb-2">

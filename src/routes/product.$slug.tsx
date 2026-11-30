@@ -469,7 +469,7 @@ function PDP() {
       <QuoteLoader active={!photosReady} />
 
       {/* Breadcrumbs */}
-      <div className="px-4 sm:px-8 lg:px-16 pt-6 pb-2">
+      <div className="px-4 sm:px-8 lg:px-14 max-w-[1680px] mx-auto pt-6 pb-2">
         <nav className="text-mono text-muted-foreground" style={{ fontSize: "10px", letterSpacing: "0.25em" }}>
           <Link to="/" className="hover:text-primary transition-colors">HOME</Link>
           <span className="mx-2 opacity-50">/</span>
@@ -482,7 +482,7 @@ function PDP() {
       {/* grid-cols-1 (minmax(0,1fr)), not the implicit auto column: an auto column grows
           to the thumbnail strip's min-content width, pushing the gallery off the right
           edge of narrow phones. */}
-      <section className="px-4 sm:px-8 lg:px-16 mt-4 grid grid-cols-1 md:grid-cols-[1.3fr_1fr] lg:grid-cols-[1.5fr_1fr] gap-6 lg:gap-12">
+      <section className="px-4 sm:px-8 lg:px-14 max-w-[1680px] mx-auto mt-4 grid grid-cols-1 md:grid-cols-[1.3fr_1fr] lg:grid-cols-[1.5fr_1fr] gap-6 lg:gap-12">
         {/* Image gallery. Desktop: continuous stack honoring each item's standalone/half
             layout (H&M-style). Mobile: standalone/half doesn't fit a narrow screen, so
             every image is one full-width swipeable slide, edge to edge, with a thumbnail
@@ -960,19 +960,19 @@ function PDP() {
       )}
 
       {/* Reviews Section */}
-      <div className="mt-16 md:mt-24 border-t border-border pt-16">
+      <div className="mt-16 md:mt-20 border-t border-black/8 pt-14 md:pt-16">
         <Reviews slug={product.slug} />
       </div>
 
       {/* Related Products */}
       {related.length > 0 && (
-        <section className="px-4 sm:px-8 lg:px-16 mt-24">
+        <section className="px-4 sm:px-8 lg:px-14 max-w-[1680px] mx-auto mt-16 md:mt-20">
           <div className="flex items-end justify-between mb-8">
             <div>
               <h2 className="text-display leading-none" style={{ fontSize: "clamp(36px, 5vw, 64px)" }}>YOU MIGHT ALSO RUN</h2>
             </div>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-2.5 gap-y-7 sm:gap-x-3.5 sm:gap-y-10">
             {related.map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}
           </div>
         </section>

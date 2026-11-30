@@ -33,7 +33,7 @@ export function FaqSection() {
   if (!visible || items.length === 0) return null;
 
   return (
-    <section className="py-16 sm:py-24 px-4 sm:px-8 lg:px-16 border-t border-border bg-[#E2E2E4]">
+    <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-t border-black/8 bg-[#E2E2E4]">
       <div className="max-w-3xl mx-auto">
         <div className="mb-10 flex flex-col">
           <EditorialHeading className="type-h2" style={heading.color ? { color: heading.color } : undefined}>

@@ -210,9 +210,9 @@ export function WhyUsSection() {
   const scrollable = snaps > 1;
 
   return (
-    <section className="py-16 sm:py-24 px-4 sm:px-8 lg:px-14 border-t border-black/8 bg-[#E2E2E4] overflow-hidden">
+    <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-t border-black/8 bg-[#E2E2E4] overflow-hidden">
       <div className="max-w-[1680px] mx-auto">
-        <div className="mb-8 sm:mb-12 text-center max-w-2xl mx-auto">
+        <div className="mb-8 sm:mb-10 text-center max-w-2xl mx-auto">
           {heading.eyebrow && (
             <div className="text-mono text-[10px] tracking-[0.28em] uppercase text-zinc-500 mb-2">
               {heading.eyebrow}
