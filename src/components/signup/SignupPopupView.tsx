@@ -62,21 +62,27 @@ export function SignupPopupView(p: Props) {
       type={type}
       inputMode={key === "phone" ? "numeric" : undefined}
       autoComplete={key === "password" ? "new-password" : key === "phone" ? "tel" : key}
-      className="w-full h-11 px-3 border bg-transparent outline-none text-sm"
-      style={{ borderColor: `${cfg.form_text_color}33`, color: cfg.form_text_color }}
+      className="w-full h-11 px-3.5 rounded-xl border bg-transparent outline-none text-sm transition-colors focus:border-current"
+      style={{ borderColor: `${cfg.form_text_color}26`, color: cfg.form_text_color }}
     />
   );
 
   const card = (
     <div
-      className={`relative w-full ${isMobile ? "max-w-[380px]" : "max-w-[880px]"} max-h-[92vh] overflow-y-auto ${rowClass}`}
+      className={`relative w-full ${isMobile ? "max-w-[380px]" : "max-w-[860px]"} max-h-[92vh] overflow-y-auto rounded-3xl shadow-2xl border border-black/10 ${rowClass}`}
       style={{ background: cfg.form_bg_color }}
       role="dialog"
       aria-modal="true"
       aria-label={cfg.form_title}
     >
-      <button type="button" onClick={p.onClose} aria-label="Close" className="absolute top-2 right-2 z-10 size-9 flex items-center justify-center" style={{ color: cfg.form_text_color }}>
-        <X className="size-5" />
+      <button
+        type="button"
+        onClick={p.onClose}
+        aria-label="Close"
+        className="absolute top-3.5 right-3.5 z-10 size-8 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center transition-colors"
+        style={{ color: cfg.form_text_color }}
+      >
+        <X className="size-4" />
       </button>
 
       {/* Media / brand panel */}
@@ -84,47 +90,51 @@ export function SignupPopupView(p: Props) {
         {cfg.bg_type === "image" && cfg.bg_image_url && <img {...responsiveImage(cfg.bg_image_url, { maxWidth: 1280, sizes: "(min-width: 768px) 50vw, 100vw" })} alt="" decoding="async" className="absolute inset-0 w-full h-full object-cover" />}
         {cfg.bg_type === "video" && cfg.bg_video_url && <video src={cfg.bg_video_url} autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover" />}
         {cfg.bg_type !== "color" && <div className="absolute inset-0" style={{ background: cfg.overlay_color, opacity: cfg.overlay_opacity / 100 }} />}
-        <div className="relative h-full flex flex-col items-center justify-center text-center p-6 md:p-10 gap-3">
+        <div className="relative h-full flex flex-col items-center justify-center text-center p-8 md:p-10 gap-3">
           {cfg.logo_url && <img src={thumbImage(cfg.logo_url, 480)} alt="" decoding="async" className="h-10 md:h-14 object-contain" />}
-          <h2 className="text-display text-2xl md:text-4xl leading-tight" style={{ color: cfg.heading_color }}>{cfg.heading}</h2>
-          <p className="text-sm md:text-base" style={{ color: cfg.subheading_color }}>{cfg.subheading}</p>
+          <h2 className="font-sans font-medium tracking-[-0.025em] text-2xl md:text-3xl leading-tight" style={{ color: cfg.heading_color }}>{cfg.heading}</h2>
+          <p className="text-xs md:text-sm max-w-[28ch] leading-relaxed opacity-85" style={{ color: cfg.subheading_color }}>{cfg.subheading}</p>
         </div>
       </div>
 
       {/* Form / success panel */}
-      <div className={`${showMedia && !isMobile ? "md:w-1/2" : "w-full"} p-6 md:p-10 flex flex-col justify-center`} style={{ color: cfg.form_text_color }}>
+      <div className={`${showMedia && !isMobile ? "md:w-1/2" : "w-full"} p-6 sm:p-8 md:p-10 flex flex-col justify-center`} style={{ color: cfg.form_text_color }}>
         {p.stage === "form" ? (
           <form onSubmit={submit} className="space-y-3" noValidate>
-            <div className="text-center mb-2">
-              <h3 className="text-xl font-bold">{cfg.form_title}</h3>
-              <p className="text-sm opacity-70">{cfg.form_subtitle}</p>
+            <div className="text-center mb-4">
+              <div className="font-sans text-xl font-semibold tracking-[-0.015em]">{cfg.form_title}</div>
+              <p className="text-xs sm:text-sm opacity-65 mt-1">{cfg.form_subtitle}</p>
             </div>
             {field("name", cfg.name_placeholder)}
             {field("email", cfg.email_placeholder, "email")}
             {field("phone", cfg.phone_placeholder, "tel")}
             {field("password", cfg.password_placeholder, "password")}
             {(localError || p.error) && <p className="text-xs text-red-600">{localError || p.error}</p>}
-            <button type="submit" disabled={p.submitting} className="w-full h-11 font-semibold text-sm tracking-wider inline-flex items-center justify-center gap-2 disabled:opacity-60"
-              style={{ background: cfg.submit_bg_color, color: cfg.submit_text_color }}>
+            <button
+              type="submit"
+              disabled={p.submitting}
+              className="w-full h-11 rounded-full font-mono font-medium text-xs tracking-[0.18em] uppercase inline-flex items-center justify-center gap-2 disabled:opacity-60 hover:opacity-90 transition-opacity mt-1"
+              style={{ background: cfg.submit_bg_color, color: cfg.submit_text_color }}
+            >
               {p.submitting && <Loader2 className="size-4 animate-spin" />} {cfg.submit_text}
             </button>
-            <button type="button" onClick={p.onLogin} className="w-full text-xs underline opacity-80">{cfg.login_link_text}</button>
-            <p className="text-xs opacity-60 text-center">{cfg.terms_text}</p>
+            <button type="button" onClick={p.onLogin} className="w-full text-xs underline underline-offset-4 opacity-75 hover:opacity-100 pt-1 transition-opacity">{cfg.login_link_text}</button>
+            <p className="text-[11px] opacity-55 text-center leading-relaxed">{cfg.terms_text}</p>
           </form>
         ) : (
           <div className="text-center space-y-4">
-            <h3 className="text-2xl font-bold">{cfg.success_heading}</h3>
+            <div className="font-sans text-2xl font-semibold tracking-[-0.02em]">{cfg.success_heading}</div>
             {/* No code issued (welcome offer switched off) → skip the code message rather than show it with a blank. */}
-            {p.code && <p className="text-sm opacity-80">{fillTokens(cfg.success_body, { code: p.code, discount: p.discountLabel })}</p>}
+            {p.code && <p className="text-xs sm:text-sm opacity-75 leading-relaxed">{fillTokens(cfg.success_body, { code: p.code, discount: p.discountLabel })}</p>}
             {p.code && (
-              <div className="flex items-stretch border" style={{ borderColor: `${cfg.form_text_color}55` }}>
-                <span className="flex-1 text-mono text-lg tracking-[0.2em] py-3">{p.code}</span>
-                <button type="button" onClick={copy} className="px-4 text-xs font-semibold tracking-widest inline-flex items-center gap-2" style={{ background: cfg.submit_bg_color, color: cfg.submit_text_color }}>
-                  {copied ? <Check className="size-4" /> : <Copy className="size-4" />} {copied ? "COPIED" : cfg.copy_button_text}
+              <div className="flex items-stretch rounded-full overflow-hidden border" style={{ borderColor: `${cfg.form_text_color}33` }}>
+                <span className="flex-1 text-mono text-base sm:text-lg tracking-[0.2em] py-2.5 pl-4">{p.code}</span>
+                <button type="button" onClick={copy} className="px-5 text-xs font-mono font-medium tracking-[0.16em] uppercase inline-flex items-center gap-2" style={{ background: cfg.submit_bg_color, color: cfg.submit_text_color }}>
+                  {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied ? "COPIED" : cfg.copy_button_text}
                 </button>
               </div>
             )}
-            <button type="button" onClick={p.onCta} className="w-full h-11 border font-semibold text-sm tracking-wider" style={{ borderColor: cfg.form_text_color }}>
+            <button type="button" onClick={p.onCta} className="w-full h-11 rounded-full border font-mono font-medium text-xs tracking-[0.18em] uppercase hover:opacity-80 transition-opacity" style={{ borderColor: cfg.form_text_color }}>
               {cfg.cta_text}
             </button>
           </div>
@@ -135,7 +145,7 @@ export function SignupPopupView(p: Props) {
 
   if (p.preview) return <div className="flex justify-center p-4 bg-black/60">{card}</div>;
   return (
-    <div data-overlay className="fixed inset-0 z-[200] flex items-center justify-center p-3 md:p-6 bg-black/60" onClick={(e) => { if (e.target === e.currentTarget) p.onClose(); }}>
+    <div data-overlay className="fixed inset-0 z-[200] flex items-center justify-center p-3 md:p-6 bg-black/55 backdrop-blur-xs" onClick={(e) => { if (e.target === e.currentTarget) p.onClose(); }}>
       {card}
     </div>
   );

@@ -152,7 +152,7 @@ export function WhyUsSection() {
       (mediaUrl ? /\.(png|jpe?g|webp|avif|gif)(\?|$)/i.test(mediaUrl) : false);
 
     return (
-      <article className="group/card relative h-full min-h-[380px] sm:min-h-[440px] flex flex-col justify-between overflow-hidden rounded-2xl bg-zinc-950 text-white border border-black/10 p-6 sm:p-7">
+      <article className="group/card relative w-full aspect-[9/16] flex flex-col justify-between overflow-hidden rounded-2xl bg-zinc-950 text-white border border-black/10 p-6 sm:p-7">
         {/* Background Video or Image */}
         {mediaUrl ? (
           isImage ? (

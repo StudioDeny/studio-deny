@@ -26,8 +26,8 @@ const CARRY_OVER_MS = 600;
  * old page, flash of quote, new page — which read as a glitch rather than a
  * loading screen. Long enough for the quote to land and be read.
  */
-const MIN_VISIBLE_MS = 1200;
-const EXIT_S = 0.55;
+const MIN_VISIBLE_MS = 450;
+const EXIT_S = 0.28;
 
 /**
  * Loading screen for product routes: the page goes to the brand grey and a

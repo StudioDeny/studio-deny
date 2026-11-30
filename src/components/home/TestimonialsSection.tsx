@@ -50,24 +50,24 @@ export function TestimonialsSection() {
             const repeat = Math.max(1, Math.ceil(MIN_PER_HALF / testimonials.length));
             const half = Array.from({ length: repeat }, () => testimonials).flat();
             return [...half, ...half].map((t, idx) => (
-              <div key={idx} className="shrink-0 w-[320px] sm:w-[380px] border border-border bg-surface/30 p-6 sm:p-8 flex flex-col justify-between mr-5 rounded-2xl">
+              <div key={idx} className="shrink-0 w-[320px] sm:w-[380px] border border-black/8 bg-white/85 backdrop-blur-md p-6 sm:p-8 flex flex-col justify-between mr-5 rounded-2xl shadow-2xs">
                 <div>
                   <div className="flex gap-1 mb-4">
                     {Array.from({ length: 5 }, (_, n) => (
                       <Star
                         key={n}
                         className={`w-3.5 h-3.5 ${n < t.rating
-                            ? "fill-black text-black"
-                            : "fill-transparent text-black/40 stroke-[1.5]"
+                            ? "fill-zinc-950 text-zinc-950"
+                            : "fill-transparent text-zinc-300 stroke-[1.5]"
                           }`}
                       />
                     ))}
                   </div>
-                  <p className="text-base sm:text-lg leading-relaxed opacity-90 text-display">"{t.quote}"</p>
+                  <p className="text-sm sm:text-[15px] leading-relaxed text-zinc-700 font-normal">&ldquo;{t.quote}&rdquo;</p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-border">
-                  <p className="text-sm tracking-[0.1em] uppercase text-mono opacity-80">{t.name}</p>
-                  {t.city && <p className="text-xs tracking-[0.15em] uppercase opacity-50 mt-1 text-mono">{t.city} · VERIFIED BUYER</p>}
+                <div className="mt-6 pt-4 border-t border-black/8">
+                  <p className="text-xs font-medium tracking-[0.12em] uppercase text-mono text-zinc-950">{t.name}</p>
+                  {t.city && <p className="text-[10px] tracking-[0.14em] uppercase text-zinc-400 mt-1 text-mono">{t.city} · VERIFIED BUYER</p>}
                 </div>
               </div>
             ));

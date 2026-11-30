@@ -56,11 +56,8 @@ export const Route = createFileRoute("/product/$slug")({
     };
   },
   component: PDP,
-  // The quote screen from the moment the product link is clicked, while the
-  // loader above fetches. pendingMs 0: the router's default only shows a
-  // pending screen after a full second, leaving the old page sitting there.
-  pendingComponent: () => <QuoteLoader />,
-  pendingMs: 0,
+  pendingComponent: () => <QuoteLoader delayMs={150} />,
+  pendingMs: 150,
   notFoundComponent: () => (
     <div className="px-4 py-32 text-center min-h-[70vh] flex flex-col items-center justify-center">
       <h1 className="text-display text-muted-foreground/30 leading-none" style={{ fontSize: "clamp(60px, 12vw, 160px)" }}>NOT FOUND</h1>
@@ -758,31 +755,32 @@ function PDP() {
           </div>
 
           {/* Tabbed Details Card */}
-          <div className="mt-8 rounded-2xl bg-white border border-black/10 shadow-xs overflow-hidden">
-            {/* Tab Header */}
-            <div className="grid grid-cols-3 border-b border-black/10">
-              {[
-                { id: "desc" as const, label: "Details & Description" },
-                { id: "care" as const, label: "Washcare" },
-                { id: "delivery" as const, label: "Shipping" },
-              ].map((t) => {
-                const active = tab === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => { playTap(); setTab(t.id); }}
-                    className={`relative py-3.5 px-2 text-center text-xs sm:text-[13px] font-medium transition-colors ${
-                      active ? "text-zinc-950 font-semibold" : "text-zinc-500 hover:text-zinc-800"
-                    }`}
-                  >
-                    {t.label}
-                    {active && (
-                      <span className="absolute bottom-0 inset-x-4 h-[2px] bg-zinc-950 rounded-full" />
-                    )}
-                  </button>
-                );
-              })}
+          <div className="mt-5 rounded-2xl bg-white border border-black/10 shadow-xs overflow-hidden">
+            {/* Segmented Pill Tab Switcher */}
+            <div className="p-2.5 sm:p-3 border-b border-black/8 bg-black/[0.015]">
+              <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-black/[0.045]">
+                {[
+                  { id: "desc" as const, label: "Details" },
+                  { id: "care" as const, label: "Washcare" },
+                  { id: "delivery" as const, label: "Shipping" },
+                ].map((t) => {
+                  const active = tab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => { playTap(); setTab(t.id); }}
+                      className={`py-2 px-3 rounded-full text-center text-[11px] sm:text-xs font-medium transition-all ${
+                        active
+                          ? "bg-white text-zinc-950 font-semibold shadow-xs"
+                          : "text-zinc-500 hover:text-zinc-800"
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Tab Body */}
@@ -812,48 +810,69 @@ function PDP() {
                   .trim();
 
                 return (
-                  <div>
+                  <div className="space-y-5">
                     {/* Specs Grid (parsed from material key:value lines or fallback fabric/weight) */}
                     {keyValueSpecs.length > 0 ? (
-                      <div className="grid grid-cols-2 gap-x-6 gap-y-4 pb-5 border-b border-black/8">
-                        {keyValueSpecs.map((spec) => (
-                          <div key={spec.label}>
-                            <div className="text-[11px] font-medium text-zinc-950 mb-0.5">{spec.label}</div>
-                            <div className="text-xs text-zinc-600 leading-snug">{spec.value}</div>
-                          </div>
-                        ))}
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {keyValueSpecs.map((spec, idx) => {
+                          const spanFull = keyValueSpecs.length % 2 === 1 && idx === keyValueSpecs.length - 1;
+                          return (
+                            <div
+                              key={spec.label}
+                              className={`rounded-xl bg-black/[0.025] border border-black/6 p-3.5 ${spanFull ? "col-span-2" : ""}`}
+                            >
+                              <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-zinc-400 mb-1">
+                                {spec.label}
+                              </div>
+                              <div className="text-xs font-medium text-zinc-900 leading-snug">
+                                {spec.value}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     ) : plainMat ? (
-                      <div className="grid grid-cols-2 gap-x-6 gap-y-4 pb-5 border-b border-black/8">
-                        <div>
-                          <div className="text-[11px] font-medium text-zinc-950 mb-0.5">Material</div>
-                          <div className="text-xs text-zinc-600 leading-snug">{cleanFabric || plainMat}</div>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div className={`rounded-xl bg-black/[0.025] border border-black/6 p-3.5 ${gsmMatch ? "" : "col-span-2"}`}>
+                          <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-zinc-400 mb-1">
+                            Material
+                          </div>
+                          <div className="text-xs font-medium text-zinc-900 leading-snug">
+                            {cleanFabric || plainMat}
+                          </div>
                         </div>
                         {gsmMatch && (
-                          <div>
-                            <div className="text-[11px] font-medium text-zinc-950 mb-0.5">Fabric Weight</div>
-                            <div className="text-xs text-zinc-600 leading-snug">{gsmMatch.toUpperCase()}</div>
+                          <div className="rounded-xl bg-black/[0.025] border border-black/6 p-3.5">
+                            <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-zinc-400 mb-1">
+                              Fabric Weight
+                            </div>
+                            <div className="text-xs font-medium text-zinc-900 leading-snug">
+                              {gsmMatch.toUpperCase()}
+                            </div>
                           </div>
                         )}
                       </div>
                     ) : null}
 
-                    {/* Product Details */}
+                    {/* About This Piece */}
                     {stripHtml(product.description) && (
-                      <div className={keyValueSpecs.length > 0 || plainMat ? "pt-5" : ""}>
-                        <div className="font-sans text-xs font-semibold text-zinc-950 mb-2">Product Details</div>
+                      <div className={keyValueSpecs.length > 0 || plainMat ? "pt-1" : ""}>
+                        <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 mb-2">
+                          About This Piece
+                        </div>
                         <RichText
                           html={product.description}
-                          className="text-xs sm:text-[13px] text-zinc-600 leading-relaxed space-y-2"
+                          className="text-[13px] text-zinc-600 leading-relaxed space-y-2.5 [&_strong]:font-semibold [&_strong]:text-zinc-900"
                         />
                       </div>
                     )}
 
                     {/* Size & Fit */}
-                    <div className="pt-5">
+                    <div className="pt-4 border-t border-black/6 flex items-center justify-between">
+                      <span className="text-[11px] text-zinc-500">Need help with sizing?</span>
                       <Link
                         to="/size-guide"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-zinc-950 underline underline-offset-4 hover:opacity-70 transition-opacity"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-black/12 bg-black/[0.02] px-3.5 py-1.5 text-[11px] font-medium text-zinc-950 hover:bg-black hover:text-white transition-colors"
                       >
                         Size Guide <ArrowRight className="size-3" />
                       </Link>
@@ -863,30 +882,56 @@ function PDP() {
               })()}
 
               {tab === "care" && (
-                <div className="space-y-2.5">
-                  <div className="font-sans text-xs font-semibold text-zinc-950">Garment Washcare</div>
-                  <RichText
-                    html={
-                      product.materialCare ||
-                      "Machine wash cold inside out. Hang dry. Do not bleach. Do not tumble dry. Do not iron directly over prints."
-                    }
-                    className="text-xs sm:text-[13px] text-zinc-600 leading-relaxed"
-                  />
+                <div className="space-y-3">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+                    Garment Washcare
+                  </div>
+                  <div className="rounded-xl bg-black/[0.025] border border-black/6 p-4">
+                    <RichText
+                      html={
+                        product.materialCare ||
+                        "Machine wash cold inside out. Hang dry. Do not bleach. Do not tumble dry. Do not iron directly over prints."
+                      }
+                      className="text-[13px] text-zinc-600 leading-relaxed space-y-2"
+                    />
+                  </div>
                 </div>
               )}
 
               {tab === "delivery" && (
-                <div className="space-y-2.5">
-                  <div className="font-sans text-xs font-semibold text-zinc-950">Shipping &amp; Returns</div>
-                  <p className="text-xs sm:text-[13.5px] text-zinc-600 leading-relaxed">
-                    Dispatched within 48 hours. Free shipping on orders ₹999+. Cash on Delivery and Razorpay both accepted at checkout. 7-day easy returns &amp; exchanges.
+                <div className="space-y-4">
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="rounded-xl bg-black/[0.025] border border-black/6 p-3">
+                      <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-zinc-400 mb-1">
+                        Dispatch
+                      </div>
+                      <div className="text-xs font-medium text-zinc-900">Within 48h</div>
+                    </div>
+                    <div className="rounded-xl bg-black/[0.025] border border-black/6 p-3">
+                      <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-zinc-400 mb-1">
+                        Free Ship
+                      </div>
+                      <div className="text-xs font-medium text-zinc-900">Orders ₹999+</div>
+                    </div>
+                    <div className="rounded-xl bg-black/[0.025] border border-black/6 p-3">
+                      <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-zinc-400 mb-1">
+                        Returns
+                      </div>
+                      <div className="text-xs font-medium text-zinc-900">7-Day Easy</div>
+                    </div>
+                  </div>
+                  <p className="text-[13px] text-zinc-600 leading-relaxed">
+                    Cash on Delivery and Razorpay both accepted at checkout. Easy 7-day returns &amp; exchanges on unworn items with tags intact.
                   </p>
-                  <Link
-                    to="/track-order"
-                    className="inline-block text-xs font-medium text-zinc-950 underline underline-offset-4 hover:opacity-70 transition-opacity"
-                  >
-                    Track your order →
-                  </Link>
+                  <div className="pt-4 border-t border-black/6 flex items-center justify-between">
+                    <span className="text-[11px] text-zinc-500">Already ordered?</span>
+                    <Link
+                      to="/track-order"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-black/12 bg-black/[0.02] px-3.5 py-1.5 text-[11px] font-medium text-zinc-950 hover:bg-black hover:text-white transition-colors"
+                    >
+                      Track your order <ArrowRight className="size-3" />
+                    </Link>
+                  </div>
                 </div>
               )}
             </div>

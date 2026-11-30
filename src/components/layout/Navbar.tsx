@@ -10,6 +10,7 @@ import { useWishlist } from "@/context/WishlistContext";
 import { getMegaMenu, type MegaMenuCategory } from "@/lib/megaMenu";
 import { MegaMenuPanel } from "@/components/layout/MegaMenuPanel";
 import { thumbImage } from "@/lib/image";
+import { playTap } from "@/lib/sfx";
 
 export function Navbar() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -25,7 +26,7 @@ export function Navbar() {
   const [tabDirection, setTabDirection] = useState(1);
   const [scrolled, setScrolled] = useState(false);
   const { user } = useAuth();
-  const { count: cartCount } = useCart();
+  const { count: cartCount, open: openCart } = useCart();
   const { slugs: wishSlugs } = useWishlist();
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -53,6 +54,33 @@ export function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // ⌘K / Ctrl+K or "/" opens search; Escape closes search/dropdown
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+        setMobileNavOpen(false);
+        setOpenDropdown(null);
+      } else if (
+        e.key === "/" &&
+        !searchOpen &&
+        document.activeElement?.tagName !== "INPUT" &&
+        document.activeElement?.tagName !== "TEXTAREA"
+      ) {
+        e.preventDefault();
+        setSearchOpen(true);
+        setMobileNavOpen(false);
+        setOpenDropdown(null);
+      } else if (e.key === "Escape") {
+        setSearchOpen(false);
+        setOpenDropdown(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [searchOpen]);
 
   // Load products once when search first opens
   useEffect(() => {
@@ -136,12 +164,14 @@ export function Navbar() {
       >
         {/* Main bar — left: category dropdowns, center: logo, right: icons — ALWAYS z-[100] ON TOP */}
         <div
-          className="relative z-[100] bg-white flex sm:grid sm:grid-cols-[1fr_auto_1fr] items-center justify-between px-4 sm:px-8 lg:px-16 py-2.5 sm:py-3"
+          className={`relative z-[100] transition-all duration-300 flex sm:grid sm:grid-cols-[1fr_auto_1fr] items-center justify-between px-4 sm:px-8 lg:px-16 py-2.5 sm:py-3 ${
+            scrolled ? "bg-white/90 backdrop-blur-md shadow-xs" : "bg-white"
+          }`}
           onMouseLeave={handleMouseLeaveNav}
         >
           {/* Left — category nav (desktop only) */}
-          <div className="hidden sm:flex items-center gap-6 lg:gap-8 font-body">
-            <div className="relative z-[102] flex items-center gap-6 lg:gap-8 py-1">
+          <div className="hidden sm:flex items-center gap-2 lg:gap-3 font-body">
+            <div className="relative z-[102] flex items-center gap-1 lg:gap-2 py-0.5">
               {megaMenu.map((cat) => {
                 const isOpen = openDropdown === cat.id;
                 return (
@@ -149,21 +179,29 @@ export function Navbar() {
                     key={cat.id}
                     type="button"
                     onMouseEnter={() => handleMouseEnterTab(cat.id)}
-                    onClick={() => setOpenDropdown((d) => (d === cat.id ? null : cat.id))}
-                    className={`nav-tab-btn group relative py-1 flex items-center gap-1.5 text-xs font-mono tracking-[0.18em] uppercase transition-colors duration-200 ${
-                      isOpen ? "text-black font-bold" : "text-black/80 hover:text-black font-bold"
+                    onClick={() => { playTap(); setOpenDropdown((d) => (d === cat.id ? null : cat.id)); }}
+                    className={`nav-tab-btn group relative px-3 py-1.5 rounded-full flex items-center gap-1.5 text-[11px] font-mono tracking-[0.16em] uppercase transition-all duration-200 ${
+                      isOpen
+                        ? "bg-black/[0.06] text-black font-semibold"
+                        : "text-black/75 hover:bg-black/[0.04] hover:text-black font-medium"
                     }`}
                   >
-                    <span className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-[1.5px]">{cat.label}</span>
+                    <span>{cat.label}</span>
                     <ChevronDown
                       className={`size-3 transition-transform duration-300 ease-out ${
-                        isOpen ? "rotate-180 text-black opacity-100" : "opacity-60"
+                        isOpen ? "rotate-180 text-black opacity-100" : "opacity-55"
                       }`}
                       strokeWidth={2}
                     />
                   </button>
                 );
               })}
+              <Link
+                to="/shop"
+                className="px-3 py-1.5 rounded-full text-[11px] font-mono tracking-[0.16em] uppercase text-black/65 hover:bg-black/[0.04] hover:text-black font-medium transition-all duration-200 hidden lg:inline-flex"
+              >
+                Shop All
+              </Link>
             </div>
           </div>
 
@@ -199,13 +237,19 @@ export function Navbar() {
             >
               {searchOpen ? <X className="size-4" strokeWidth={1.5} /> : <Search className="size-4" strokeWidth={1.5} />}
             </motion.button>
-            <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.95 }}>
-              <Link to={user ? "/account" : "/login"} aria-label="Account" className="flex items-center justify-center size-8 hover:opacity-60 transition-opacity">
+            <motion.div whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}>
+              <Link to={user ? "/account" : "/login"} aria-label="Account" className="relative flex items-center justify-center size-8 hover:opacity-70 transition-opacity">
                 <User className="size-4" strokeWidth={1.5} />
+                {user && (
+                  <span
+                    aria-label="Signed in"
+                    className="absolute top-1 right-1 size-1.5 rounded-full bg-emerald-500 ring-2 ring-white"
+                  />
+                )}
               </Link>
             </motion.div>
-            <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.95 }}>
-              <Link to="/wishlist" aria-label="Wishlist" className="relative flex items-center justify-center size-8 hover:opacity-60 transition-opacity">
+            <motion.div whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}>
+              <Link to="/wishlist" aria-label="Wishlist" className="relative flex items-center justify-center size-8 hover:opacity-70 transition-opacity">
                 <Heart className="size-4" strokeWidth={1.5} />
                 {wishSlugs.length > 0 && (
                   <motion.span
@@ -218,8 +262,13 @@ export function Navbar() {
                 )}
               </Link>
             </motion.div>
-            <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.95 }}>
-              <Link to="/cart" aria-label="Cart" className="relative flex items-center justify-center size-8 hover:opacity-60 transition-opacity">
+            <motion.div whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}>
+              <button
+                type="button"
+                onClick={() => { playTap(); setOpenDropdown(null); closeSearch(); openCart(); }}
+                aria-label="Open bag"
+                className="relative flex items-center justify-center size-8 hover:opacity-70 transition-opacity"
+              >
                 <ShoppingBag className="size-4" strokeWidth={1.5} />
                 {cartCount > 0 && (
                   <motion.span
@@ -230,7 +279,7 @@ export function Navbar() {
                     {cartCount}
                   </motion.span>
                 )}
-              </Link>
+              </button>
             </motion.div>
           </div>
 
@@ -255,14 +304,19 @@ export function Navbar() {
                 </span>
               )}
             </Link>
-            <Link to="/cart" aria-label="Cart" className="relative flex items-center justify-center size-9 hover:opacity-60 transition-opacity">
+            <button
+              type="button"
+              onClick={() => { playTap(); setMobileNavOpen(false); closeSearch(); openCart(); }}
+              aria-label="Open bag"
+              className="relative flex items-center justify-center size-9 hover:opacity-60 transition-opacity"
+            >
               <ShoppingBag className="size-4" strokeWidth={1.5} />
               {cartCount > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full bg-black text-white text-xs leading-[15px] text-center font-bold">
                   {cartCount}
                 </span>
               )}
-            </Link>
+            </button>
             <button
               type="button"
               aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
@@ -341,8 +395,11 @@ export function Navbar() {
                   value={searchQ}
                   onChange={(e) => setSearchQ(e.target.value)}
                   placeholder="Search products…"
-                  className="flex-1 bg-transparent text-base sm:text-lg tracking-wide focus:outline-none placeholder:text-black/40 text-black font-semibold"
+                  className="flex-1 bg-transparent text-sm sm:text-base tracking-wide focus:outline-none placeholder:text-black/40 text-black font-medium"
                 />
+                <kbd className="hidden sm:inline-flex items-center rounded-full border border-black/10 bg-black/[0.03] px-2 py-0.5 text-[10px] font-mono text-black/45">
+                  ESC
+                </kbd>
                 {searchQ && (
                   <button type="button" onClick={() => { setSearchQ(""); setSearchResults([]); inputRef.current?.focus(); }} className="text-black/60 hover:text-black transition-colors shrink-0">
                     <X className="size-4" />
@@ -372,9 +429,9 @@ export function Navbar() {
                           to="/product/$slug"
                           params={{ slug: p.slug }}
                           onClick={closeSearch}
-                          className="flex items-center gap-4 py-2.5 hover:bg-black/5 -mx-3 px-3 rounded-none transition-colors group"
+                          className="flex items-center gap-4 py-2.5 hover:bg-black/[0.04] -mx-3 px-3 rounded-xl transition-colors group"
                         >
-                          <div className="w-10 h-12 shrink-0 overflow-hidden bg-black/5">
+                          <div className="w-10 h-12 shrink-0 overflow-hidden rounded-lg bg-black/5">
                             <img src={thumbImage(p.image, 120)} alt={p.name} width={40} height={48} loading="lazy" decoding="async" className="search-thumb-in w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                           </div>
                           <div className="flex-1 min-w-0">

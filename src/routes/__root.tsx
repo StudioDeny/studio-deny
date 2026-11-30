@@ -91,17 +91,7 @@ function RootContent() {
               </div>
             )}
             <main className={isAdmin ? "min-h-screen" : "min-h-[60vh] pt-[var(--topbar-h)]"}>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={location.pathname}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
-                >
-                  <Outlet />
-                </motion.div>
-              </AnimatePresence>
+              <Outlet />
             </main>
             {!isAdmin && (
               <>
