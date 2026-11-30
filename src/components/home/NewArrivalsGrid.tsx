@@ -14,8 +14,8 @@ const DEFAULTS: ArrivalsConfig = { cta_label: "" };
 // newest first. "Explore collection" and "View All" open that filtered shop page.
 const NEW_ARRIVALS_HREF = "/shop";
 
-// Same uniform tile size as the Best Sellers section: 4 cards visible on desktop with fixed 6px gap.
-const TILE_SIZE_CLASS = "w-[260px] sm:w-[calc((100%-6px)/2)] md:w-[calc((100%-12px)/3)] lg:w-[calc((100%-18px)/4)]";
+// Same uniform tile size as the Best Sellers section: 4 cards visible on desktop with fixed 12px gap.
+const TILE_SIZE_CLASS = "w-[260px] sm:w-[calc((100%-12px)/2)] md:w-[calc((100%-24px)/3)] lg:w-[calc((100%-36px)/4)]";
 
 export function NewArrivalsGrid() {
   const { config: cfg, isVisible: visible } = useWebsiteSectionConfig<ArrivalsConfig>("new_arrivals", DEFAULTS);
@@ -39,7 +39,7 @@ export function NewArrivalsGrid() {
         </EditorialHeading>
       </div>
 
-      <div className="flex gap-[6px] overflow-x-auto scroll-smooth pb-2 px-3 sm:px-5 lg:px-8 no-scrollbar">
+      <div className="flex gap-3 overflow-x-auto scroll-smooth pb-2 px-3 sm:px-5 lg:px-8 no-scrollbar">
         {products.map((p) => (
           <ProductTile key={p.slug} product={p} sizeClass={TILE_SIZE_CLASS} />
         ))}

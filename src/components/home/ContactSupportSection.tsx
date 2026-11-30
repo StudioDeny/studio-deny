@@ -46,45 +46,78 @@ export function ContactSupportSection() {
     .filter((item) => item.value || item.href);
 
   return (
-    <section className="py-16 sm:py-24 px-4 sm:px-8 lg:px-16 border-t border-border bg-[#E2E2E4]">
+    <section className="py-16 sm:py-24 px-4 sm:px-8 lg:px-14 border-t border-black/8 bg-[#E2E2E4]">
       <div className="max-w-[1280px] mx-auto">
-        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} viewport={{ once: true }} className="mb-12 text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          viewport={{ once: true }}
+          className="mb-10 sm:mb-12 text-center max-w-xl mx-auto"
+        >
+          <div className="text-mono text-[10px] tracking-[0.28em] uppercase text-zinc-500 mb-2">
+            {heading.eyebrow || "CUSTOMER CARE"}
+          </div>
           <h2
-            className="type-h2"
-            style={heading.color ? { color: heading.color } : undefined}
+            className="font-medium tracking-[-0.025em] text-zinc-950 uppercase"
+            style={{ fontSize: "clamp(1.75rem, 3vw, 2.5rem)", lineHeight: 1.08, ...(heading.color ? { color: heading.color } : {}) }}
           >
             {heading.text}
           </h2>
         </motion.div>
-        <div className={`grid grid-cols-1 ${cards.length === 3 ? "sm:grid-cols-3" : cards.length === 2 ? "sm:grid-cols-2" : ""} gap-5 mb-10`}>
+
+        <div className={`grid grid-cols-1 ${cards.length === 3 ? "sm:grid-cols-3" : cards.length === 2 ? "sm:grid-cols-2 max-w-3xl mx-auto" : "max-w-md mx-auto"} gap-4 sm:gap-5 mb-10`}>
           {cards.map((item, idx) => (
-            <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: idx * 0.1 }} viewport={{ once: true }}
-              className="border border-border bg-surface/30 p-6 sm:p-8 flex flex-col items-center text-center gap-4">
-              <div className="size-12 border border-border flex items-center justify-center">
-                <item.icon className="size-5 text-primary" />
+            <motion.div
+              key={idx}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: idx * 0.08 }}
+              viewport={{ once: true }}
+              className="rounded-2xl bg-white/85 backdrop-blur-md border border-black/8 p-7 sm:p-8 shadow-2xs flex flex-col items-center text-center gap-4 hover:bg-white transition-colors duration-300"
+            >
+              <div className="size-11 rounded-full bg-black/[0.04] border border-black/8 flex items-center justify-center">
+                <item.icon className="size-4 text-zinc-800" strokeWidth={1.75} />
               </div>
-              <div>
-                <div className="text-mono text-xs tracking-[0.25em] text-muted-foreground mb-2">{item.label}</div>
+              <div className="space-y-1.5">
+                <div className="text-mono text-[10px] tracking-[0.22em] uppercase text-zinc-400">
+                  {item.label}
+                </div>
                 {item.button && item.href ? (
-                  <a href={item.href} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 bg-[#25D366] text-white px-5 py-2.5 mb-2 text-mono text-xs font-bold tracking-[0.2em] hover:opacity-85 transition-opacity">
-                    <WhatsAppIcon className="size-4" /> {item.button}
-                  </a>
+                  <div className="pt-1 pb-0.5">
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#22c55e] hover:bg-[#16a34a] text-white px-5 h-9 text-mono text-[10px] font-medium tracking-[0.16em] uppercase transition-colors shadow-2xs"
+                    >
+                      <WhatsAppIcon className="size-3.5" /> {item.button}
+                    </a>
+                  </div>
                 ) : item.href ? (
-                  <a href={item.href} target="_blank" rel="noopener noreferrer"
-                    className="text-sm sm:text-base font-semibold hover:text-primary transition-colors block mb-1">{item.value}</a>
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm sm:text-[15px] font-medium text-zinc-950 hover:text-zinc-600 transition-colors block"
+                  >
+                    {item.value}
+                  </a>
                 ) : (
-                  <p className="text-sm sm:text-base font-semibold mb-1">{item.value}</p>
+                  <p className="text-sm sm:text-[15px] font-medium text-zinc-950">{item.value}</p>
                 )}
-                <p className="text-muted-foreground text-xs text-mono">{item.desc}</p>
+                <p className="text-zinc-500 text-xs leading-relaxed">{item.desc}</p>
               </div>
             </motion.div>
           ))}
         </div>
+
         <div className="text-center">
-          <Link to="/contact"
-            className="inline-flex items-center gap-2 px-8 py-3.5 bg-foreground text-background text-sm tracking-[0.14em] uppercase text-mono hover:opacity-80 transition-opacity">
-            {cfg.cta_label} <ArrowRight className="size-4" />
+          <Link
+            to="/contact"
+            className="inline-flex items-center gap-2 px-8 h-12 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 text-xs font-medium tracking-[0.18em] uppercase text-mono transition-colors shadow-xs group"
+          >
+            {cfg.cta_label} <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </div>
       </div>

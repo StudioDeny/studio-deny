@@ -13,8 +13,8 @@ const DEFAULTS: PopularNowConfig = { items: [] };
 // every product with "Best Seller" ticked in its product form.
 const BEST_SELLERS_HREF = "/shop";
 
-// Every bestseller tile (and the "View All" tile) uses this one uniform size: 4 cards visible on desktop with fixed 6px gap.
-const TILE_SIZE_CLASS = "w-[260px] sm:w-[calc((100%-6px)/2)] md:w-[calc((100%-12px)/3)] lg:w-[calc((100%-18px)/4)]";
+// Every bestseller tile (and the "View All" tile) uses this one uniform size: 4 cards visible on desktop with fixed 12px gap.
+const TILE_SIZE_CLASS = "w-[260px] sm:w-[calc((100%-12px)/2)] md:w-[calc((100%-24px)/3)] lg:w-[calc((100%-36px)/4)]";
 
 import { useWebsiteSectionConfig } from "@/lib/websiteSections";
 import { ProductTile } from "./ProductTile";
@@ -50,7 +50,7 @@ export function PopularNowGrid() {
         </EditorialHeading>
       </div>
 
-      <div className="flex gap-[6px] overflow-x-auto scroll-smooth pb-2 px-3 sm:px-5 lg:px-8 no-scrollbar">
+      <div className="flex gap-3 overflow-x-auto scroll-smooth pb-2 px-3 sm:px-5 lg:px-8 no-scrollbar">
         {products.map((p) => (
           <ProductTile key={p.slug} product={p} sizeClass={TILE_SIZE_CLASS} />
         ))}

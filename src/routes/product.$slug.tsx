@@ -426,14 +426,14 @@ function PDP() {
     return (
       <div
         key={media.url}
-        className="relative group bg-surface overflow-hidden"
+        className="relative group bg-surface overflow-hidden md:rounded-2xl md:border md:border-black/8 md:shadow-2xs"
         style={{ aspectRatio: "4/5" }}
       >
         {media.type === "video" ? (
           <video
             src={media.url}
             autoPlay loop muted playsInline
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
           />
         ) : (
           <img
@@ -443,7 +443,7 @@ function PDP() {
             })}
             style={skeletonStyle}
             alt={`${product.name} view ${index + 1}`}
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
             loading={isFirst ? "eager" : "lazy"}
             fetchPriority={isFirst ? "high" : "auto"}
             decoding={isFirst ? "auto" : "async"}
@@ -451,12 +451,12 @@ function PDP() {
         )}
         {isFirst && product.badge && (
           <span
-            className={`absolute top-4 left-4 text-mono font-semibold px-3 py-1.5 shadow-lg ${product.badge === "SALE" ? "bg-secondary text-secondary-foreground" :
+            className={`absolute top-4 left-4 rounded-full text-mono font-semibold px-3 py-1 shadow-sm ${product.badge === "SALE" ? "bg-secondary text-secondary-foreground" :
               product.badge === "LAST PIECE" ? "bg-primary text-primary-foreground glow-primary-sm" :
                 product.badge === "SOLD OUT" ? "bg-muted text-muted-foreground" :
-                  "bg-primary text-primary-foreground"
+                  "bg-zinc-950 text-white"
               }`}
-            style={{ fontSize: "10px", letterSpacing: "0.25em" }}
+            style={{ fontSize: "9px", letterSpacing: "0.2em" }}
           >
             {product.badge}
           </span>
@@ -491,7 +491,7 @@ function PDP() {
             every image is one full-width swipeable slide, edge to edge, with a thumbnail
             strip below to jump to any image directly — the standard mobile PDP pattern. */}
         <div className="flex flex-col min-w-0 -mx-4 md:mx-0">
-          <div className="hidden md:flex md:flex-col">
+          <div className="hidden md:flex md:flex-col gap-3">
             {(() => {
               let imgIndex = -1;
               return galleryRows.map((row, rowIdx) => {
@@ -500,7 +500,7 @@ function PDP() {
                   return renderGalleryTile(row.item, imgIndex);
                 }
                 return (
-                  <div key={`half-${rowIdx}`} className="grid grid-cols-2">
+                  <div key={`half-${rowIdx}`} className="grid grid-cols-2 gap-3">
                     {row.items.map((media) => {
                       imgIndex += 1;
                       return renderGalleryTile(media, imgIndex, true);
@@ -727,22 +727,22 @@ function PDP() {
               <button
                 onClick={handleAdd}
                 disabled={!size}
-                className={`w-full sm:flex-1 h-[54px] rounded-full font-bold text-mono text-xs tracking-[0.22em] transition-all duration-300 flex items-center justify-center gap-2.5 ${
+                className={`w-full sm:flex-1 h-[54px] rounded-full font-medium text-mono text-xs tracking-[0.2em] uppercase transition-all duration-300 flex items-center justify-center gap-2.5 ${
                   added
                     ? "bg-emerald-600 text-white shadow-sm"
                     : size
                       ? "bg-zinc-950 text-white hover:bg-zinc-800 shadow-sm active:scale-[0.99]"
-                      : "bg-black/5 border border-black/10 text-muted-foreground cursor-not-allowed"
+                      : "bg-white border border-black/15 text-zinc-500 cursor-not-allowed"
                 }`}
               >
-                {added ? "✓ ADDED TO BAG" : "ADD TO BAG"}
+                {added ? "✓ ADDED TO BAG" : size ? "ADD TO BAG" : "SELECT A SIZE"}
                 {size && !added && <ArrowRight className="size-4" />}
               </button>
             )}
           </div>
 
           {/* Trust Strip */}
-          <div className="mt-5 rounded-2xl bg-white/70 border border-black/8 px-3 py-3.5 grid grid-cols-3 divide-x divide-black/10">
+          <div className="mt-5 rounded-2xl bg-white/90 border border-black/8 shadow-2xs px-3 py-3.5 grid grid-cols-3 divide-x divide-black/10">
             {[
               { icon: Truck, t: "Free Ship ₹999+" },
               { icon: RotateCcw, t: "7-Day Returns" },
@@ -841,7 +841,7 @@ function PDP() {
                     {/* Product Details */}
                     {stripHtml(product.description) && (
                       <div className={keyValueSpecs.length > 0 || plainMat ? "pt-5" : ""}>
-                        <h3 className="text-xs font-medium text-zinc-950 mb-2">Product Details</h3>
+                        <div className="font-sans text-xs font-semibold text-zinc-950 mb-2">Product Details</div>
                         <RichText
                           html={product.description}
                           className="text-xs sm:text-[13px] text-zinc-600 leading-relaxed space-y-2"
@@ -863,21 +863,21 @@ function PDP() {
               })()}
 
               {tab === "care" && (
-                <div className="space-y-3">
-                  <h3 className="text-xs font-semibold text-zinc-950">Garment Washcare</h3>
+                <div className="space-y-2.5">
+                  <div className="font-sans text-xs font-semibold text-zinc-950">Garment Washcare</div>
                   <RichText
                     html={
                       product.materialCare ||
                       "Machine wash cold inside out. Hang dry. Do not bleach. Do not tumble dry. Do not iron directly over prints."
                     }
-                    className="text-xs sm:text-[13.5px] text-zinc-600 leading-relaxed"
+                    className="text-xs sm:text-[13px] text-zinc-600 leading-relaxed"
                   />
                 </div>
               )}
 
               {tab === "delivery" && (
-                <div className="space-y-3">
-                  <h3 className="text-xs font-semibold text-zinc-950">Shipping &amp; Returns</h3>
+                <div className="space-y-2.5">
+                  <div className="font-sans text-xs font-semibold text-zinc-950">Shipping &amp; Returns</div>
                   <p className="text-xs sm:text-[13.5px] text-zinc-600 leading-relaxed">
                     Dispatched within 48 hours. Free shipping on orders ₹999+. Cash on Delivery and Razorpay both accepted at checkout. 7-day easy returns &amp; exchanges.
                   </p>

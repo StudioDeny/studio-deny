@@ -149,10 +149,10 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
         <button
           aria-label="Quick add to cart"
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); openQuickAdd(product); }}
-          className={`absolute bottom-3 right-3 size-9 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 z-20 ${hover ? "md:opacity-100 md:scale-100" : "md:opacity-0 md:scale-90 opacity-100"
-            } bg-black text-white hover:bg-black/80`}
+          className={`absolute bottom-2 right-2 md:bottom-3 md:right-3 size-7 md:size-8 rounded-full flex items-center justify-center shadow-xs transition-all duration-300 z-20 ${hover ? "md:opacity-100 md:scale-100" : "md:opacity-0 md:scale-90 opacity-100"
+            } bg-white/80 backdrop-blur-md border border-black/10 text-zinc-900 hover:bg-zinc-950 hover:text-white hover:border-zinc-950`}
         >
-          <ShoppingBag className="size-4" />
+          <ShoppingBag className="size-3.5 md:size-4" strokeWidth={1.75} />
         </button>
 
         <div

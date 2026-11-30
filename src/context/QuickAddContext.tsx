@@ -105,7 +105,7 @@ function SizeGrid({
     return (
       <div className="flex gap-2 flex-wrap animate-pulse">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-11 w-12 bg-black/8 rounded-sm" />
+          <div key={i} className="h-10 w-12 bg-black/8 rounded-xl" />
         ))}
       </div>
     );
@@ -120,12 +120,12 @@ function SizeGrid({
             disabled={!opt.inStock}
             type="button"
             onClick={() => onSelect(opt.size)}
-            className={`h-11 min-w-[44px] px-3 font-mono text-xs tracking-wider transition-all duration-150 flex items-center justify-center ${
+            className={`h-10 min-w-[44px] px-3 rounded-xl font-mono text-xs tracking-wider transition-all duration-150 flex items-center justify-center ${
               !opt.inStock
                 ? "text-black/30 line-through cursor-not-allowed border border-black/8 bg-neutral-50"
                 : isSel
-                ? "bg-black text-white font-semibold"
-                : "border border-black/20 text-black hover:border-black font-normal"
+                ? "bg-zinc-950 text-white border border-zinc-950 font-semibold shadow-2xs"
+                : "border border-black/12 bg-white text-zinc-800 hover:border-zinc-950 font-medium"
             }`}
           >
             {opt.size}
@@ -184,33 +184,32 @@ function MobileFloatingCard({
 
       {/* Floating card */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.96 }}
+        initial={{ opacity: 0, scale: 0.96, y: 8 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.96, y: 8 }}
         transition={{ duration: 0.28, ease: CARD_EASE }}
-        className="relative z-10 w-full bg-white text-black flex flex-col overflow-hidden"
+        className="relative z-10 w-full rounded-3xl bg-white text-black border border-black/10 flex flex-col overflow-hidden"
         style={{
-          width: "min(88vw, 340px)",
-          maxHeight: "80dvh",
+          width: "min(90vw, 360px)",
+          maxHeight: "84dvh",
           boxShadow: "0 24px 60px rgba(0,0,0,0.25), 0 6px 18px rgba(0,0,0,0.12)",
           willChange: "transform, opacity",
         }}
       >
-        {/* ── Product Image — full image, compact & uncropped ── */}
+        {/* ── Product Image ── */}
         <div
-          className="relative w-full bg-neutral-50 shrink-0 overflow-hidden flex items-center justify-center"
-          style={{ maxHeight: 180, height: 180 }}
+          className="relative w-full bg-surface shrink-0 overflow-hidden flex items-center justify-center"
+          style={{ height: 210 }}
         >
           <img
-            src={thumbImage(product.image, 640)}
+            src={thumbImage(product.image, 800)}
             alt={product.name}
             decoding="async"
-            className="h-full w-full block"
-            style={{ display: "block", objectFit: "contain" }}
+            className="h-full w-full block object-cover"
           />
           {/* Category chip */}
           <span
-            className="absolute top-2.5 left-2.5 font-mono text-white/90 uppercase tracking-[0.2em] bg-black/40 backdrop-blur-sm px-2 py-0.5"
+            className="absolute top-3 left-3 rounded-full font-mono text-zinc-900 uppercase tracking-[0.18em] bg-white/80 backdrop-blur-md border border-black/10 px-2.5 py-1"
             style={{ fontSize: 8 }}
           >
             {product.category}
@@ -222,7 +221,7 @@ function MobileFloatingCard({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-2.5 right-2.5 z-50 size-[32px] flex items-center justify-center bg-black/30 backdrop-blur-sm text-white hover:bg-black/50 transition-colors"
+          className="absolute top-3 right-3 z-50 size-8 rounded-full flex items-center justify-center bg-white/80 backdrop-blur-md border border-black/10 text-zinc-900 hover:bg-zinc-950 hover:text-white transition-colors"
         >
           <X className="size-3.5" strokeWidth={2} />
         </button>
@@ -274,12 +273,12 @@ function MobileFloatingCard({
                       key={c.name}
                       title={c.name}
                       onClick={() => onSelectColor?.(c.name)}
-                      className={`size-6 shrink-0 rounded-none transition-all flex items-center justify-center p-0.5 border-2 ${
-                        isSel ? "border-black shadow-sm" : "border-black/20 hover:border-black/60"
+                      className={`size-7 shrink-0 rounded-full transition-all flex items-center justify-center p-0.5 border-2 ${
+                        isSel ? "border-zinc-950 scale-105 shadow-2xs" : "border-black/15 hover:border-zinc-500"
                       }`}
                     >
                       <span
-                        className="w-full h-full block rounded-none"
+                        className="w-full h-full block rounded-full border border-black/10"
                         style={{ backgroundColor: c.hex }}
                       />
                     </button>
@@ -328,19 +327,19 @@ function MobileFloatingCard({
 
         {/* ── Sticky CTA — anchored to card bottom, outside scroll area ── */}
         <div
-          className="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm px-3.5 pt-2.5 pb-3 shrink-0"
+          className="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm px-4 pt-2.5 pb-3.5 shrink-0"
           style={{ borderTop: "1px solid rgba(0,0,0,0.07)" }}
         >
           <button
             type="button"
             disabled={!selectedSize || (activeOpt && !activeOpt.inStock) || addedSuccess}
             onClick={onAddToCart}
-            className={`w-full h-[44px] font-mono tracking-[0.2em] uppercase transition-all duration-200 flex items-center justify-center gap-2 font-semibold ${
+            className={`w-full h-[46px] rounded-full font-mono tracking-[0.18em] uppercase transition-all duration-200 flex items-center justify-center gap-2 font-medium ${
               addedSuccess
-                ? "bg-emerald-700 text-white"
+                ? "bg-emerald-600 text-white"
                 : !selectedSize
-                ? "bg-black/12 text-black/32 cursor-not-allowed"
-                : "bg-black text-white active:scale-[0.99] btn-shimmer"
+                ? "bg-white border border-black/15 text-zinc-500 cursor-not-allowed"
+                : "bg-zinc-950 text-white hover:bg-zinc-800 active:scale-[0.99]"
             }`}
             style={{ fontSize: 11 }}
           >
@@ -429,7 +428,7 @@ function DesktopModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.97, y: 10 }}
         transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] as const }}
-        className="relative w-full bg-white text-black overflow-hidden z-10 flex flex-row my-auto shadow-2xl"
+        className="relative w-full rounded-3xl bg-white text-black border border-black/10 overflow-hidden z-10 flex flex-row my-auto shadow-2xl"
         style={{ maxWidth: maxW, maxHeight: isTablet ? "82vh" : "88vh" }}
       >
         {/* Close */}
@@ -437,9 +436,9 @@ function DesktopModal({
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-3 right-3 z-30 size-[36px] flex items-center justify-center text-black/60 hover:text-black"
+          className="absolute top-3.5 right-3.5 z-30 size-8 rounded-full bg-black/5 hover:bg-zinc-950 hover:text-white flex items-center justify-center text-zinc-600 transition-colors"
         >
-          <X className="size-4" strokeWidth={1.5} />
+          <X className="size-4" strokeWidth={1.75} />
         </button>
 
         {/* Image column — 48% width */}
@@ -494,12 +493,12 @@ function DesktopModal({
                         key={c.name}
                         title={c.name}
                         onClick={() => onSelectColor?.(c.name)}
-                        className={`size-7 shrink-0 rounded-none transition-all flex items-center justify-center p-0.5 border-2 ${
-                          isSel ? "border-black shadow-sm" : "border-black/20 hover:border-black/60"
+                        className={`size-8 shrink-0 rounded-full transition-all flex items-center justify-center p-0.5 border-2 ${
+                          isSel ? "border-zinc-950 scale-105 shadow-2xs" : "border-black/15 hover:border-zinc-500"
                         }`}
                       >
                         <span
-                          className="w-full h-full block rounded-none"
+                          className="w-full h-full block rounded-full border border-black/10"
                           style={{ backgroundColor: c.hex }}
                         />
                       </button>
@@ -544,12 +543,12 @@ function DesktopModal({
             type="button"
             disabled={!selectedSize || (activeOpt && !activeOpt.inStock) || addedSuccess}
             onClick={onAddToCart}
-            className={`w-full py-4 text-xs font-mono tracking-[0.25em] uppercase transition-all duration-200 flex items-center justify-center gap-2 ${
+            className={`w-full h-12 rounded-full text-xs font-mono tracking-[0.2em] uppercase transition-all duration-200 flex items-center justify-center gap-2 font-medium ${
               addedSuccess
-                ? "bg-emerald-700 text-white"
+                ? "bg-emerald-600 text-white"
                 : !selectedSize
-                ? "bg-black/18 text-black/38 cursor-not-allowed"
-                : "bg-black text-white hover:bg-black/88 active:scale-[0.99] btn-shimmer"
+                ? "bg-white border border-black/15 text-zinc-500 cursor-not-allowed"
+                : "bg-zinc-950 text-white hover:bg-zinc-800 active:scale-[0.99]"
             }`}
           >
             {addedSuccess ? (
