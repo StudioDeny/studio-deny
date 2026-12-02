@@ -194,7 +194,7 @@ function CollectionPage() {
                 {activeFilterCount(filters) > 0 && (
                   <button
                     onClick={clearAll}
-                    className="rounded-full border border-zinc-950 px-5 py-2 text-mono text-[11px] font-medium tracking-[0.18em] uppercase text-zinc-950 hover:bg-zinc-950 hover:text-white transition-colors"
+                    className="cta cta-secondary rounded-full border border-zinc-950 px-5 py-2 text-mono text-[11px] font-medium tracking-[0.18em] uppercase text-zinc-950 hover:bg-zinc-950 hover:text-white transition-colors"
                   >
                     CLEAR FILTERS
                   </button>

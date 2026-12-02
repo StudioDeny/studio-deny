@@ -27,7 +27,7 @@ function WishlistPage() {
       {items.length === 0 ? (
         <div className="border border-dashed border-border p-16 text-center">
           <p className="text-muted-foreground">No saves yet. Tap the heart on what hits.</p>
-          <Link to="/shop" className="mt-4 inline-block text-mono text-xs tracking-widest text-primary hover:underline">→ EXPLORE THE DROP</Link>
+          <Link to="/shop" className="mt-4 inline-block text-mono text-xs tracking-widest text-primary hover:underline">EXPLORE THE DROP</Link>
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">

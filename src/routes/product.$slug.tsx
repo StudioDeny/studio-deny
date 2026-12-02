@@ -10,7 +10,7 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { Reviews } from "@/components/product/Reviews";
 import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
-import { Heart, Truck, RotateCcw, ShieldCheck, ArrowRight, Zap, Share2, Minus, Plus } from "lucide-react";
+import { Heart, Truck, RotateCcw, ShieldCheck, Zap, Share2, Minus, Plus } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { singleItemVariant } from "@/lib/singleItem";
 import { sizeOrderFor, sortSizes } from "@/lib/sizes";
@@ -67,7 +67,7 @@ export const Route = createFileRoute("/product/$slug")({
         className="mt-10 border border-border px-8 py-3 text-mono hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-2"
         style={{ fontSize: "11px", letterSpacing: "0.2em" }}
       >
-        BACK TO SHOP <ArrowRight className="size-3.5" />
+        BACK TO SHOP
       </Link>
     </div>
   ),
@@ -630,7 +630,7 @@ function PDP() {
                     to="/size-guide"
                     className="text-mono text-zinc-700 hover:text-zinc-950 underline underline-offset-4 flex items-center gap-1 text-[10px] tracking-[0.18em] uppercase transition-colors"
                   >
-                    SIZE GUIDE <ArrowRight className="size-3" />
+                    SIZE GUIDE
                   </Link>
                 </div>
                 <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
@@ -716,7 +716,7 @@ function PDP() {
               <button
                 onClick={handleNotifyMe}
                 disabled={notifyRequested}
-                className="w-full h-[54px] rounded-full font-bold text-mono text-xs tracking-[0.22em] transition-all duration-300 flex items-center justify-center gap-2.5 border border-zinc-950 text-zinc-950 hover:bg-zinc-950 hover:text-white disabled:opacity-60 disabled:cursor-not-allowed"
+                className="cta cta-secondary w-full h-[54px] rounded-full font-bold text-mono text-xs tracking-[0.22em] transition-all duration-300 flex items-center justify-center gap-2.5 border border-zinc-950 text-zinc-950 hover:bg-zinc-950 hover:text-white disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {notifyRequested ? "✓ WE'LL LET YOU KNOW" : "NOTIFY ME WHEN BACK"}
               </button>
@@ -724,16 +724,9 @@ function PDP() {
               <button
                 onClick={handleAdd}
                 disabled={!size}
-                className={`w-full sm:flex-1 h-[54px] rounded-full font-medium text-mono text-xs tracking-[0.2em] uppercase transition-all duration-300 flex items-center justify-center gap-2.5 ${
-                  added
-                    ? "bg-emerald-600 text-white shadow-sm"
-                    : size
-                      ? "bg-zinc-950 text-white hover:bg-zinc-800 shadow-sm active:scale-[0.99]"
-                      : "bg-white border border-black/15 text-zinc-500 cursor-not-allowed"
-                }`}
+                className={`cta w-full sm:flex-1 h-[54px] ${added ? "cta-success" : "cta-primary"}`}
               >
                 {added ? "✓ ADDED TO BAG" : size ? "ADD TO BAG" : "SELECT A SIZE"}
-                {size && !added && <ArrowRight className="size-4" />}
               </button>
             )}
           </div>
@@ -862,7 +855,7 @@ function PDP() {
                         </div>
                         <RichText
                           html={product.description}
-                          className="text-[13px] text-zinc-600 leading-relaxed space-y-2.5 [&_strong]:font-semibold [&_strong]:text-zinc-900"
+                          className="text-[13px] text-zinc-700 leading-relaxed space-y-2.5 [&_strong]:font-semibold"
                         />
                       </div>
                     )}
@@ -874,7 +867,7 @@ function PDP() {
                         to="/size-guide"
                         className="inline-flex items-center gap-1.5 rounded-full border border-black/12 bg-black/[0.02] px-3.5 py-1.5 text-[11px] font-medium text-zinc-950 hover:bg-black hover:text-white transition-colors"
                       >
-                        Size Guide <ArrowRight className="size-3" />
+                        Size Guide
                       </Link>
                     </div>
                   </div>
@@ -929,7 +922,7 @@ function PDP() {
                       to="/track-order"
                       className="inline-flex items-center gap-1.5 rounded-full border border-black/12 bg-black/[0.02] px-3.5 py-1.5 text-[11px] font-medium text-zinc-950 hover:bg-black hover:text-white transition-colors"
                     >
-                      Track your order <ArrowRight className="size-3" />
+                      Track your order
                     </Link>
                   </div>
                 </div>

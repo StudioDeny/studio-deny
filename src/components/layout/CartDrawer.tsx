@@ -1,6 +1,6 @@
 import { useCart, formatINR } from "@/context/CartContext";
 import { getLoyaltySettings, DEFAULT_LOYALTY_SETTINGS } from "@/lib/settings";
-import { X, Minus, Plus, Trash2, ShoppingBag, ArrowRight, ArrowUpRight } from "lucide-react";
+import { X, Minus, Plus, Trash2, ShoppingBag, ArrowRight, } from "lucide-react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { thumbImage } from "@/lib/image";
@@ -125,7 +125,6 @@ export function CartDrawer() {
                   className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-950 hover:opacity-70 transition-opacity group"
                 >
                   <span>Shop now</span>
-                  <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
               </div>
 
@@ -299,10 +298,10 @@ export function CartDrawer() {
               id="cart-checkout-btn"
               disabled={items.length === 0}
               onClick={() => { close(); navigate({ to: "/cart" }); }}
-              className="w-full h-12 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 font-medium text-mono flex items-center justify-center gap-2 group disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="cta cta-primary w-full h-12 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 font-medium text-mono flex items-center justify-center gap-2 group disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               style={{ fontSize: "11px", letterSpacing: "0.2em" }}
             >
-              CHECKOUT <ArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" />
+              CHECKOUT
             </button>
             <p className="text-mono text-muted-foreground text-center" style={{ fontSize: "10px", letterSpacing: "0.2em" }}>
               TAX & SHIPPING CALCULATED AT CHECKOUT

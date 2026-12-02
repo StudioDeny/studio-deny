@@ -3,7 +3,6 @@ import { skeletonStyle } from "@/lib/skeleton";
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { SiteLink } from "@/components/ui/SiteLink";
-import { ArrowRight } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
 
@@ -53,7 +52,7 @@ export function GenderSplit() {
           viewport={{ once: true }}
           // Hovering anywhere on the card plays the button's fill: the card
           // is the link, so the button itself is never hovered.
-          className="relative group overflow-hidden btn-fill-trigger"
+          className="relative group overflow-hidden cta-trigger"
         >
           <SiteLink href={card.cta_href} className="absolute inset-0 z-10" aria-label={card.label} />
           {mediaType === "video" ? (
@@ -76,17 +75,8 @@ export function GenderSplit() {
             <EditorialHeading as="h3" className="text-white text-[clamp(1.75rem,4vw,3rem)] text-display uppercase tracking-wider mb-4" delay={idx * 0.1}>
               {card.label}
             </EditorialHeading>
-            {/* White sweeps in from the left; the label wipes to black. */}
-            <span className="btn-fill inline-flex items-center px-6 py-2.5 border border-white text-xs tracking-[0.14em] uppercase text-mono">
-              <span className="btn-fill-bg bg-white" aria-hidden />
-              <span className="btn-fill-front inline-flex items-center gap-2 text-white">
-                {cfg.explore_label ?? "EXPLORE"}
-                <ArrowRight className="size-3.5 transition-transform duration-500 group-hover:translate-x-1" />
-              </span>
-              <span className="btn-fill-back inline-flex items-center gap-2 text-black" aria-hidden>
-                {cfg.explore_label ?? "EXPLORE"}
-                <ArrowRight className="size-3.5 transition-transform duration-500 group-hover:translate-x-1" />
-              </span>
+            <span className="cta cta-light h-10 px-6">
+              {cfg.explore_label ?? "EXPLORE"}
             </span>
           </div>
         </motion.div>

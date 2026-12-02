@@ -77,7 +77,7 @@ export function MegaMenuPanel({
           <span className="text-white/80 text-xs font-mono mt-0.5 block">{formatINR(product.price)}</span>
         </div>
         <span className="rounded-full bg-white/15 backdrop-blur-sm border border-white/25 px-2.5 py-1 text-[10px] text-white tracking-[0.14em] font-mono shrink-0 group-hover:bg-white group-hover:text-black transition-colors duration-200">
-          SHOP →
+          SHOP
         </span>
       </div>
     </>
@@ -113,7 +113,7 @@ export function MegaMenuPanel({
                 onClick={onNavigate}
                 className="text-mono text-[10px] tracking-[0.16em] uppercase text-zinc-900 hover:underline underline-offset-4"
               >
-                VIEW ALL →
+                VIEW ALL
               </Link>
             </div>
             <div className="flex flex-col gap-0.5">
@@ -200,7 +200,7 @@ export function MegaMenuPanel({
                         Explore All {category.label}
                       </div>
                       <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white text-zinc-950 px-3.5 py-1.5 text-mono text-[10px] font-medium tracking-[0.16em] uppercase group-hover:bg-white/90 transition-colors">
-                        SHOP COLLECTION →
+                        SHOP COLLECTION
                       </span>
                     </div>
                   </div>

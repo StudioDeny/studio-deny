@@ -47,15 +47,9 @@ export function NewArrivalsGrid() {
       <div className="mt-10 sm:mt-12 flex justify-center px-4">
         <SiteLink
           href={NEW_ARRIVALS_HREF}
-          className="btn-fill relative inline-flex items-center whitespace-nowrap border border-foreground hover:border-white px-6 py-3 text-mono text-xs sm:text-sm font-bold tracking-[0.2em] uppercase text-foreground transition-colors duration-500 rounded-full"
+          className="cta cta-secondary h-12 px-8"
         >
-          <span className="btn-fill-bg bg-white" aria-hidden="true" />
-          <span className="btn-fill-front inline-flex items-center gap-2">
-            {cfg.cta_label || "EXPLORE COLLECTION"}
-          </span>
-          <span className="btn-fill-back inline-flex items-center gap-2 text-black" aria-hidden="true">
-            {cfg.cta_label || "EXPLORE COLLECTION"}
-          </span>
+          {cfg.cta_label || "EXPLORE COLLECTION"}
         </SiteLink>
       </div>
 

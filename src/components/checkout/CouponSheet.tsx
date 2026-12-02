@@ -63,7 +63,7 @@ export function CouponSheet({ open, onOpenChange, coupons, appliedCode, checking
                 type="button"
                 disabled={!typed.trim() || busy}
                 onClick={() => onApply(typed)}
-                className="border border-foreground px-4 h-11 text-mono text-xs tracking-widest hover:bg-foreground hover:text-background disabled:opacity-40 disabled:pointer-events-none"
+                className="cta cta-secondary rounded-full border border-foreground px-4 h-11 text-mono text-xs tracking-widest hover:bg-foreground hover:text-background disabled:opacity-40 disabled:pointer-events-none"
               >
                 CHECK
               </button>
@@ -137,7 +137,7 @@ export function CouponSheet({ open, onOpenChange, coupons, appliedCode, checking
               type="button"
               disabled={!pickedCoupon || busy}
               onClick={() => pickedCoupon && onApply(pickedCoupon.code)}
-              className="h-11 px-8 bg-primary text-primary-foreground text-mono text-xs tracking-widest inline-flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none"
+              className="cta cta-primary rounded-full h-11 px-8 bg-primary text-primary-foreground text-mono text-xs tracking-widest inline-flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none"
             >
               {busy && <Loader2 className="size-3.5 animate-spin" />} APPLY
             </button>

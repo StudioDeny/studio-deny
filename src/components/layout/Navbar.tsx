@@ -451,7 +451,7 @@ export function Navbar() {
                         onClick={handleSearch}
                         className="w-full text-left py-2.5 text-mono text-xs tracking-widest text-black font-bold hover:underline"
                       >
-                        VIEW ALL RESULTS FOR "{searchQ.toUpperCase()}" →
+                        VIEW ALL RESULTS FOR "{searchQ.toUpperCase()}"
                       </button>
                     </li>
                   </ul>

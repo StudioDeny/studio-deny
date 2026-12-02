@@ -99,14 +99,9 @@ export function CategoryCarousel() {
         >
           <SiteLink
             href={slide.href}
-            // Same fill as the Men/Women buttons, replacing an instant colour swap.
-            className="btn-fill group inline-flex items-center whitespace-nowrap px-8 py-3 border-2 border-white bg-black/30 backdrop-blur-md text-xs sm:text-sm font-mono font-bold tracking-[0.2em] uppercase shadow-xl transition-transform active:scale-95"
+            className="cta cta-light h-12 px-8 shadow-xl"
           >
-            <span className="btn-fill-bg bg-white" aria-hidden />
-            <span className="btn-fill-front inline-flex items-center gap-2 text-white">{slide.cta_label || "SHOP COLLECTION →"}</span>
-            <span className="btn-fill-back inline-flex items-center gap-2 text-black" aria-hidden>
-              {slide.cta_label || "SHOP COLLECTION →"}
-            </span>
+            {slide.cta_label || "SHOP COLLECTION"}
           </SiteLink>
         </motion.div>
       </AnimatePresence>

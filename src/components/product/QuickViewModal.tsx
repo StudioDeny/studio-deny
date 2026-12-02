@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { skeletonStyle } from "@/lib/skeleton";
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
-import { X, ArrowRight, Heart } from "lucide-react";
+import { X, Heart } from "lucide-react";
 import type { Product } from "@/lib/productsStore";
 import { useCart, formatINR } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -209,7 +209,7 @@ export function QuickViewModal({ product, open, onClose }: Props) {
               className="mt-5 text-mono text-muted-foreground hover:text-primary flex items-center gap-1.5 transition-colors self-start"
               style={{ fontSize: "10px", letterSpacing: "0.2em" }}
             >
-              VIEW FULL DETAILS <ArrowRight className="size-3" />
+              VIEW FULL DETAILS
             </Link>
           </div>
         </div>

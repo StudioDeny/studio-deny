@@ -54,7 +54,7 @@ function Form({ ctaLabel, successHeading, successBody }: { ctaLabel: string; suc
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="h-12 px-6 bg-primary text-primary-foreground font-bold text-mono hover:glow-primary btn-shimmer disabled:opacity-50 whitespace-nowrap"
+        className="cta cta-primary h-12 px-6 rounded-full bg-primary text-primary-foreground font-bold text-mono hover:glow-primary btn-shimmer disabled:opacity-50 whitespace-nowrap"
         style={{ fontSize: "11px", letterSpacing: "0.2em" }}
       >
         {status === "submitting" ? "…" : ctaLabel}

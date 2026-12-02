@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Mail, Clock } from "lucide-react";
+import { Mail, Clock } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useSectionHeading } from "@/lib/sectionHeadings";
 import { getBrandSettings, whatsappHref } from "@/lib/brand";
@@ -115,9 +115,9 @@ export function ContactSupportSection() {
         <div className="text-center">
           <Link
             to="/contact"
-            className="inline-flex items-center gap-2 px-8 h-12 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 text-xs font-medium tracking-[0.18em] uppercase text-mono transition-colors shadow-xs group"
+            className="cta cta-primary inline-flex items-center gap-2 px-8 h-12 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 text-xs font-medium tracking-[0.18em] uppercase text-mono transition-colors shadow-xs group"
           >
-            {cfg.cta_label} <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
+            {cfg.cta_label}
           </Link>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Lock, ShieldCheck, ArrowRight, Bell, Gift, Flame, Trophy } from "lucide-react";
+import { Sparkles, Lock, ShieldCheck, Bell, Gift, Flame, Trophy } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/rewards")({
@@ -167,7 +167,7 @@ function RewardsComingSoon() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-6 py-3 bg-foreground text-background text-mono text-xs tracking-widest uppercase font-bold hover:bg-primary hover:text-white transition-colors duration-200 shrink-0 inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                className="cta cta-primary rounded-full px-6 py-3 bg-foreground text-background text-mono text-xs tracking-widest uppercase font-bold hover:bg-primary hover:text-white transition-colors duration-200 shrink-0 inline-flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {submitting ? "ENROLLING…" : "GET NOTIFIED"} <Bell className="size-3.5" />
               </button>
@@ -193,9 +193,9 @@ function RewardsComingSoon() {
             </div>
             <Link
               to="/shop"
-              className="inline-flex items-center gap-2 px-5 py-2.5 border border-border hover:border-foreground text-mono text-xs tracking-widest uppercase font-bold transition-colors"
+              className="cta cta-secondary rounded-full inline-flex items-center gap-2 px-5 py-2.5 border border-border hover:border-foreground text-mono text-xs tracking-widest uppercase font-bold transition-colors"
             >
-              EXPLORE COLLECTION <ArrowRight className="size-3.5" />
+              EXPLORE COLLECTION
             </Link>
           </div>
 
@@ -242,9 +242,9 @@ function RewardsComingSoon() {
         <div className="mt-16 flex items-center justify-center gap-4 flex-wrap">
           <Link
             to="/shop"
-            className="px-8 py-4 bg-foreground text-background text-mono text-xs tracking-widest uppercase font-bold hover:bg-primary hover:text-white transition-colors"
+            className="cta cta-primary rounded-full px-8 py-4 bg-foreground text-background text-mono text-xs tracking-widest uppercase font-bold hover:bg-primary hover:text-white transition-colors"
           >
-            SHOP CURRENT DROPS →
+            SHOP CURRENT DROPS
           </Link>
           <Link
             to="/"

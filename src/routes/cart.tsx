@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { skeletonStyle } from "@/lib/skeleton";
 import { useCart, formatINR } from "@/context/CartContext";
 import { getLoyaltySettings, DEFAULT_LOYALTY_SETTINGS } from "@/lib/settings";
-import { Minus, Plus, Trash2, ArrowRight, ShieldCheck, ShoppingBag } from "lucide-react";
+import { Minus, Plus, Trash2, ShieldCheck, ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
 import { thumbImage } from "@/lib/image";
 import { playTap } from "@/lib/sfx";
@@ -40,9 +40,9 @@ function CartPage() {
           </p>
           <Link
             to="/shop"
-            className="mt-7 h-11 px-7 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 transition-colors inline-flex items-center gap-2 text-mono text-[11px] font-medium tracking-[0.18em] uppercase"
+            className="cta cta-primary mt-7 h-11 px-7 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 transition-colors inline-flex items-center gap-2 text-mono text-[11px] font-medium tracking-[0.18em] uppercase"
           >
-            BROWSE DROPS <ArrowRight className="size-3.5" />
+            BROWSE DROPS
           </Link>
         </div>
       </section>
@@ -211,10 +211,9 @@ function CartPage() {
 
             <button
               onClick={() => navigate({ to: "/checkout" })}
-              className="w-full mt-6 h-[52px] rounded-full bg-zinc-950 text-white hover:bg-zinc-800 active:scale-[0.99] font-medium text-mono text-xs tracking-[0.2em] uppercase flex items-center justify-center gap-2.5 transition-all duration-200 group shadow-xs"
+              className="cta cta-primary w-full mt-6 h-[52px] rounded-full bg-zinc-950 text-white hover:bg-zinc-800 active:scale-[0.99] font-medium text-mono text-xs tracking-[0.2em] uppercase flex items-center justify-center gap-2.5 transition-all duration-200 group shadow-xs"
             >
               PROCEED TO CHECKOUT
-              <ArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" />
             </button>
 
             <div className="mt-4 flex items-center justify-center gap-1.5 text-mono text-[10px] tracking-[0.14em] uppercase text-zinc-400">

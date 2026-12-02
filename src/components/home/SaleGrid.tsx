@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { SiteLink } from "@/components/ui/SiteLink";
-import { ArrowRight } from "lucide-react";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { useWebsiteSectionConfig } from "@/lib/websiteSections";
 import { useSectionHeading } from "@/lib/sectionHeadings";
@@ -93,7 +92,7 @@ export function SaleGrid() {
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: idx * 0.12 }}
               viewport={{ once: true }}
               style={{ aspectRatio: "4/5" }}
-              className="relative group overflow-hidden btn-fill-trigger w-full aspect-[4/5] bg-transparent flex flex-col justify-end"
+              className="relative group overflow-hidden cta-trigger w-full aspect-[4/5] bg-transparent flex flex-col justify-end"
             >
               {/* Whole-card link */}
               <SiteLink
@@ -139,17 +138,8 @@ export function SaleGrid() {
                   {card.title}
                 </EditorialHeading>
 
-                {/* White sweeps in from the left; the label wipes to black */}
-                <span className="btn-fill inline-flex items-center px-6 py-2.5 border border-white text-xs tracking-[0.14em] uppercase text-mono">
-                  <span className="btn-fill-bg bg-white" aria-hidden />
-                  <span className="btn-fill-front inline-flex items-center gap-2 text-white">
-                    {btnLabel}
-                    <ArrowRight className="size-3.5 transition-transform duration-500 group-hover:translate-x-1" />
-                  </span>
-                  <span className="btn-fill-back inline-flex items-center gap-2 text-black" aria-hidden>
-                    {btnLabel}
-                    <ArrowRight className="size-3.5 transition-transform duration-500 group-hover:translate-x-1" />
-                  </span>
+                <span className="cta cta-light h-10 px-6">
+                  {btnLabel}
                 </span>
               </div>
             </motion.div>

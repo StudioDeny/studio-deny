@@ -30,7 +30,7 @@ function InvoicePage() {
     <section className="px-4 sm:px-8 lg:px-16 mt-8 md:mt-12 max-w-3xl mx-auto pb-16">
       <div className="flex justify-between items-center mb-6 print:hidden">
         <Link to="/order/$id" params={{ id: o.id }} className="text-mono text-xs tracking-widest text-muted-foreground hover:text-primary">← BACK TO ORDER</Link>
-        <button onClick={() => window.print()} className="border border-border h-10 px-4 inline-flex items-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary">
+        <button onClick={() => window.print()} className="cta cta-secondary rounded-full border border-border h-10 px-4 inline-flex items-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary">
           <Printer className="size-4" /> PRINT
         </button>
       </div>

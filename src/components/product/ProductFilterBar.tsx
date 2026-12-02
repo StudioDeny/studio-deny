@@ -306,7 +306,7 @@ export function ProductFilterBar({ filters, options, onChange, onClear, resultCo
                 <button
                   type="button"
                   onClick={() => setSheetOpen(false)}
-                  className="flex-1 h-12 bg-primary text-primary-foreground text-mono text-xs tracking-widest"
+                  className="cta cta-primary rounded-full flex-1 h-12 bg-primary text-primary-foreground text-mono text-xs tracking-widest"
                 >
                   SHOW {pieces(resultCount)}
                 </button>

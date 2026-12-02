@@ -81,7 +81,7 @@ function SizeGuideContent({ onClose }: { onClose: () => void }) {
       <button
         type="button"
         onClick={onClose}
-        className="w-full py-3.5 bg-black text-white font-mono text-xs tracking-widest uppercase font-semibold mt-5 shrink-0"
+        className="cta cta-primary rounded-full w-full py-3.5 bg-black text-white font-mono text-xs tracking-widest uppercase font-semibold mt-5 shrink-0"
       >
         CLOSE
       </button>
@@ -334,14 +334,7 @@ function MobileFloatingCard({
             type="button"
             disabled={!selectedSize || (activeOpt && !activeOpt.inStock) || addedSuccess}
             onClick={onAddToCart}
-            className={`w-full h-[46px] rounded-full font-mono tracking-[0.18em] uppercase transition-all duration-200 flex items-center justify-center gap-2 font-medium ${
-              addedSuccess
-                ? "bg-emerald-600 text-white"
-                : !selectedSize
-                ? "bg-white border border-black/15 text-zinc-500 cursor-not-allowed"
-                : "bg-zinc-950 text-white hover:bg-zinc-800 active:scale-[0.99]"
-            }`}
-            style={{ fontSize: 11 }}
+            className={`cta w-full h-[46px] ${addedSuccess ? "cta-success" : "cta-primary"}`}
           >
             {addedSuccess ? (
               <>
@@ -543,13 +536,7 @@ function DesktopModal({
             type="button"
             disabled={!selectedSize || (activeOpt && !activeOpt.inStock) || addedSuccess}
             onClick={onAddToCart}
-            className={`w-full h-12 rounded-full text-xs font-mono tracking-[0.2em] uppercase transition-all duration-200 flex items-center justify-center gap-2 font-medium ${
-              addedSuccess
-                ? "bg-emerald-600 text-white"
-                : !selectedSize
-                ? "bg-white border border-black/15 text-zinc-500 cursor-not-allowed"
-                : "bg-zinc-950 text-white hover:bg-zinc-800 active:scale-[0.99]"
-            }`}
+            className={`cta w-full h-12 ${addedSuccess ? "cta-success" : "cta-primary"}`}
           >
             {addedSuccess ? (
               <>

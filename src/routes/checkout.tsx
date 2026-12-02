@@ -317,7 +317,7 @@ function Checkout() {
     return (
       <section className="px-4 sm:px-8 lg:px-16 py-24 text-center">
         <h1 className="type-h2">NOTHING TO CHECKOUT</h1>
-        <Link to="/shop" className="mt-6 inline-block text-mono text-xs tracking-widest text-primary hover:underline">→ SHOP</Link>
+        <Link to="/shop" className="mt-6 inline-block text-mono text-xs tracking-widest text-primary hover:underline">SHOP</Link>
       </section>
     );
   }
@@ -330,10 +330,10 @@ function Checkout() {
           Create an account or sign in to complete your purchase and track your orders.
         </p>
         <div className="flex gap-3 flex-wrap justify-center">
-          <Link to="/login" className="bg-primary text-primary-foreground px-8 py-3.5 text-mono text-xs tracking-widest hover:opacity-90 transition-opacity">
+          <Link to="/login" className="cta cta-primary rounded-full bg-primary text-primary-foreground px-8 py-3.5 text-mono text-xs tracking-widest hover:opacity-90 transition-opacity">
             LOGIN
           </Link>
-          <Link to="/signup" className="border border-border px-8 py-3.5 text-mono text-xs tracking-widest hover:border-primary hover:text-primary transition-colors">
+          <Link to="/signup" className="cta cta-secondary rounded-full border border-border px-8 py-3.5 text-mono text-xs tracking-widest hover:border-primary hover:text-primary transition-colors">
             CREATE ACCOUNT
           </Link>
         </div>
@@ -572,7 +572,7 @@ function Checkout() {
           <button
             type="submit"
             disabled={paying || !quote}
-            className="w-full mt-5 bg-primary text-primary-foreground font-bold tracking-[0.2em] text-mono text-xs h-12 hover:glow-primary disabled:opacity-50"
+            className="cta cta-primary rounded-full w-full mt-5 bg-primary text-primary-foreground font-bold tracking-[0.2em] text-mono text-xs h-12 hover:glow-primary disabled:opacity-50"
           >
             {paying
               ? "PROCESSING…"

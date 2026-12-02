@@ -4,8 +4,8 @@ import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { SiteLink } from "@/components/ui/SiteLink";
 import {
-  Truck, RotateCcw, ShieldCheck, Gift, Star, Sparkles, Heart, Award,
-  Package, Zap, Clock, CheckCircle, ArrowRight, type LucideIcon,
+ Truck, RotateCcw, ShieldCheck, Gift, Star, Sparkles, Heart, Award,
+ Package, Zap, Clock, CheckCircle, type LucideIcon,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { responsiveImage, thumbImage } from "@/lib/image";
@@ -273,10 +273,9 @@ export function DenySpace() {
         >
           <SiteLink
             href={cfg.cta_href}
-            className="inline-flex items-center gap-3 px-8 sm:px-10 py-3.5 sm:py-4 bg-transparent text-white border-2 border-white font-mono text-xs sm:text-sm tracking-[0.2em] font-bold uppercase rounded-none hover:bg-white hover:text-black transition-all duration-300 shadow-2xl active:scale-95 group"
+            className="cta cta-light h-12 sm:h-14 px-8 sm:px-10"
           >
             {cfg.cta_label}
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </SiteLink>
         </motion.div>
       </div>

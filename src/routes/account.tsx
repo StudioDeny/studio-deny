@@ -173,11 +173,11 @@ function Account() {
         </div>
         <div className="flex gap-2">
           {user.role === "admin" && (
-            <Link to="/admin" className="rounded-full bg-zinc-950 text-white px-4 h-9 inline-flex items-center gap-2 text-mono text-[11px] font-medium tracking-[0.14em] uppercase hover:bg-zinc-800 transition-colors">
+            <Link to="/admin" className="cta cta-primary rounded-full bg-zinc-950 text-white px-4 h-9 inline-flex items-center gap-2 text-mono text-[11px] font-medium tracking-[0.14em] uppercase hover:bg-zinc-800 transition-colors">
               <ShieldCheck className="size-3.5" /> Admin
             </Link>
           )}
-          <button onClick={async () => { await logout(); navigate({ to: "/" }); }} className="rounded-full border border-black/15 bg-white/80 px-4 h-9 inline-flex items-center gap-2 text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors">
+          <button onClick={async () => { await logout(); navigate({ to: "/" }); }} className="cta cta-secondary rounded-full border border-black/15 bg-white/80 px-4 h-9 inline-flex items-center gap-2 text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors">
             <LogOut className="size-3.5" /> Log Out
           </button>
         </div>
@@ -229,7 +229,7 @@ function Account() {
         {orders.length === 0 ? (
           <div className="rounded-2xl border border-black/8 bg-white/70 p-10 text-center">
             <p className="text-xs sm:text-sm text-zinc-500">No orders yet.</p>
-            <Link to="/shop" className="inline-flex items-center gap-1.5 mt-4 rounded-full bg-zinc-950 text-white px-5 h-9 text-mono text-[10px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Start Shopping →</Link>
+            <Link to="/shop" className="cta cta-primary inline-flex items-center gap-1.5 mt-4 rounded-full bg-zinc-950 text-white px-5 h-9 text-mono text-[10px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Start Shopping</Link>
           </div>
         ) : (
           <ul className="space-y-3">
@@ -281,7 +281,7 @@ function Account() {
                   {!isStorePickup(o) && o.status === "DELIVERED" && !o.returnStatus && o.deliveredAt && (Date.now() - o.deliveredAt) / (1000 * 60 * 60 * 24) <= RETURN_WINDOW_DAYS && (
                     <button title="Request return" onClick={() => setReturnTarget(o.id)} className="text-muted-foreground hover:text-primary"><RotateCcw className="size-4" /></button>
                   )}
-                  <Link to="/order/$id" params={{ id: o.id }} className="text-mono text-xs tracking-widest text-primary hover:underline">VIEW →</Link>
+                  <Link to="/order/$id" params={{ id: o.id }} className="text-mono text-xs tracking-widest text-primary hover:underline">VIEW</Link>
                 </div>
               </li>
             ))}
@@ -298,7 +298,7 @@ function Account() {
         {wishItems.length === 0 ? (
           <div className="rounded-2xl border border-black/8 bg-white/70 p-10 text-center">
             <p className="text-xs sm:text-sm text-zinc-500">Your wishlist is empty.</p>
-            <Link to="/shop" className="inline-flex items-center gap-1.5 mt-4 rounded-full bg-zinc-950 text-white px-5 h-9 text-mono text-[10px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Browse Drops →</Link>
+            <Link to="/shop" className="cta cta-primary inline-flex items-center gap-1.5 mt-4 rounded-full bg-zinc-950 text-white px-5 h-9 text-mono text-[10px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Browse Drops</Link>
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
@@ -332,10 +332,10 @@ function Account() {
           <h2 className="font-medium tracking-[-0.02em] text-lg sm:text-xl text-zinc-950 uppercase">Profile</h2>
           {!editingProfile && !pw && (
             <div className="flex gap-2 flex-wrap">
-              <button onClick={() => setEditingProfile(true)} className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/80 px-4 h-9 text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors">
+              <button onClick={() => setEditingProfile(true)} className="cta cta-secondary inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/80 px-4 h-9 text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors">
                 <Pencil className="size-3.5" /> Edit
               </button>
-              <button onClick={() => setPw({ next: "", again: "" })} className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/80 px-4 h-9 text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors">
+              <button onClick={() => setPw({ next: "", again: "" })} className="cta cta-secondary inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/80 px-4 h-9 text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors">
                 <KeyRound className="size-3.5" /> Change Password
               </button>
             </div>
@@ -361,8 +361,8 @@ function Account() {
               </span>
             </label>}
             <div className="sm:col-span-2 flex gap-2.5">
-              <button onClick={askSaveProfile} className="rounded-full bg-zinc-950 text-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Save</button>
-              <button onClick={() => { setEditingProfile(false); reloadProfile(); }} className="rounded-full border border-black/15 bg-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase text-zinc-700 hover:border-zinc-950 transition-colors">Cancel</button>
+              <button onClick={askSaveProfile} className="cta cta-primary rounded-full bg-zinc-950 text-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Save</button>
+              <button onClick={() => { setEditingProfile(false); reloadProfile(); }} className="cta cta-secondary rounded-full border border-black/15 bg-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase text-zinc-700 hover:border-zinc-950 transition-colors">Cancel</button>
             </div>
             <p className="sm:col-span-2 text-xs text-zinc-500">Email: {user.email} (can&apos;t be changed here)</p>
           </div>
@@ -372,8 +372,8 @@ function Account() {
             <input type="password" autoComplete="new-password" value={pw.again} onChange={(e) => setPw((p) => p && { ...p, again: e.target.value })} placeholder="Re-enter new password" className="bg-white border border-black/10 rounded-xl h-10 px-3.5 text-sm focus:border-zinc-950 outline-none" />
             {pw.again !== "" && pw.again !== pw.next && <p className="sm:col-span-2 text-xs text-red-600">Passwords don&apos;t match</p>}
             <div className="sm:col-span-2 flex gap-2.5">
-              <button onClick={askSavePassword} className="rounded-full bg-zinc-950 text-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Update Password</button>
-              <button onClick={() => setPw(null)} className="rounded-full border border-black/15 bg-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase text-zinc-700 hover:border-zinc-950 transition-colors">Cancel</button>
+              <button onClick={askSavePassword} className="cta cta-primary rounded-full bg-zinc-950 text-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Update Password</button>
+              <button onClick={() => setPw(null)} className="cta cta-secondary rounded-full border border-black/15 bg-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase text-zinc-700 hover:border-zinc-950 transition-colors">Cancel</button>
             </div>
             <p className="sm:col-span-2 text-xs text-zinc-500">At least 6 characters.</p>
           </div>
@@ -443,7 +443,7 @@ function Account() {
         <div className="flex items-baseline justify-between gap-4 mb-4 flex-wrap">
           <h2 className="font-medium tracking-[-0.02em] text-lg sm:text-xl text-zinc-950 uppercase">Saved Addresses</h2>
           {!addrForm && (
-            <button onClick={() => setAddrForm({ ...BLANK, phone: profile.phone })} className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/80 px-4 h-9 text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors">
+            <button onClick={() => setAddrForm({ ...BLANK, phone: profile.phone })} className="cta cta-secondary inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/80 px-4 h-9 text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors">
               <Plus className="size-3.5" /> Add Address
             </button>
           )}
@@ -453,8 +453,8 @@ function Account() {
           <div className="rounded-2xl border border-black/10 bg-white/85 p-4 mb-5 flex flex-wrap items-center gap-3 justify-between">
             <p className="text-sm text-zinc-700">We found {legacyCount} address{legacyCount > 1 ? "es" : ""} saved on this device. Add {legacyCount > 1 ? "them" : "it"} to your account?</p>
             <div className="flex gap-2">
-              <button onClick={importLegacy} className="rounded-full bg-zinc-950 text-white px-4 h-9 text-mono text-[11px] tracking-[0.14em] uppercase hover:bg-zinc-800">Add</button>
-              <button onClick={dismissLegacy} className="rounded-full border border-black/15 bg-white px-4 h-9 text-mono text-[11px] tracking-[0.14em] uppercase">No thanks</button>
+              <button onClick={importLegacy} className="cta cta-primary rounded-full bg-zinc-950 text-white px-4 h-9 text-mono text-[11px] tracking-[0.14em] uppercase hover:bg-zinc-800">Add</button>
+              <button onClick={dismissLegacy} className="cta cta-secondary rounded-full border border-black/15 bg-white px-4 h-9 text-mono text-[11px] tracking-[0.14em] uppercase">No thanks</button>
             </div>
           </div>
         )}
@@ -482,8 +482,8 @@ function Account() {
               ))}
             </div>
             <div className="flex gap-2.5">
-              <button onClick={submitAddr} className="rounded-full bg-zinc-950 text-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Save</button>
-              <button onClick={() => setAddrForm(null)} className="rounded-full border border-black/15 bg-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase text-zinc-700 hover:border-zinc-950 transition-colors">Cancel</button>
+              <button onClick={submitAddr} className="cta cta-primary rounded-full bg-zinc-950 text-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Save</button>
+              <button onClick={() => setAddrForm(null)} className="cta cta-secondary rounded-full border border-black/15 bg-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase text-zinc-700 hover:border-zinc-950 transition-colors">Cancel</button>
             </div>
           </div>
         )}

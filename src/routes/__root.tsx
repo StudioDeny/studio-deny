@@ -16,7 +16,7 @@ function NotFoundComponent() {
       <div className="text-center">
         <h1 className="text-display text-[10rem] leading-none text-primary text-glow-primary">404</h1>
         <p className="text-mono tracking-widest text-muted-foreground mt-2">PAGE NOT IN THE DROP</p>
-        <Link to="/" className="inline-block mt-8 bg-foreground text-background px-6 py-3 text-mono text-xs tracking-widest hover:bg-primary hover:text-primary-foreground transition-colors">
+        <Link to="/" className="cta cta-primary rounded-full inline-block mt-8 bg-foreground text-background px-6 py-3 text-mono text-xs tracking-widest hover:bg-primary hover:text-primary-foreground transition-colors">
           BACK TO STORE
         </Link>
       </div>
@@ -109,8 +109,8 @@ function RootContent() {
                 toast: "!rounded-none !border !border-border !bg-background !text-foreground !shadow-xl !font-body",
                 title: "!text-foreground !text-xs !tracking-[0.15em] !uppercase !font-bold",
                 description: "!text-muted-foreground !text-xs !tracking-wide",
-                actionButton: "!rounded-none !bg-foreground !text-background !text-xs !tracking-widest !uppercase",
-                cancelButton: "!rounded-none !bg-surface !text-muted-foreground !text-xs !tracking-widest !uppercase",
+                actionButton: "!rounded-full !bg-foreground !text-background !text-xs !tracking-widest !uppercase",
+                cancelButton: "!rounded-full !bg-surface !text-muted-foreground !text-xs !tracking-widest !uppercase",
                 closeButton: "!rounded-none !border-border !text-muted-foreground hover:!text-foreground",
                 success: "!border-l-4 !border-l-emerald-500",
                 error: "!border-l-4 !border-l-red-500",

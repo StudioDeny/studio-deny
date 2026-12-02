@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 export const Route = createFileRoute("/track-order")({
   component: TrackOrder,
@@ -28,7 +28,7 @@ function TrackOrder() {
             />
           </label>
           <button type="submit"
-            className="w-full bg-foreground text-background h-12 text-mono text-xs tracking-widest inline-flex items-center justify-center gap-2 hover:opacity-80 transition-opacity">
+            className="cta cta-primary rounded-full w-full bg-foreground text-background h-12 text-mono text-xs tracking-widest inline-flex items-center justify-center gap-2 hover:opacity-80 transition-opacity">
             <Search className="size-4" /> TRACK ORDER
           </button>
         </form>
@@ -37,12 +37,12 @@ function TrackOrder() {
           <p className="text-muted-foreground text-sm text-mono mb-4">Or check your order history in your account.</p>
           <div className="flex flex-wrap gap-4">
             <Link to="/account"
-              className="inline-flex items-center gap-2 text-mono text-xs tracking-widest border border-border px-5 h-10 hover:border-primary hover:text-primary transition-colors">
-              MY ACCOUNT <ArrowRight className="size-3" />
+              className="cta cta-secondary rounded-full inline-flex items-center gap-2 text-mono text-xs tracking-widest border border-border px-5 h-10 hover:border-primary hover:text-primary transition-colors">
+              MY ACCOUNT
             </Link>
             <Link to="/contact"
-              className="inline-flex items-center gap-2 text-mono text-xs tracking-widest border border-border px-5 h-10 hover:border-primary hover:text-primary transition-colors">
-              CONTACT SUPPORT <ArrowRight className="size-3" />
+              className="cta cta-secondary rounded-full inline-flex items-center gap-2 text-mono text-xs tracking-widest border border-border px-5 h-10 hover:border-primary hover:text-primary transition-colors">
+              CONTACT SUPPORT
             </Link>
           </div>
         </div>

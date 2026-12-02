@@ -1,6 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
-
 export const Route = createFileRoute("/collaborators/art")({
   component: CollabArt,
   head: () => ({ meta: [{ title: "Art Collaborators — STUDIO DENY" }] }),
@@ -31,8 +29,8 @@ export function CollabPage({ category, desc }: { category: string; desc: string 
           Interested in collaborating with Studio Deny?
         </p>
         <a href="mailto:collab@studiodeny.in"
-          className="inline-flex items-center gap-2 border border-border px-6 py-3 text-mono text-xs tracking-widest hover:border-primary hover:text-primary transition-colors">
-          GET IN TOUCH <ArrowRight className="size-3" />
+          className="cta cta-secondary rounded-full inline-flex items-center gap-2 border border-border px-6 py-3 text-mono text-xs tracking-widest hover:border-primary hover:text-primary transition-colors">
+          GET IN TOUCH
         </a>
       </div>
     </div>

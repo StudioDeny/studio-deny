@@ -135,7 +135,7 @@ export function Reviews({ slug }: { slug: string }) {
           {!user ? (
             <Link
               to="/account"
-              className="rounded-full border border-black/15 bg-white/80 px-5 h-10 inline-flex items-center text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors"
+              className="cta cta-secondary rounded-full border border-black/15 bg-white/80 px-5 h-10 inline-flex items-center text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors"
             >
               Sign in to review
             </Link>
@@ -265,7 +265,7 @@ export function Reviews({ slug }: { slug: string }) {
             <button
               type="submit"
               disabled={submitting || uploading}
-              className="h-11 px-7 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-50 text-mono text-[11px] font-medium tracking-[0.18em] uppercase inline-flex items-center gap-2 transition-colors"
+              className="cta cta-primary h-11 px-7 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-50 text-mono text-[11px] font-medium tracking-[0.18em] uppercase inline-flex items-center gap-2 transition-colors"
             >
               {submitting && <Loader2 className="size-3.5 animate-spin" />}
               {submitting ? "Publishing..." : "Publish Review"}

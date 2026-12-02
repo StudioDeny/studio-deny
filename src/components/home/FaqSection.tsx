@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { Plus, Minus, ArrowRight } from "lucide-react";
+import { Plus, Minus, } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useSectionHeading } from "@/lib/sectionHeadings";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
@@ -64,7 +64,7 @@ export function FaqSection() {
             to="/faq"
             className="inline-flex items-center gap-2 text-mono text-xs tracking-[0.2em] uppercase border-b border-foreground/40 pb-1 hover:border-primary hover:text-primary transition-colors"
           >
-            {cfg.view_all_label ?? "VIEW ALL FAQS"} <ArrowRight className="size-4" />
+            {cfg.view_all_label ?? "VIEW ALL FAQS"}
           </Link>
         </div>
       </div>

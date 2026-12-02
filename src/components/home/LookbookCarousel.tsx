@@ -394,7 +394,7 @@ export function LookbookCarousel() {
                       {product.name}
                     </span>
                     <span className="shrink-0 font-mono text-xs sm:text-xs font-bold tracking-[0.2em] uppercase text-white hover:text-primary transition-colors flex items-center gap-1">
-                      SHOP THE LOOK <span className="text-primary font-bold">→</span>
+                      SHOP THE LOOK
                     </span>
                   </div>
                 )}

@@ -192,7 +192,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
               onClick={() => submit(q)}
               className="mt-3 w-full text-center text-mono text-xs tracking-widest text-primary hover:underline"
             >
-              SEE ALL RESULTS FOR "{q.toUpperCase()}" →
+              SEE ALL RESULTS FOR "{q.toUpperCase()}"
             </button>
           </>
         )}

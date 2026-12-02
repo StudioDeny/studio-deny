@@ -3,7 +3,7 @@ import { skeletonStyle } from "@/lib/skeleton";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Play, X, Volume2, VolumeX, ChevronUp, ChevronDown, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon, ExternalLink, Instagram } from "lucide-react";
+import { Play, X, Volume2, VolumeX, ChevronUp, ChevronDown, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon, ExternalLink, Instagram } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { getBrandSettings, instagramHref } from "@/lib/brand";
 import type { InfluencerPick } from "@/types/database";
@@ -343,7 +343,6 @@ export function InfluencerPicksGrid() {
           className="group inline-flex items-center gap-2 text-mono text-xs sm:text-sm font-bold tracking-[0.2em] uppercase hover:text-primary transition-colors"
         >
           {cfg.explore_label ?? "EXPLORE COLLECTION"}
-          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
         </Link>
       </div>
 
@@ -376,21 +375,14 @@ export function InfluencerPicksGrid() {
           <p className="text-mono text-xs sm:text-sm tracking-[0.2em] uppercase text-muted-foreground">
             Follow for more content from Studio Deny
           </p>
-          {/* Same red sweep as the footer's STUDIO DENY strip. */}
-          <a
+                    <a
             href={instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="STUDIO DENY on Instagram"
-            className="btn-fill relative inline-flex items-center border border-foreground hover:border-accent px-5 py-2.5 text-mono text-xs sm:text-sm font-bold tracking-[0.2em] uppercase text-foreground transition-colors duration-500"
+            className="cta cta-primary h-11 px-6"
           >
-            <span className="btn-fill-bg bg-accent" aria-hidden="true" />
-            <span className="btn-fill-front inline-flex items-center gap-2">
-              <Instagram className="size-4" /> STUDIO DENY
-            </span>
-            <span className="btn-fill-back inline-flex items-center gap-2 text-white" aria-hidden="true">
-              <Instagram className="size-4" /> STUDIO DENY
-            </span>
+            <Instagram className="size-4" /> STUDIO DENY
           </a>
         </div>
       )}

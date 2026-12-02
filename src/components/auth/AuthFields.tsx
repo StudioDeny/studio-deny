@@ -1,5 +1,5 @@
 import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 /**
  * Text field with a floating label and an underline that draws in on focus.
@@ -142,19 +142,9 @@ export function AuthSubmit({
     <button
       type="submit"
       disabled={loading || disabled}
-      className="btn-fill group relative mt-2 flex h-14 w-full items-center justify-center bg-foreground text-mono text-xs font-bold uppercase tracking-[0.25em] disabled:opacity-50 disabled:pointer-events-none"
+      className="cta cta-primary mt-2 h-14 w-full"
     >
-      <span className="btn-fill-bg bg-white border border-foreground" aria-hidden />
-      <span className="btn-fill-front inline-flex items-center gap-3 text-white">
-        {loading ? <Loader2 className="size-4 animate-spin" /> : children}
-        {!loading && (
-          <ArrowRight className="size-4 transition-transform duration-500 group-hover:translate-x-1" />
-        )}
-      </span>
-      <span className="btn-fill-back inline-flex items-center gap-3 text-foreground" aria-hidden>
-        {children}
-        <ArrowRight className="size-4" />
-      </span>
+      {loading ? <Loader2 className="size-4 animate-spin" /> : children}
     </button>
   );
 }

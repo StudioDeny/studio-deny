@@ -70,7 +70,7 @@ function Contact() {
               <div>
                 <div className="text-mono text-xs tracking-widest text-muted-foreground mb-2">WHATSAPP</div>
                 <a href={whatsapp} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-[#25D366] text-white px-5 py-2.5 text-mono text-xs font-bold tracking-[0.2em] hover:opacity-85 transition-opacity">
+                  className="rounded-full inline-flex items-center gap-2 bg-[#25D366] text-white px-5 py-2.5 text-mono text-xs font-bold tracking-[0.2em] hover:opacity-85 transition-opacity">
                   <MessageCircle className="size-4" /> CHAT ON WHATSAPP
                 </a>
               </div>
@@ -103,7 +103,7 @@ function Contact() {
             <textarea {...register("message")} rows={5} className="mt-1 w-full bg-surface border border-border p-3 focus:border-primary outline-none" />
             {errors.message && <p className="text-xs text-primary mt-1">{errors.message.message}</p>}
           </div>
-          <button className="w-full bg-primary text-primary-foreground font-bold tracking-[0.2em] text-mono text-xs h-12 hover:glow-primary">SEND →</button>
+          <button className="cta cta-primary rounded-full w-full bg-primary text-primary-foreground font-bold tracking-[0.2em] text-mono text-xs h-12 hover:glow-primary">SEND</button>
           {sent && <p className="text-secondary text-mono text-xs tracking-widest">✓ MESSAGE SENT</p>}
         </form>
       </div>

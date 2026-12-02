@@ -53,7 +53,7 @@ export function AnnouncementBar() {
                 {bar.cta_href ? (
                   <SiteLink href={bar.cta_href} className="hover:underline">
                     {bar.message}
-                    {bar.cta_label && <span className="ml-2 opacity-70">— {bar.cta_label} →</span>}
+                    {bar.cta_label && <span className="ml-2 opacity-70">— {bar.cta_label}</span>}
                   </SiteLink>
                 ) : (
                   bar.message

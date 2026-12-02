@@ -43,12 +43,12 @@ function Refer() {
 
         <div className="mt-6 flex gap-2">
           <input readOnly value={link} className="flex-1 bg-background border border-border px-3 h-11 text-mono text-xs" />
-          <button onClick={copy} className="border border-border px-4 h-11 inline-flex items-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary">
+          <button onClick={copy} className="cta cta-secondary rounded-full border border-border px-4 h-11 inline-flex items-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary">
             {copied ? <Check className="size-4" /> : <Copy className="size-4" />} {copied ? "COPIED" : "COPY"}
           </button>
           <button
             onClick={() => navigator.share?.({ title: "Studio Deny", url: link }).catch(() => copy())}
-            className="bg-primary text-primary-foreground px-4 h-11 inline-flex items-center gap-2 text-mono text-xs tracking-widest hover:glow-primary"
+            className="cta cta-primary rounded-full bg-primary text-primary-foreground px-4 h-11 inline-flex items-center gap-2 text-mono text-xs tracking-widest hover:glow-primary"
           >
             <Share2 className="size-4" /> SHARE
           </button>

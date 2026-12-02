@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import { FillLink } from "@/components/ui/FillLink";
 import { SlideDots } from "@/components/ui/SlideDots";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -159,7 +158,7 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
               >
                 {hasCta1 && (
                   <FillLink link={slide.cta_href} tone="light">
-                    {slide.cta_label} <ArrowRight className="w-4 h-4" />
+                    {slide.cta_label}
                   </FillLink>
                 )}
                 {hasCta2 && (

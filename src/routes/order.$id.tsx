@@ -42,7 +42,7 @@ function OrderPage() {
     return (
       <section className="px-4 sm:px-8 lg:px-16 py-24 text-center">
         <h1 className="type-h2">ORDER NOT FOUND</h1>
-        <Link to="/shop" className="mt-6 inline-block text-mono text-xs tracking-widest text-primary hover:underline">→ SHOP</Link>
+        <Link to="/shop" className="mt-6 inline-block text-mono text-xs tracking-widest text-primary hover:underline">SHOP</Link>
       </section>
     );
   }
@@ -121,7 +121,7 @@ function OrderPage() {
               href={order.trackingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="border border-border h-11 px-6 inline-flex items-center justify-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary"
+              className="cta cta-secondary rounded-full border border-border h-11 px-6 inline-flex items-center justify-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary"
             >
               TRACK SHIPMENT
             </a>
@@ -140,7 +140,7 @@ function OrderPage() {
             <Link
               to="/order/$id"
               params={{ id: order.replacementOrderId }}
-              className="border border-border h-11 px-6 inline-flex items-center justify-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary"
+              className="cta cta-secondary rounded-full border border-border h-11 px-6 inline-flex items-center justify-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary"
             >
               VIEW REPLACEMENT
             </Link>
@@ -149,7 +149,7 @@ function OrderPage() {
               href={order.returnTrackingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="border border-border h-11 px-6 inline-flex items-center justify-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary"
+              className="cta cta-secondary rounded-full border border-border h-11 px-6 inline-flex items-center justify-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary"
             >
               TRACK RETURN
             </a>
@@ -181,21 +181,21 @@ function OrderPage() {
       </div>
 
       <div className="mt-8 grid sm:grid-cols-3 gap-3">
-        <Link to="/invoice/$id" params={{ id: order.id }} className="text-center border border-border h-12 inline-flex items-center justify-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary">
+        <Link to="/invoice/$id" params={{ id: order.id }} className="cta cta-secondary rounded-full text-center border border-border h-12 inline-flex items-center justify-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary">
           <FileText className="size-4" /> INVOICE
         </Link>
         {canCancel ? (
-          <button onClick={() => setConfirmCancel(true)} className="border border-border h-12 inline-flex items-center justify-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary">
+          <button onClick={() => setConfirmCancel(true)} className="cta cta-secondary rounded-full border border-border h-12 inline-flex items-center justify-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary">
             <X className="size-4" /> CANCEL ORDER
           </button>
         ) : canReturn ? (
-          <button onClick={() => setConfirmReturn(true)} className="border border-border h-12 inline-flex items-center justify-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary">
+          <button onClick={() => setConfirmReturn(true)} className="cta cta-secondary rounded-full border border-border h-12 inline-flex items-center justify-center gap-2 text-mono text-xs tracking-widest hover:border-primary hover:text-primary">
             <RotateCcw className="size-4" /> REQUEST RETURN
           </button>
         ) : (
-          <Link to="/account" className="text-center border border-border h-12 inline-flex items-center justify-center text-mono text-xs tracking-widest hover:border-primary hover:text-primary">VIEW ORDERS</Link>
+          <Link to="/account" className="cta cta-secondary rounded-full text-center border border-border h-12 inline-flex items-center justify-center text-mono text-xs tracking-widest hover:border-primary hover:text-primary">VIEW ORDERS</Link>
         )}
-        <Link to="/shop" className="text-center bg-foreground text-background h-12 inline-flex items-center justify-center text-mono text-xs tracking-widest hover:bg-primary hover:text-primary-foreground">KEEP SHOPPING</Link>
+        <Link to="/shop" className="cta cta-primary rounded-full text-center bg-foreground text-background h-12 inline-flex items-center justify-center text-mono text-xs tracking-widest hover:bg-primary hover:text-primary-foreground">KEEP SHOPPING</Link>
       </div>
 
       <ConfirmDialog

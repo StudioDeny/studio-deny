@@ -703,3 +703,129 @@ body:has([data-overlay]) .hero-logo {
   opacity: 0 !important;
   visibility: hidden !important;
 }
+/* ───────────────────────────── CTA BUTTONS ─────────────────────────────
+   Every call-to-action on the storefront carries `cta` plus one tone:
+     cta-primary   – the main action (solid)
+     cta-secondary – a second action on a light background (outline)
+     cta-light     – an action over a photo / dark background (white outline)
+   The look lives only here, so a new style is a change to this block.
+   Kept outside any @layer on purpose: unlayered rules beat Tailwind's
+   layered utilities, so leftover colour/radius classes on an element
+   can't fight the style. Size (height / padding / width) still comes
+   from each element's own classes.
+
+   Style: INK — black pill, red sweep on hover. */
+.cta {
+  --cta-bg: transparent;
+  --cta-fg: var(--foreground);
+  --cta-border: var(--foreground);
+  --cta-sweep: var(--foreground);
+  --cta-sweep-fg: var(--background);
+  --cta-glow: rgba(17, 17, 17, 0.35);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 1px solid var(--cta-border);
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  box-shadow: none;
+  backdrop-filter: none;
+  transition:
+    color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.2s ease;
+}
+@media (min-width: 640px) {
+  .cta { font-size: 12px; }
+}
+.cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--cta-sweep);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cta:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.cta:focus-visible::before { transform: scaleX(1); }
+.cta:focus-visible { color: var(--cta-sweep-fg); border-color: var(--cta-sweep); }
+@media (hover: hover) {
+  .cta:hover::before,
+  .cta-trigger:hover .cta::before { transform: scaleX(1); }
+  .cta:hover,
+  .cta-trigger:hover .cta {
+    color: var(--cta-sweep-fg);
+    border-color: var(--cta-sweep);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -10px var(--cta-glow);
+  }
+}
+.cta:active { transform: translateY(0) scale(0.98); box-shadow: none; }
+.cta:disabled,
+.cta[aria-disabled="true"] {
+  opacity: 0.45;
+  pointer-events: none;
+  transform: none;
+  box-shadow: none;
+}
+
+.cta-primary {
+  --cta-bg: var(--foreground);
+  --cta-fg: #fff;
+  --cta-border: var(--foreground);
+  --cta-sweep: var(--accent);
+  --cta-sweep-fg: #fff;
+  --cta-glow: rgba(224, 32, 42, 0.55);
+}
+.cta-secondary {
+  --cta-bg: transparent;
+  --cta-fg: var(--foreground);
+  --cta-border: var(--foreground);
+  --cta-sweep: var(--foreground);
+  --cta-sweep-fg: #fff;
+}
+.cta-light {
+  --cta-bg: rgba(0, 0, 0, 0.15);
+  --cta-fg: #fff;
+  --cta-border: #fff;
+  --cta-sweep: #fff;
+  --cta-sweep-fg: #111;
+  --cta-glow: rgba(0, 0, 0, 0.4);
+}
+.cta-inverse {
+  --cta-bg: #fff;
+  --cta-fg: #111;
+  --cta-border: #fff;
+  --cta-sweep: var(--accent);
+  --cta-sweep-fg: #fff;
+  --cta-glow: rgba(224, 32, 42, 0.55);
+}
+.cta-success,
+.cta-success:hover {
+  --cta-bg: #059669;
+  --cta-fg: #fff;
+  --cta-border: #059669;
+  --cta-sweep: #059669;
+  --cta-sweep-fg: #fff;
+  --cta-glow: rgba(5, 150, 105, 0.4);
+}
