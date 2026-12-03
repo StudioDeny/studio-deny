@@ -1,10 +1,10 @@
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
 import { SiteLink } from "@/components/ui/SiteLink";
+import { listProducts, type Product } from "@/lib/productsStore";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { useWebsiteSectionConfig } from "@/lib/websiteSections";
 import { useSectionHeading } from "@/lib/sectionHeadings";
-import { responsiveImage } from "@/lib/image";
-import { skeletonStyle } from "@/lib/skeleton";
+import { ProductTile } from "./ProductTile";
 
 export type SaleCard = {
   id: string;
@@ -19,6 +19,7 @@ export type SaleConfig = {
   heading_text?: string;
   show_heading?: boolean;
   explore_label?: string;
+  cta_label?: string;
   cards?: SaleCard[];
 };
 
@@ -52,25 +53,32 @@ export const DEFAULT_SALE_CARDS: SaleCard[] = [
 const DEFAULTS: SaleConfig = {
   heading_text: "SALE",
   show_heading: true,
-  explore_label: "EXPLORE",
+  explore_label: "EXPLORE SALE",
+  cta_label: "EXPLORE SALE",
   cards: DEFAULT_SALE_CARDS,
 };
 
+const SALE_HREF = "/shop?onsale=1";
+
+// Same uniform tile size as New Arrivals & Best Sellers: 4 cards visible on desktop with fixed 12px gap.
+const TILE_SIZE_CLASS = "w-[260px] sm:w-[calc((100%-12px)/2)] md:w-[calc((100%-24px)/3)] lg:w-[calc((100%-36px)/4)]";
+
 export function SaleGrid() {
   const { config: cfg, isVisible: visible } = useWebsiteSectionConfig<SaleConfig>("sale", DEFAULTS);
+  const [products, setProducts] = useState<Product[]>([]);
   const sectionHeading = useSectionHeading("sale", "SALE");
 
-  if (!visible) return null;
+  useEffect(() => {
+    listProducts().then((all) => setProducts(all.filter((p) => p.isOnSale)));
+  }, []);
 
-  // Exactly 3 cards (20%, 30%, 50%)
-  const cards = (cfg.cards && cfg.cards.length > 0 ? cfg.cards : DEFAULT_SALE_CARDS).slice(0, 3);
-  if (cards.length === 0) return null;
+  if (!visible || products.length === 0) return null;
 
   const headingText = cfg.heading_text?.trim() || sectionHeading.text || "SALE";
+  const ctaLabel = cfg.cta_label?.trim() || cfg.explore_label?.trim() || "EXPLORE SALE";
 
   return (
-    <section className="py-12 sm:py-16 border-t border-black/8 relative bg-[#E2E2E4] overflow-hidden select-none">
-      {/* Section Heading */}
+    <section className="py-12 sm:py-16 border-t border-black/8 relative bg-[#E2E2E4]">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-8 sm:mb-10 flex flex-col items-center gap-6">
         <EditorialHeading
           className="type-h2"
@@ -80,71 +88,19 @@ export function SaleGrid() {
         </EditorialHeading>
       </div>
 
-      {/* Exactly 3 Cards in 4:5 Portrait Frame matching Men / Women / Accessories Section */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-0 w-full">
-        {cards.map((card, idx) => {
-          const btnLabel = card.button_label || cfg.explore_label || "EXPLORE";
-          return (
-            <motion.div
-              key={card.id || idx}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: idx * 0.12 }}
-              viewport={{ once: true }}
-              style={{ aspectRatio: "4/5" }}
-              className="relative group overflow-hidden cta-trigger w-full aspect-[4/5] bg-transparent flex flex-col justify-end"
-            >
-              {/* Whole-card link */}
-              <SiteLink
-                href={card.link || "/shop"}
-                className="absolute inset-0 z-10"
-                aria-label={`${card.title} - ${btnLabel}`}
-              />
+      <div className="flex gap-3 overflow-x-auto scroll-smooth pb-2 px-3 sm:px-5 lg:px-8 no-scrollbar">
+        {products.map((p) => (
+          <ProductTile key={p.slug} product={p} sizeClass={TILE_SIZE_CLASS} />
+        ))}
+      </div>
 
-              {/* Photo / Video */}
-              {card.media_type === "video" ? (
-                <video
-                  key={card.image_url}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="metadata"
-                  className="absolute inset-0 w-full h-full object-cover scale-[1.03] transition-transform duration-700 ease-out group-hover:scale-[1.07]"
-                >
-                  <source src={card.image_url} type="video/mp4" />
-                </video>
-              ) : (
-                <img
-                  {...responsiveImage(card.image_url, { maxWidth: 1920, sizes: "(min-width: 640px) 33vw, 100vw" })}
-                  style={skeletonStyle}
-                  alt={card.title}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover object-center scale-[1.03] transition-transform duration-700 ease-out group-hover:scale-[1.07]"
-                />
-              )}
-
-              {/* Gradient Dark Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
-
-              {/* Bottom Content: Display heading and sweep fill button */}
-              <div className="absolute bottom-8 sm:bottom-12 left-6 sm:left-10 z-[1] pointer-events-none">
-                <EditorialHeading
-                  as="h3"
-                  className="text-white text-[clamp(1.75rem,4vw,3rem)] text-display uppercase tracking-wider mb-4 leading-none"
-                  delay={idx * 0.1}
-                >
-                  {card.title}
-                </EditorialHeading>
-
-                <span className="cta cta-light h-10 px-6">
-                  {btnLabel}
-                </span>
-              </div>
-            </motion.div>
-          );
-        })}
+      <div className="mt-10 sm:mt-12 flex justify-center px-4">
+        <SiteLink
+          href={SALE_HREF}
+          className="cta cta-secondary h-12 px-8"
+        >
+          {ctaLabel}
+        </SiteLink>
       </div>
     </section>
   );
