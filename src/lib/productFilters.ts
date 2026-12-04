@@ -9,8 +9,11 @@ import { listAllSizes, sortSizes, type Size } from "./sizes";
 import { stripHtml } from "./richText";
 import { fetchAllRows as fetchPages } from "@/lib/fetchAll";
 
-export type Sort = "new" | "low" | "high" | "discount" | "name";
+export type Sort = "featured" | "new" | "low" | "high" | "discount" | "name";
+// "featured" is the default: Best Sellers first, then New Arrivals, then the
+// rest — newest first within each group.
 export const SORTS: { v: Sort; label: string }[] = [
+  { v: "featured", label: "FEATURED" },
   { v: "new", label: "NEWEST" },
   { v: "low", label: "PRICE: LOW → HIGH" },
   { v: "high", label: "PRICE: HIGH → LOW" },
@@ -62,6 +65,8 @@ export function validateFilterSearch(s: Record<string, unknown>): FilterSearch {
     off: num(s.off),
     sale: flag(s.sale),
     best: flag(s.best),
+    arrivals: flag(s.arrivals),
+    onsale: flag(s.onsale),
     new: flag(s.new),
     stock: flag(s.stock),
     q: str(s.q),
@@ -108,7 +113,7 @@ export function filtersFromSearch(s: FilterSearch): Filters {
     fresh: !!s.new,
     stock: !!s.stock,
     q: s.q ?? "",
-    sort: SORTS.some((x) => x.v === s.sort) ? (s.sort as Sort) : "new",
+    sort: SORTS.some((x) => x.v === s.sort) ? (s.sort as Sort) : "featured",
   };
 }
 
@@ -130,7 +135,7 @@ export function searchFromFilters(f: Filters): FilterSearch {
     new: f.fresh ? 1 : undefined,
     stock: f.stock ? 1 : undefined,
     q: f.q || undefined,
-    sort: f.sort === "new" ? undefined : f.sort,
+    sort: f.sort === "featured" ? undefined : f.sort,
   };
 }
 
@@ -273,7 +278,9 @@ export function applyFilters(products: Product[], f: Filters, facts: FilterFacts
   });
 
   const created = (p: Product) => (p.createdAt ? new Date(p.createdAt).getTime() : 0);
-  if (f.sort === "new") out.sort((a, b) => created(b) - created(a));
+  const featuredRank = (p: Product) => (p.isBestSeller ? 0 : p.isNewArrival ? 1 : 2);
+  if (f.sort === "featured") out.sort((a, b) => featuredRank(a) - featuredRank(b) || created(b) - created(a));
+  else if (f.sort === "new") out.sort((a, b) => created(b) - created(a));
   else if (f.sort === "low") out.sort((a, b) => a.price - b.price);
   else if (f.sort === "high") out.sort((a, b) => b.price - a.price);
   else if (f.sort === "discount") out.sort((a, b) => discountPct(b) - discountPct(a));

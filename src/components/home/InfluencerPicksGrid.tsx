@@ -38,9 +38,9 @@ function GridTile({ pick, onOpen }: { pick: PickWithTags; onOpen: () => void }) 
       onClick={onOpen}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="shrink-0 w-[65vw] sm:w-[28vw] lg:w-[19vw] text-left group/tile"
+      className="shrink-0 w-[65vw] sm:w-[28vw] lg:w-[19vw] text-left group/tile rounded-2xl"
     >
-      <div className="relative aspect-[9/16] overflow-hidden bg-surface border border-border rounded-2xl">
+      <div className="relative isolate aspect-[9/16] overflow-hidden bg-surface rounded-2xl">
         {hasVideo && hovered ? (
           <video
             src={pick.video_url!}
@@ -108,9 +108,9 @@ function GridTile({ pick, onOpen }: { pick: PickWithTags; onOpen: () => void }) 
             to="/product/$slug"
             params={{ slug: taggedProduct.slug }}
             onClick={(e) => e.stopPropagation()}
-            className="absolute bottom-3 left-3 right-3 flex items-center gap-2 bg-white/95 hover:bg-white pl-1.5 pr-3 py-1.5 w-fit max-w-full transition-colors"
+            className="absolute bottom-3 left-3 right-3 flex items-center gap-2 bg-white/95 hover:bg-white pl-1.5 pr-3 py-1.5 rounded-full w-fit max-w-full transition-colors"
           >
-            <img src={thumbImage(taggedProduct.image, 96)} style={skeletonStyle} alt="" width={28} height={28} loading="lazy" decoding="async" className="size-7 object-cover shrink-0" />
+            <img src={thumbImage(taggedProduct.image, 96)} style={skeletonStyle} alt="" width={28} height={28} loading="lazy" decoding="async" className="size-7 rounded-full object-cover shrink-0" />
             <span className="text-xs font-semibold text-black truncate">{taggedProduct.name}</span>
           </Link>
         )}
@@ -174,12 +174,12 @@ function Lightbox({
       <button
         onClick={onClose}
         aria-label="Close"
-        className="absolute top-5 left-5 z-10 size-10 border border-white/20 flex items-center justify-center text-white/70 hover:text-white hover:border-white/50 transition-colors"
+        className="absolute top-5 left-5 z-10 size-10 rounded-full border border-white/20 flex items-center justify-center text-white/70 hover:text-white hover:border-white/50 transition-colors"
       >
         <X className="size-5" />
       </button>
 
-      <div className="relative w-full max-w-[440px] h-[88vh] sm:h-[92vh] bg-black overflow-hidden">
+      <div className="relative isolate w-full max-w-[440px] h-[88vh] sm:h-[92vh] bg-black overflow-hidden rounded-2xl">
         {playbackSrc && !videoFailed ? (
           <video
             key={`${pick.id}-${playbackSrc}`}
@@ -363,7 +363,7 @@ export function InfluencerPicksGrid() {
         >
           <ChevronRightIcon className="size-5" />
         </button>
-        <div ref={scrollerRef} className="flex items-stretch gap-4 overflow-x-auto scroll-smooth no-scrollbar px-4 sm:px-8 lg:px-16 py-2">
+        <div ref={scrollerRef} className="flex items-stretch gap-3 overflow-x-auto scroll-smooth no-scrollbar px-3 sm:px-5 lg:px-8 py-2">
           {picks.map((pick) => (
             <GridTile key={pick.id} pick={pick} onOpen={() => openLightboxFor(pick)} />
           ))}
@@ -375,7 +375,7 @@ export function InfluencerPicksGrid() {
           <p className="text-mono text-xs sm:text-sm tracking-[0.2em] uppercase text-muted-foreground">
             Follow for more content from Studio Deny
           </p>
-                    <a
+          <a
             href={instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
