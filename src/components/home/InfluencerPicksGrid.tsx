@@ -330,19 +330,24 @@ export function InfluencerPicksGrid() {
   };
 
   return (
-    <section className="py-12 sm:py-16 overflow-hidden border-t border-black/8 bg-[#E2E2E4]">
-      <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-8 sm:mb-10 flex flex-col items-center gap-6">
-        <EditorialHeading
-          className="type-h2"
-          style={heading.color ? { color: heading.color } : undefined}
-        >
-          {heading.text}
-        </EditorialHeading>
+    <section className="py-12 sm:py-16 overflow-hidden border-t border-black/8 bg-background">
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-7 sm:mb-9 flex items-end justify-between gap-4">
+        <div>
+          <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1.5">
+            Styled By
+          </div>
+          <EditorialHeading
+            className="type-h2 text-left"
+            style={heading.color ? { color: heading.color } : undefined}
+          >
+            {heading.text}
+          </EditorialHeading>
+        </div>
         <Link
           to="/shop"
-          className="group inline-flex items-center gap-2 text-mono text-xs sm:text-sm font-bold tracking-[0.2em] uppercase hover:text-primary transition-colors"
+          className="text-xs font-medium tracking-[0.06em] text-zinc-700 hover:text-zinc-950 transition-colors whitespace-nowrap pb-1 border-b border-black/20 hover:border-zinc-950"
         >
-          {cfg.explore_label ?? "EXPLORE COLLECTION"}
+          {cfg.explore_label ?? "View all"} →
         </Link>
       </div>
 

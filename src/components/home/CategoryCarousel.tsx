@@ -49,7 +49,7 @@ export function CategoryCarousel() {
   const go = (dir: -1 | 1) => setActive((a) => (a + dir + cfg.slides.length) % cfg.slides.length);
 
   return (
-    <section className="dark-section relative w-full h-screen overflow-hidden bg-[#E2E2E4]">
+    <section className="dark-section relative w-full h-screen overflow-hidden bg-background">
       <AnimatePresence mode="sync">
         <motion.div
           key={active}
@@ -79,7 +79,7 @@ export function CategoryCarousel() {
             exit={{ opacity: 0, y: -30, transition: { duration: 0.3 } }}
             className="flex flex-col items-center"
           >
-            <h2 className="text-white text-[clamp(3rem,9vw,6rem)] text-display uppercase tracking-wider">
+            <h2 className="text-white text-[clamp(2rem,4.5vw,3.5rem)] text-display uppercase tracking-[-0.02em]">
               {slide.label}
             </h2>
             {slide.subtitle && (

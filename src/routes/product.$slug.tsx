@@ -732,7 +732,7 @@ function PDP() {
           </div>
 
           {/* Trust Strip */}
-          <div className="mt-5 rounded-2xl bg-white/90 border border-black/8 shadow-2xs px-3 py-3.5 grid grid-cols-3 divide-x divide-black/10">
+          <div className="mt-5 rounded-2xl bg-white/70 backdrop-blur-xl border border-black/8 shadow-[0_4px_24px_rgba(0,0,0,0.03)] px-3 py-3.5 grid grid-cols-3 divide-x divide-black/10">
             {[
               { icon: Truck, t: "Free Ship ₹999+" },
               { icon: RotateCcw, t: "7-Day Returns" },
@@ -748,7 +748,7 @@ function PDP() {
           </div>
 
           {/* Tabbed Details Card */}
-          <div className="mt-5 rounded-2xl bg-white border border-black/10 shadow-xs overflow-hidden">
+          <div className="mt-5 rounded-2xl bg-white/75 backdrop-blur-xl border border-black/8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden">
             {/* Segmented Pill Tab Switcher */}
             <div className="p-2.5 sm:p-3 border-b border-black/8 bg-black/[0.015]">
               <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-black/[0.045]">

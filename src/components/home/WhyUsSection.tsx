@@ -210,7 +210,7 @@ export function WhyUsSection() {
   const scrollable = snaps > 1;
 
   return (
-    <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-t border-black/8 bg-[#E2E2E4] overflow-hidden">
+    <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-t border-black/8 bg-background overflow-hidden">
       <div className="max-w-[1680px] mx-auto">
         <div className="mb-8 sm:mb-10 text-center max-w-2xl mx-auto">
           {heading.eyebrow && (
@@ -248,15 +248,14 @@ export function WhyUsSection() {
               pull the first card back to the screen edge. */}
           {/* Tablet and up: adaptive grid for any number of cards. */}
           <div
-            className={`hidden sm:grid gap-5 ${
-              cfg.features.length === 1
-                ? "sm:grid-cols-1 max-w-md mx-auto"
-                : cfg.features.length === 2
-                  ? "sm:grid-cols-2 max-w-4xl mx-auto"
-                  : cfg.features.length === 3
-                    ? "sm:grid-cols-3"
-                    : "sm:grid-cols-2 lg:grid-cols-4"
-            }`}
+            className={`hidden sm:grid gap-5 ${cfg.features.length === 1
+              ? "sm:grid-cols-1 max-w-md mx-auto"
+              : cfg.features.length === 2
+                ? "sm:grid-cols-2 max-w-4xl mx-auto"
+                : cfg.features.length === 3
+                  ? "sm:grid-cols-3"
+                  : "sm:grid-cols-2 lg:grid-cols-4"
+              }`}
           >
             {cfg.features.map((feature, idx) => (
               <div key={idx}>{renderCard(feature, idx)}</div>

@@ -38,48 +38,48 @@ export function GenderSplit() {
   if (!visible || cfg.cards.length === 0) return null;
 
   return (
-    <section className={`bg-[#E2E2E4] grid grid-cols-1 ${GRID_COLS[cfg.cards.length] ?? "sm:grid-cols-3"} h-screen`}>
+    <section className={`bg-background grid grid-cols-1 ${GRID_COLS[cfg.cards.length] ?? "sm:grid-cols-3"} h-screen`}>
       {cfg.cards.map((card, idx) => {
         const useMobile = isMobile && !!card.mobile_src;
         const src = useMobile ? card.mobile_src! : card.src;
         const mediaType = useMobile ? (card.mobile_media_type ?? "image") : card.media_type;
         return (
-        <motion.div
-          key={idx}
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: idx * 0.12 }}
-          viewport={{ once: true }}
-          // Hovering anywhere on the card plays the button's fill: the card
-          // is the link, so the button itself is never hovered.
-          className="relative group overflow-hidden cta-trigger"
-        >
-          <SiteLink href={card.cta_href} className="absolute inset-0 z-10" aria-label={card.label} />
-          {mediaType === "video" ? (
-            <video key={src} autoPlay loop muted playsInline preload="metadata"
-              className="absolute inset-0 w-full h-full object-cover">
-              <source src={src} type="video/mp4" />
-            </video>
-          ) : (
-            <img
-              {...responsiveImage(src, { maxWidth: 1920, sizes: "(min-width: 640px) 50vw, 100vw" })}
-              style={skeletonStyle}
-              alt={card.label}
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-          <div className="absolute bottom-8 sm:bottom-12 left-6 sm:left-10 z-[1]">
-            <EditorialHeading as="h3" className="text-white text-[clamp(1.75rem,4vw,3rem)] text-display uppercase tracking-wider mb-4" delay={idx * 0.1}>
-              {card.label}
-            </EditorialHeading>
-            <span className="cta cta-light h-10 px-6">
-              {cfg.explore_label ?? "EXPLORE"}
-            </span>
-          </div>
-        </motion.div>
+          <motion.div
+            key={idx}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: idx * 0.12 }}
+            viewport={{ once: true }}
+            // Hovering anywhere on the card plays the button's fill: the card
+            // is the link, so the button itself is never hovered.
+            className="relative group overflow-hidden cta-trigger"
+          >
+            <SiteLink href={card.cta_href} className="absolute inset-0 z-10" aria-label={card.label} />
+            {mediaType === "video" ? (
+              <video key={src} autoPlay loop muted playsInline preload="metadata"
+                className="absolute inset-0 w-full h-full object-cover">
+                <source src={src} type="video/mp4" />
+              </video>
+            ) : (
+              <img
+                {...responsiveImage(src, { maxWidth: 1920, sizes: "(min-width: 640px) 50vw, 100vw" })}
+                style={skeletonStyle}
+                alt={card.label}
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+            <div className="absolute bottom-8 sm:bottom-12 left-6 sm:left-10 z-[1]">
+              <EditorialHeading as="h3" className="text-white text-[clamp(1.75rem,4vw,3rem)] text-display uppercase tracking-wider mb-4" delay={idx * 0.1}>
+                {card.label}
+              </EditorialHeading>
+              <span className="cta cta-light h-10 px-6">
+                {cfg.explore_label ?? "EXPLORE"}
+              </span>
+            </div>
+          </motion.div>
         );
       })}
     </section>

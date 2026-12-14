@@ -200,7 +200,7 @@ export function ProductCard({
             <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1">
               {tag && (
                 <span
-                  className="text-mono font-semibold px-2.5 py-0.5 bg-white/85 backdrop-blur-md border border-white/40 text-zinc-950 uppercase leading-none shadow-xs rounded-full"
+                  className="font-medium px-2.5 py-1 bg-white/80 backdrop-blur-md border border-white/50 text-zinc-900 uppercase leading-none shadow-xs rounded-full"
                   style={{ fontSize: "9px", letterSpacing: "0.14em" }}
                 >
                   {tag.toUpperCase()}
@@ -208,21 +208,19 @@ export function ProductCard({
               )}
               {product.isBestSeller && (
                 <span
-                  className="text-mono font-medium px-2.5 py-0.5 bg-accent text-accent-foreground leading-none rounded-full"
-                  style={{ fontSize: "9px", letterSpacing: "0.16em" }}
+                  className="font-medium px-2.5 py-1 bg-white/80 backdrop-blur-md border border-white/50 text-zinc-900 leading-none shadow-xs rounded-full"
+                  style={{ fontSize: "9px", letterSpacing: "0.14em" }}
                 >
                   BEST SELLER
                 </span>
               )}
               {topLeftBadge && (
                 <span
-                  className={`text-mono font-medium px-2.5 py-0.5 leading-none rounded-full ${topLeftBadge === "SOLD OUT"
-                    ? "bg-muted text-muted-foreground"
-                    : topLeftBadge === "LAST PIECE"
-                      ? "bg-primary text-primary-foreground glow-primary-sm"
-                      : "bg-primary text-primary-foreground"
+                  className={`font-medium px-2.5 py-1 leading-none rounded-full backdrop-blur-md ${topLeftBadge === "SOLD OUT"
+                    ? "bg-zinc-900/75 text-white/90 border border-white/10"
+                    : "bg-white/80 border border-white/50 text-zinc-900 shadow-xs"
                     }`}
-                  style={{ fontSize: "9px", letterSpacing: "0.16em" }}
+                  style={{ fontSize: "9px", letterSpacing: "0.14em" }}
                 >
                   {topLeftBadge}
                 </span>
@@ -233,8 +231,8 @@ export function ProductCard({
           {/* Dynamic discount badge — replaces the SALE badge, bottom-left */}
           {showPctBadge && (
             <span
-              className="absolute bottom-2.5 left-2.5 bg-red-600 text-white font-medium px-2 py-0.5 leading-none rounded-full"
-              style={{ fontSize: "9px", letterSpacing: "0.05em" }}
+              className="absolute bottom-2.5 left-2.5 bg-zinc-950/80 backdrop-blur-md border border-white/15 text-white font-medium px-2.5 py-1 leading-none rounded-full"
+              style={{ fontSize: "9px", letterSpacing: "0.08em" }}
             >
               -{discountPct}%
             </span>
@@ -284,15 +282,15 @@ export function ProductCard({
         </div>
 
         {/* Product info — Minimal typography aligned cleanly */}
-        <div className="mt-2.5 px-1 flex flex-col items-center text-center gap-1">
+        <div className="mt-2.5 px-0.5 flex flex-col items-start text-left gap-0.5">
           <h3
-            className="font-medium text-xs sm:text-[13px] leading-snug text-zinc-900 group-hover:text-zinc-600 transition-colors tracking-[0.02em] uppercase"
+            className="font-medium text-xs sm:text-[13px] leading-snug text-zinc-900 group-hover:text-zinc-600 transition-colors tracking-[-0.01em]"
           >
             {product.name}
           </h3>
 
-          <div className="flex items-baseline justify-center gap-2 text-mono">
-            <span className="font-medium text-xs sm:text-[13px] text-zinc-700">{formatINR(product.price)}</span>
+          <div className="flex items-baseline justify-start gap-2">
+            <span className="font-normal text-xs text-zinc-500">{formatINR(product.price)}</span>
             {hasDiscount && (
               <span className="text-zinc-400 line-through text-[11px] sm:text-xs">
                 {formatINR(product.compareAt!)}

@@ -29,14 +29,25 @@ export function NewArrivalsGrid() {
   if (!visible || products.length === 0) return null;
 
   return (
-    <section className="py-12 sm:py-16 border-t border-black/8 relative bg-[#E2E2E4]">
-      <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-8 sm:mb-10 flex flex-col items-center gap-6">
-        <EditorialHeading
-          className="type-h2"
-          style={heading.color ? { color: heading.color } : undefined}
+    <section className="py-12 sm:py-16 border-t border-black/8 relative bg-background">
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-7 sm:mb-9 flex items-end justify-between gap-4">
+        <div>
+          <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1.5">
+            Latest Drop
+          </div>
+          <EditorialHeading
+            className="type-h2 text-left"
+            style={heading.color ? { color: heading.color } : undefined}
+          >
+            {heading.text}
+          </EditorialHeading>
+        </div>
+        <SiteLink
+          href={NEW_ARRIVALS_HREF}
+          className="text-xs font-medium tracking-[0.06em] text-zinc-700 hover:text-zinc-950 transition-colors whitespace-nowrap pb-1 border-b border-black/20 hover:border-zinc-950"
         >
-          {heading.text}
-        </EditorialHeading>
+          {cfg.cta_label || "View all"} →
+        </SiteLink>
       </div>
 
       <div className="flex gap-3 overflow-x-auto scroll-smooth pb-2 px-3 sm:px-5 lg:px-8 no-scrollbar">
@@ -44,15 +55,6 @@ export function NewArrivalsGrid() {
           <ProductTile key={p.slug} product={p} sizeClass={TILE_SIZE_CLASS} />
         ))}
       </div>
-      <div className="mt-10 sm:mt-12 flex justify-center px-4">
-        <SiteLink
-          href={NEW_ARRIVALS_HREF}
-          className="cta cta-secondary h-12 px-8"
-        >
-          {cfg.cta_label || "EXPLORE COLLECTION"}
-        </SiteLink>
-      </div>
-
     </section>
   );
 }

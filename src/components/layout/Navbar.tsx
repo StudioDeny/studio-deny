@@ -165,7 +165,7 @@ export function Navbar() {
         {/* Main bar — left: category dropdowns, center: logo, right: icons — ALWAYS z-[100] ON TOP */}
         <div
           className={`relative z-[100] transition-all duration-300 flex sm:grid sm:grid-cols-[1fr_auto_1fr] items-center justify-between px-4 sm:px-8 lg:px-16 py-2.5 sm:py-3 ${
-            scrolled ? "bg-white/90 backdrop-blur-md shadow-xs" : "bg-white"
+            scrolled ? "bg-white/75 backdrop-blur-xl shadow-xs" : "bg-white/80 backdrop-blur-lg"
           }`}
           onMouseLeave={handleMouseLeaveNav}
         >
@@ -356,7 +356,7 @@ export function Navbar() {
                   transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] as const }}
                   onMouseEnter={handleMouseEnterPanel}
                   onMouseLeave={handleMouseLeaveNav}
-                  className="absolute top-full left-0 right-0 w-full z-[90] bg-white border-b border-black/10 shadow-xl overflow-y-auto overscroll-contain min-h-[300px] max-h-[calc(100dvh-var(--topbar-h))]"
+                  className="absolute top-full left-0 right-0 w-full z-[90] bg-white/85 backdrop-blur-2xl border-b border-black/10 shadow-xl overflow-y-auto overscroll-contain min-h-[300px] max-h-[calc(100dvh-var(--topbar-h))]"
                   data-lenis-prevent
                 >
                   {/* Invisible hover bridge connecting nav tab row to dropdown container */}
@@ -477,7 +477,7 @@ export function Navbar() {
               }
               transition={{ duration: shouldReduceMotion ? 0.15 : 0.55, ease: [0.76, 0, 0.24, 1] }}
               data-overlay
-              className="fixed inset-0 z-[110] sm:hidden bg-white text-black flex flex-col"
+              className="fixed inset-0 z-[110] sm:hidden bg-white/90 backdrop-blur-2xl text-black flex flex-col"
             >
               <div className="flex items-center justify-between px-4 h-14 border-b border-black/10 shrink-0">
                 <div className="flex items-center gap-5 overflow-x-auto no-scrollbar">

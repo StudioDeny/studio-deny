@@ -49,14 +49,14 @@ function FieldImpl(props: {
 }) {
   return (
     <div className={props.full ? "sm:col-span-2" : ""}>
-      <label className="text-mono text-xs tracking-widest text-muted-foreground">{props.label}</label>
+      <label className="block text-[10px] font-medium tracking-[0.18em] uppercase text-zinc-500">{props.label}</label>
       <input
         {...props.register(props.name)}
         type={props.type ?? "text"}
         placeholder={props.placeholder}
-        className="mt-1 w-full bg-surface border border-border h-11 px-3 focus:border-primary outline-none"
+        className="mt-1.5 w-full rounded-xl bg-white/75 backdrop-blur-md border border-black/10 h-11 px-3.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white outline-none transition-colors"
       />
-      {props.errors[props.name] && <p className="text-xs text-primary mt-1">{props.errors[props.name]?.message as string}</p>}
+      {props.errors[props.name] && <p className="text-xs text-red-600 mt-1">{props.errors[props.name]?.message as string}</p>}
     </div>
   );
 }
@@ -346,32 +346,38 @@ function Checkout() {
   );
 
   return (
-    <section className="px-4 sm:px-8 lg:px-16 mt-8 md:mt-12">
-      <h1 className="type-h2 mb-8">CHECKOUT.</h1>
+    <section className="px-4 sm:px-8 lg:px-14 pt-6 md:pt-10 pb-20 max-w-[1680px] mx-auto">
+      <div className="mb-8">
+        <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1.5">
+          Secure Checkout
+        </div>
+        <h1 className="type-h2 text-left">Checkout</h1>
+      </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-8">
-        <div className="space-y-8">
-          <div>
-            <h2 className="text-display text-2xl tracking-wider mb-4">CONTACT</h2>
+      <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px] gap-6 lg:gap-8">
+        <div className="space-y-5">
+          <div className="rounded-2xl bg-white/75 backdrop-blur-xl border border-black/8 p-5 sm:p-6 shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
+            <h2 className="font-sans text-xs font-semibold tracking-[0.18em] uppercase text-zinc-950 pb-3.5 mb-4 border-b border-black/8">Contact</h2>
             <div className="grid sm:grid-cols-2 gap-4">
               <Field label="EMAIL" name="email" type="email" full />
             </div>
           </div>
-          <div>
-            <h2 className="text-display text-2xl tracking-wider mb-4">{pickup ? "YOUR DETAILS" : "SHIPPING ADDRESS"}</h2>
+
+          <div className="rounded-2xl bg-white/75 backdrop-blur-xl border border-black/8 p-5 sm:p-6 shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
+            <h2 className="font-sans text-xs font-semibold tracking-[0.18em] uppercase text-zinc-950 pb-3.5 mb-4 border-b border-black/8">{pickup ? "Your Details" : "Shipping Address"}</h2>
             {!pickup && saved.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                 {saved.map((a) => (
                   <button key={a.id} type="button" onClick={() => { setPickedId(a.id); fillFrom(a); }}
-                    className={`text-left border p-3 text-sm ${pickedId === a.id ? "border-primary bg-primary/5" : "border-border hover:border-foreground/30"}`}>
-                    <div className="font-semibold">{a.label ? `${a.label} · ` : ""}{a.name}</div>
-                    <div className="text-muted-foreground text-xs">{a.line1}, {a.city} — {a.pincode}</div>
-                    <div className="text-muted-foreground text-xs">{a.phone}</div>
+                    className={`text-left rounded-xl border p-3.5 text-sm transition-all ${pickedId === a.id ? "border-zinc-950 bg-zinc-950/[0.03]" : "border-black/10 bg-white/60 hover:border-zinc-950/40"}`}>
+                    <div className="font-medium text-zinc-950">{a.label ? `${a.label} · ` : ""}{a.name}</div>
+                    <div className="text-zinc-500 text-xs mt-0.5">{a.line1}, {a.city} — {a.pincode}</div>
+                    <div className="text-zinc-500 text-xs">{a.phone}</div>
                   </button>
                 ))}
                 <button type="button" onClick={() => { setPickedId("new"); (["name", "phone", "line1", "city", "state", "pincode"] as const).forEach((k) => setValue(k, "")); }}
-                  className={`border border-dashed p-3 text-sm text-mono tracking-widest ${pickedId === "new" ? "border-primary text-primary" : "border-border"}`}>
-                  + USE A NEW ADDRESS
+                  className={`rounded-xl border border-dashed p-3.5 text-xs font-medium tracking-[0.14em] uppercase transition-colors ${pickedId === "new" ? "border-zinc-950 text-zinc-950 bg-zinc-950/[0.03]" : "border-black/15 text-zinc-500 hover:border-zinc-950/40"}`}>
+                  + Use a new address
                 </button>
               </div>
             )}
@@ -388,21 +394,21 @@ function Checkout() {
               )}
             </div>
             {!pickup && pickedId === "new" && (
-              <label className="mt-3 flex items-center gap-2 text-xs cursor-pointer">
-                <input type="checkbox" checked={saveNew} onChange={(e) => setSaveNew(e.target.checked)} className="accent-primary" />
-                SAVE THIS ADDRESS TO MY ACCOUNT
+              <label className="mt-4 flex items-center gap-2 text-xs text-zinc-600 cursor-pointer">
+                <input type="checkbox" checked={saveNew} onChange={(e) => setSaveNew(e.target.checked)} className="accent-zinc-950" />
+                Save this address to my account
               </label>
             )}
           </div>
 
           {/* Payment Method */}
-          <div>
-            <h2 className="text-display text-2xl tracking-wider mb-4">PAYMENT</h2>
+          <div className="rounded-2xl bg-white/75 backdrop-blur-xl border border-black/8 p-5 sm:p-6 shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
+            <h2 className="font-sans text-xs font-semibold tracking-[0.18em] uppercase text-zinc-950 pb-3.5 mb-4 border-b border-black/8">Payment</h2>
             <div className="space-y-3">
               {/* Razorpay option */}
               <label
-                className={`flex items-center gap-3 border p-4 bg-surface cursor-pointer transition-colors ${
-                  payMethod === "razorpay" ? "border-primary" : "border-border hover:border-foreground/30"
+                className={`flex items-center gap-3.5 rounded-xl border p-4 cursor-pointer transition-all ${
+                  payMethod === "razorpay" ? "border-zinc-950 bg-white shadow-2xs" : "border-black/10 bg-white/60 hover:border-zinc-950/40"
                 }`}
               >
                 <input
@@ -411,20 +417,20 @@ function Checkout() {
                   value="razorpay"
                   checked={payMethod === "razorpay"}
                   onChange={() => setPayMethod("razorpay")}
-                  className="accent-primary"
+                  className="accent-zinc-950"
                 />
-                <div className="size-10 bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0">RZP</div>
+                <div className="size-10 rounded-lg bg-zinc-950 text-white flex items-center justify-center font-semibold text-[11px] tracking-wider shrink-0">RZP</div>
                 <div>
-                  <div className="font-semibold text-sm">Razorpay — Pay Now</div>
-                  <div className="text-xs text-muted-foreground">UPI · Cards · Netbanking · Wallets</div>
+                  <div className="font-medium text-sm text-zinc-950">Razorpay — Pay Now</div>
+                  <div className="text-xs text-zinc-500">UPI · Cards · Netbanking · Wallets</div>
                 </div>
               </label>
 
               {/* COD option — only shown if eligible */}
               {codAvailable && (
                 <label
-                  className={`flex items-center gap-3 border p-4 bg-surface cursor-pointer transition-colors ${
-                    payMethod === "cod" ? "border-primary" : "border-border hover:border-foreground/30"
+                  className={`flex items-center gap-3.5 rounded-xl border p-4 cursor-pointer transition-all ${
+                    payMethod === "cod" ? "border-zinc-950 bg-white shadow-2xs" : "border-black/10 bg-white/60 hover:border-zinc-950/40"
                   }`}
                 >
                   <input
@@ -433,12 +439,14 @@ function Checkout() {
                     value="cod"
                     checked={payMethod === "cod"}
                     onChange={() => setPayMethod("cod")}
-                    className="accent-primary"
+                    className="accent-zinc-950"
                   />
-                  <Truck className="size-5 text-muted-foreground shrink-0" />
+                  <div className="size-10 rounded-lg bg-black/[0.04] text-zinc-700 flex items-center justify-center shrink-0">
+                    <Truck className="size-4" />
+                  </div>
                   <div>
-                    <div className="font-semibold text-sm">Cash on Delivery</div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="font-medium text-sm text-zinc-950">Cash on Delivery</div>
+                    <div className="text-xs text-zinc-500">
                       Pay {quote?.cod_advance_percent ?? 0}% advance ({formatINR(quote?.cod_advance ?? 0)}) now · Remaining on delivery
                     </div>
                   </div>
@@ -447,8 +455,8 @@ function Checkout() {
 
               {/* Store pickup — paid online in full, collected at the store */}
               <label
-                className={`flex items-center gap-3 border p-4 bg-surface cursor-pointer transition-colors ${
-                  pickup ? "border-primary" : "border-border hover:border-foreground/30"
+                className={`flex items-center gap-3.5 rounded-xl border p-4 cursor-pointer transition-all ${
+                  pickup ? "border-zinc-950 bg-white shadow-2xs" : "border-black/10 bg-white/60 hover:border-zinc-950/40"
                 }`}
               >
                 <input
@@ -457,70 +465,72 @@ function Checkout() {
                   value="pickup"
                   checked={pickup}
                   onChange={() => setPayMethod("pickup")}
-                  className="accent-primary"
+                  className="accent-zinc-950"
                 />
-                <Store className="size-5 text-muted-foreground shrink-0" />
+                <div className="size-10 rounded-lg bg-black/[0.04] text-zinc-700 flex items-center justify-center shrink-0">
+                  <Store className="size-4" />
+                </div>
                 <div>
-                  <div className="font-semibold text-sm">Store Pickup — Pay Now</div>
-                  <div className="text-xs text-muted-foreground">No shipping fee · Pay online now, collect from our store within 7 days</div>
+                  <div className="font-medium text-sm text-zinc-950">Store Pickup — Pay Now</div>
+                  <div className="text-xs text-zinc-500">No shipping fee · Pay online now, collect from our store within 7 days</div>
                 </div>
               </label>
               {pickup && (
-                <div className="border border-primary/40 bg-primary/5 p-4 text-sm">
-                  <div className="text-mono text-xs tracking-widest text-muted-foreground mb-1">COLLECT FROM</div>
-                  <div className="font-semibold">STUDIO DENY</div>
-                  <div className="text-muted-foreground">{store?.address ?? "Loading store address…"}</div>
-                  {store?.phone && <div className="text-muted-foreground">{store.phone}</div>}
-                  <div className="mt-2 text-xs">Collect within <span className="font-semibold">7 days</span> of ordering — show your order number at the store.</div>
+                <div className="rounded-xl border border-black/10 bg-black/[0.025] p-4 text-sm">
+                  <div className="text-[10px] font-medium tracking-[0.18em] uppercase text-zinc-400 mb-1">Collect From</div>
+                  <div className="font-semibold text-zinc-950">STUDIO DENY</div>
+                  <div className="text-zinc-600 text-xs mt-0.5">{store?.address ?? "Loading store address…"}</div>
+                  {store?.phone && <div className="text-zinc-600 text-xs">{store.phone}</div>}
+                  <div className="mt-2 text-xs text-zinc-600">Collect within <span className="font-semibold text-zinc-950">7 days</span> of ordering — show your order number at the store.</div>
                 </div>
               )}
             </div>
-            <p className="text-xs text-mono tracking-widest text-muted-foreground mt-2 flex items-center gap-1">
-              <Lock className="size-3" /> SECURED 256-BIT TLS
+            <p className="text-[10px] font-medium tracking-[0.18em] uppercase text-zinc-400 mt-4 flex items-center gap-1.5">
+              <Lock className="size-3" /> Secured 256-bit TLS
             </p>
           </div>
         </div>
 
-        <aside className="bg-surface border border-border p-6 h-fit lg:sticky lg:top-28">
-          <h2 className="text-display text-2xl mb-4 tracking-wider">ORDER</h2>
-          <ul className="space-y-3 max-h-72 overflow-y-auto">
+        <aside className="rounded-2xl bg-white/75 backdrop-blur-xl border border-black/8 p-6 sm:p-7 shadow-[0_8px_30px_rgba(0,0,0,0.04)] h-fit lg:sticky lg:top-24">
+          <h2 className="font-sans text-xs font-semibold tracking-[0.18em] uppercase text-zinc-950 pb-4 border-b border-black/8">Order Summary</h2>
+          <ul className="space-y-3.5 max-h-72 overflow-y-auto pt-4">
             {items.map((it, idx) => (
-              <li key={it.product.slug + it.size} className="flex gap-3 text-sm">
-                <div className="w-14 h-16 bg-muted overflow-hidden shrink-0">
-                  <img src={thumbImage(it.product.image, 192)} alt="" width={56} height={64} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+              <li key={it.product.slug + it.size} className="flex gap-3 text-sm items-center">
+                <div className="w-12 h-14 rounded-lg bg-black/[0.04] overflow-hidden shrink-0">
+                  <img src={thumbImage(it.product.image, 192)} alt="" width={48} height={56} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="truncate text-xs">{it.product.name}</div>
-                  <div className="text-xs text-mono text-muted-foreground">{it.size} × {it.qty}</div>
+                  <div className="truncate text-xs font-medium text-zinc-900">{it.product.name}</div>
+                  <div className="text-[11px] text-zinc-500 mt-0.5">{it.size} × {it.qty}</div>
                 </div>
-                <div className="text-mono text-xs">{formatINR((quote?.lines[idx]?.slug === it.product.slug ? quote.lines[idx].price : it.product.price) * it.qty)}</div>
+                <div className="text-xs font-medium text-zinc-900">{formatINR((quote?.lines[idx]?.slug === it.product.slug ? quote.lines[idx].price : it.product.price) * it.qty)}</div>
               </li>
             ))}
           </ul>
           {/* Coupon */}
-          <div className="border-t border-border mt-4 pt-4">
+          <div className="border-t border-black/8 mt-4 pt-4">
             {appliedCoupon && quote?.coupon_code ? (
-              <div className="flex items-center gap-3 border border-primary/40 bg-primary/5 px-3 py-2.5">
-                <Tag className="size-4 shrink-0" />
+              <div className="flex items-center gap-3 rounded-xl border border-black/15 bg-black/[0.025] px-3.5 py-2.5">
+                <Tag className="size-4 shrink-0 text-zinc-700" />
                 <div className="flex-1 min-w-0">
-                  <div className="text-mono text-xs tracking-widest font-semibold truncate">{quote.coupon_code} APPLIED</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">You save {formatINR(quote.coupon_discount)}</div>
+                  <div className="text-[11px] tracking-[0.14em] uppercase font-semibold text-zinc-950 truncate">{quote.coupon_code} applied</div>
+                  <div className="text-xs text-zinc-500 mt-0.5">You save {formatINR(quote.coupon_discount)}</div>
                 </div>
-                <button type="button" onClick={() => setCouponSheet(true)} className="text-mono text-xs tracking-widest underline underline-offset-4 hover:text-primary">
-                  CHANGE
+                <button type="button" onClick={() => setCouponSheet(true)} className="text-[11px] font-medium underline underline-offset-4 text-zinc-700 hover:text-zinc-950">
+                  Change
                 </button>
-                <button type="button" onClick={removeCoupon} aria-label="Remove coupon" className="text-muted-foreground hover:text-primary"><X className="size-4" /></button>
+                <button type="button" onClick={removeCoupon} aria-label="Remove coupon" className="text-zinc-400 hover:text-zinc-950"><X className="size-4" /></button>
               </div>
             ) : (
               <button
                 type="button"
                 onClick={() => setCouponSheet(true)}
-                className="w-full flex items-center gap-3 border border-border bg-background px-3 py-3 text-left hover:border-primary transition-colors"
+                className="w-full flex items-center gap-3 rounded-xl border border-black/10 bg-white/70 px-3.5 py-3 text-left hover:border-zinc-950/40 transition-colors"
               >
-                <Tag className="size-4 shrink-0" />
+                <Tag className="size-4 shrink-0 text-zinc-700" />
                 <span className="flex-1 min-w-0">
-                  <span className="block text-mono text-xs tracking-widest font-semibold">APPLY COUPON</span>
-                  <span className="block text-xs text-muted-foreground truncate">
+                  <span className="block text-[11px] tracking-[0.14em] uppercase font-semibold text-zinc-950">Apply Coupon</span>
+                  <span className="block text-xs text-zinc-500 truncate mt-0.5">
                     {usableCoupons.length > 0
                       ? `${usableCoupons.length} available · save up to ${formatINR(usableCoupons[0].discount)}`
                       : coupons && coupons.length > 0
@@ -528,41 +538,42 @@ function Checkout() {
                         : "Have a code? Enter it here"}
                   </span>
                 </span>
-                <ChevronRight className="size-4 shrink-0" />
+                <ChevronRight className="size-4 shrink-0 text-zinc-400" />
               </button>
             )}
-            {couponMsg && !couponSheet && <p className="text-xs text-primary mt-2">{couponMsg}</p>}
+            {couponMsg && !couponSheet && <p className="text-xs text-zinc-700 mt-2">{couponMsg}</p>}
           </div>
 
-          <div className="border-t border-border mt-4 pt-4 space-y-2 text-sm text-mono">
+          <div className="border-t border-black/8 mt-4 pt-4 space-y-2.5 text-xs">
             {!quote ? (
-              <div className="text-muted-foreground text-xs">{quoteFailed ? "COULD NOT PRICE YOUR BAG — REFRESH" : "PRICING…"}</div>
+              <div className="text-zinc-500 text-xs">{quoteFailed ? "Could not price your bag — refresh" : "Pricing…"}</div>
             ) : (
               <>
-                <div className="flex justify-between"><span className="text-muted-foreground">SUBTOTAL</span><span>{formatINR(quote.subtotal)}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Subtotal</span><span className="text-zinc-900 font-medium">{formatINR(quote.subtotal)}</span></div>
                 {quote.loyalty_discount > 0 && (
-                  <div className="flex justify-between text-foreground">
+                  <div className="flex justify-between text-zinc-900">
                     <span className="flex items-center gap-1"><Sparkles className="size-3" /> {tier.name} −{discountPct}%</span>
                     <span>−{formatINR(quote.loyalty_discount)}</span>
                   </div>
                 )}
                 {quote.coupon_discount > 0 && (
-                  <div className="flex justify-between text-foreground">
+                  <div className="flex justify-between text-zinc-900">
                     <span className="flex items-center gap-1"><Tag className="size-3" /> {quote.coupon_code}</span>
                     <span>−{formatINR(quote.coupon_discount)}</span>
                   </div>
                 )}
-                <div className="flex justify-between"><span className="text-muted-foreground">SHIPPING</span><span>{quote.shipping === 0 ? (pickup ? "FREE · STORE PICKUP" : "FREE") : formatINR(quote.shipping)}</span></div>
-                <div className="border-t border-border pt-2 flex justify-between">
-                  <span>TOTAL</span><span className="text-display text-2xl">{formatINR(quote.total)}</span>
+                <div className="flex justify-between"><span className="text-zinc-500">Shipping</span><span className="text-zinc-900 font-medium">{quote.shipping === 0 ? (pickup ? "Free · Store Pickup" : "Free") : formatINR(quote.shipping)}</span></div>
+                <div className="border-t border-black/8 pt-3 flex justify-between items-baseline">
+                  <span className="font-semibold text-zinc-950 text-xs uppercase tracking-[0.12em]">Total</span>
+                  <span className="font-semibold text-zinc-950 text-lg">{formatINR(quote.total)}</span>
                 </div>
                 {payMethod === "cod" && (
-                  <div className="border border-primary/30 bg-primary/5 p-3 mt-2">
-                    <div className="flex justify-between text-primary">
-                      <span>PAY NOW (ADVANCE)</span><span>{formatINR(quote.cod_advance)}</span>
+                  <div className="rounded-xl border border-black/10 bg-black/[0.025] p-3 mt-2">
+                    <div className="flex justify-between text-zinc-950 font-medium">
+                      <span>Pay Now (Advance)</span><span>{formatINR(quote.cod_advance)}</span>
                     </div>
-                    <div className="flex justify-between text-muted-foreground text-xs mt-1">
-                      <span>PAY ON DELIVERY</span><span>{formatINR(quote.total - quote.cod_advance)}</span>
+                    <div className="flex justify-between text-zinc-500 text-xs mt-1">
+                      <span>Pay on Delivery</span><span>{formatINR(quote.total - quote.cod_advance)}</span>
                     </div>
                   </div>
                 )}
@@ -572,7 +583,7 @@ function Checkout() {
           <button
             type="submit"
             disabled={paying || !quote}
-            className="cta cta-primary rounded-full w-full mt-5 bg-primary text-primary-foreground font-bold tracking-[0.2em] text-mono text-xs h-12 hover:glow-primary disabled:opacity-50"
+            className="cta cta-primary rounded-full w-full mt-5 bg-zinc-950 text-white font-medium tracking-[0.16em] text-xs h-12 hover:bg-zinc-800 disabled:opacity-50 transition-colors"
           >
             {paying
               ? "PROCESSING…"

@@ -30,17 +30,27 @@ const BOTTOMS = [
 
 function Table({ title, rows, cols }: { title: string; rows: Record<string, string | number>[]; cols: string[] }) {
   return (
-    <div>
-      <h2 className="text-display text-3xl tracking-wider mb-3">{title}</h2>
-      <div className="border border-border overflow-x-auto">
-        <table className="w-full text-mono text-xs">
-          <thead className="bg-surface text-muted-foreground tracking-widest">
-            <tr>{cols.map((c) => <th key={c} className="text-left p-3 uppercase">{c}</th>)}</tr>
+    <div className="space-y-3">
+      <h2 className="font-sans text-xs font-semibold tracking-[0.18em] uppercase text-zinc-950">{title}</h2>
+      <div className="rounded-2xl bg-white/75 backdrop-blur-xl border border-black/8 shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="bg-black/[0.025] border-b border-black/8 text-zinc-500">
+            <tr>
+              {cols.map((c) => (
+                <th key={c} className="text-left px-4 py-3.5 font-medium tracking-[0.16em] uppercase text-[10px]">
+                  {c}
+                </th>
+              ))}
+            </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody className="divide-y divide-black/6 text-zinc-800">
             {rows.map((r, i) => (
-              <tr key={i} className="hover:bg-muted">
-                {cols.map((c) => <td key={c} className="p-3">{r[c]}</td>)}
+              <tr key={i} className="hover:bg-black/[0.02] transition-colors">
+                {cols.map((c, idx) => (
+                  <td key={c} className={`px-4 py-3.5 ${idx === 0 ? "font-semibold text-zinc-950" : "text-zinc-600"}`}>
+                    {r[c]}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
@@ -52,17 +62,20 @@ function Table({ title, rows, cols }: { title: string; rows: Record<string, stri
 
 function SizeGuide() {
   return (
-    <section className="px-4 sm:px-8 lg:px-16 mt-8 md:mt-12 max-w-4xl mx-auto space-y-10">
+    <section className="px-4 sm:px-8 lg:px-14 pt-6 md:pt-10 pb-20 max-w-4xl mx-auto space-y-8">
       <div>
-        <h1 className="type-h2">SIZE GUIDE.</h1>
-        <p className="text-muted-foreground mt-3 max-w-xl">
+        <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1.5">
+          Fit &amp; Measurements
+        </div>
+        <h1 className="type-h2 text-left">Size Guide</h1>
+        <p className="text-zinc-600 text-sm mt-2.5 max-w-xl leading-relaxed">
           All measurements in centimeters. Our cuts run oversized — when in doubt, take your usual size for a relaxed fit, or size down for a true-to-body cut.
         </p>
       </div>
-      <Table title="TOPS" rows={TOPS} cols={["size", "chest", "length", "shoulder"]} />
-      <Table title="BOTTOMS" rows={BOTTOMS} cols={["size", "waist", "hip", "inseam"]} />
-      <div className="border border-border p-5 text-sm text-muted-foreground">
-        <span className="text-foreground font-semibold">Still unsure?</span> DM us on Instagram @studiodeny or hit the WhatsApp button — we'll size you in under a minute.
+      <Table title="Tops" rows={TOPS} cols={["size", "chest", "length", "shoulder"]} />
+      <Table title="Bottoms" rows={BOTTOMS} cols={["size", "waist", "hip", "inseam"]} />
+      <div className="rounded-2xl bg-white/70 backdrop-blur-xl border border-black/8 p-5 text-sm text-zinc-600 shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
+        <span className="text-zinc-950 font-medium">Still unsure?</span> DM us on Instagram @studiodeny or hit the WhatsApp button — we'll size you in under a minute.
       </div>
     </section>
   );

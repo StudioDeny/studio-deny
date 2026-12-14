@@ -1,14 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
 
 @import "tailwindcss";
 @source "../src";
 @import "tw-animate-css";
 
 @theme inline {
-  --font-logo: 'Inter', system-ui, sans-serif;
-  --font-display: 'Anton', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
-  --font-mono: 'Inter', system-ui, sans-serif;
+  --font-logo: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Plus Jakarta Sans', system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -29,20 +30,20 @@
 :root {
   color-scheme: light;
 
-  --background: #E2E2E4;
-  --foreground: #111111;
-  --surface: #D5D5D8;
+  --background: #FAFAFA;
+  --foreground: #0D0D0D;
+  --surface: #F1F1F2;
 
-  --primary: #111111;
-  --primary-foreground: #E2E2E4;
-  --secondary: #D5D5D8;
-  --secondary-foreground: #111111;
+  --primary: #0D0D0D;
+  --primary-foreground: #FAFAFA;
+  --secondary: #F1F1F2;
+  --secondary-foreground: #0D0D0D;
 
-  --muted: #C7C7C3;
-  --muted-foreground: #333330;
-  --border: rgba(0, 0, 0, 0.18);
+  --muted: #E4E4E7;
+  --muted-foreground: #52525B;
+  --border: rgba(13, 13, 13, 0.12);
 
-  --accent: #E0202A;
+  --accent: #D92D20;
   --accent-foreground: #FFFFFF;
 
   --topbar-h: 132px;
@@ -68,8 +69,8 @@
   }
 
   body {
-    background-color: #E2E2E4;
-    background: #E2E2E4;
+    background-color: var(--background);
+    background: var(--background);
     color: var(--foreground);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
@@ -83,8 +84,8 @@
   h5,
   h6 {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: 0.01em;
+    font-weight: 500;
+    letter-spacing: -0.02em;
   }
 
   ::selection {
@@ -167,44 +168,43 @@
      Body and UI text use Tailwind's text-sm / text-base; small labels use text-xs. */
   .type-display {
     font-family: var(--font-display);
-    font-size: clamp(3rem, 9vw, 6rem);
-    line-height: 0.9;
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 500;
+    line-height: 1.05;
     letter-spacing: -0.03em;
-    text-transform: uppercase;
   }
 
   .type-h1 {
     font-family: var(--font-display);
-    font-size: clamp(3rem, 8vw, 5rem);
-    line-height: 0.95;
-    letter-spacing: -0.03em;
-    text-transform: uppercase;
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
   }
 
   /* The one heading style for every storefront section title and page title. */
   .type-h2 {
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
-    font-weight: 400;
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-    text-transform: uppercase;
-    text-align: center;
+    font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
     text-wrap: balance;
     padding-block: 0.05em;
   }
 
   .type-h3 {
     font-family: var(--font-display);
-    font-size: clamp(1.75rem, 4vw, 3rem);
-    line-height: 1;
-    letter-spacing: 0.01em;
-    text-transform: uppercase;
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
   }
 
   .text-display {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 500;
+    letter-spacing: -0.02em;
   }
 
   .text-mono {
@@ -319,8 +319,8 @@
   /* Studio Deny logo: white bold "Studio Deny." on a black block (components/ui/BrandLogo). */
   .brand-logo-type {
     font-family: var(--font-logo);
-    font-weight: 700;
-    letter-spacing: -0.045em;
+    font-weight: 600;
+    letter-spacing: -0.04em;
     line-height: 1;
     white-space: nowrap;
   }
@@ -330,8 +330,8 @@
      the hero. */
   .brand-logo {
     font-family: var(--font-logo);
-    font-weight: 700;
-    letter-spacing: -0.045em;
+    font-weight: 600;
+    letter-spacing: -0.04em;
     line-height: 1;
     white-space: nowrap;
     display: inline-block;
@@ -703,6 +703,7 @@ body:has([data-overlay]) .hero-logo {
   opacity: 0 !important;
   visibility: hidden !important;
 }
+
 /* ───────────────────────────── CTA BUTTONS ─────────────────────────────
    Every call-to-action on the storefront carries `cta` plus one tone:
      cta-primary   – the main action (solid)
@@ -736,7 +737,7 @@ body:has([data-overlay]) .hero-logo {
   background: var(--cta-bg);
   color: var(--cta-fg);
   font-family: var(--font-mono);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 11px;
   line-height: 1;
   letter-spacing: 0.2em;
@@ -749,9 +750,13 @@ body:has([data-overlay]) .hero-logo {
     box-shadow 0.35s ease,
     transform 0.2s ease;
 }
+
 @media (min-width: 640px) {
-  .cta { font-size: 12px; }
+  .cta {
+    font-size: 12px;
+  }
 }
+
 .cta::before {
   content: "";
   position: absolute;
@@ -763,15 +768,28 @@ body:has([data-overlay]) .hero-logo {
   transform-origin: left center;
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 .cta:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-.cta:focus-visible::before { transform: scaleX(1); }
-.cta:focus-visible { color: var(--cta-sweep-fg); border-color: var(--cta-sweep); }
+
+.cta:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.cta:focus-visible {
+  color: var(--cta-sweep-fg);
+  border-color: var(--cta-sweep);
+}
+
 @media (hover: hover) {
+
   .cta:hover::before,
-  .cta-trigger:hover .cta::before { transform: scaleX(1); }
+  .cta-trigger:hover .cta::before {
+    transform: scaleX(1);
+  }
+
   .cta:hover,
   .cta-trigger:hover .cta {
     color: var(--cta-sweep-fg);
@@ -780,7 +798,12 @@ body:has([data-overlay]) .hero-logo {
     box-shadow: 0 10px 24px -10px var(--cta-glow);
   }
 }
-.cta:active { transform: translateY(0) scale(0.98); box-shadow: none; }
+
+.cta:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
 .cta:disabled,
 .cta[aria-disabled="true"] {
   opacity: 0.45;
@@ -797,6 +820,7 @@ body:has([data-overlay]) .hero-logo {
   --cta-sweep-fg: #fff;
   --cta-glow: rgba(224, 32, 42, 0.55);
 }
+
 .cta-secondary {
   --cta-bg: transparent;
   --cta-fg: var(--foreground);
@@ -804,6 +828,7 @@ body:has([data-overlay]) .hero-logo {
   --cta-sweep: var(--foreground);
   --cta-sweep-fg: #fff;
 }
+
 .cta-light {
   --cta-bg: rgba(0, 0, 0, 0.15);
   --cta-fg: #fff;
@@ -812,6 +837,7 @@ body:has([data-overlay]) .hero-logo {
   --cta-sweep-fg: #111;
   --cta-glow: rgba(0, 0, 0, 0.4);
 }
+
 .cta-inverse {
   --cta-bg: #fff;
   --cta-fg: #111;
@@ -820,6 +846,7 @@ body:has([data-overlay]) .hero-logo {
   --cta-sweep-fg: #fff;
   --cta-glow: rgba(224, 32, 42, 0.55);
 }
+
 .cta-success,
 .cta-success:hover {
   --cta-bg: #059669;

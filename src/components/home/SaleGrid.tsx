@@ -78,29 +78,31 @@ export function SaleGrid() {
   const ctaLabel = cfg.cta_label?.trim() || cfg.explore_label?.trim() || "EXPLORE SALE";
 
   return (
-    <section className="py-12 sm:py-16 border-t border-black/8 relative bg-[#E2E2E4]">
-      <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-8 sm:mb-10 flex flex-col items-center gap-6">
-        <EditorialHeading
-          className="type-h2"
-          style={sectionHeading.color ? { color: sectionHeading.color } : undefined}
+    <section className="py-12 sm:py-16 border-t border-black/8 relative bg-background">
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-7 sm:mb-9 flex items-end justify-between gap-4">
+        <div>
+          <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1.5">
+            Archive Edit
+          </div>
+          <EditorialHeading
+            className="type-h2 text-left"
+            style={sectionHeading.color ? { color: sectionHeading.color } : undefined}
+          >
+            {headingText}
+          </EditorialHeading>
+        </div>
+        <SiteLink
+          href={SALE_HREF}
+          className="text-xs font-medium tracking-[0.06em] text-zinc-700 hover:text-zinc-950 transition-colors whitespace-nowrap pb-1 border-b border-black/20 hover:border-zinc-950"
         >
-          {headingText}
-        </EditorialHeading>
+          {ctaLabel} →
+        </SiteLink>
       </div>
 
       <div className="flex gap-3 overflow-x-auto scroll-smooth pb-2 px-3 sm:px-5 lg:px-8 no-scrollbar">
         {products.map((p) => (
           <ProductTile key={p.slug} product={p} sizeClass={TILE_SIZE_CLASS} />
         ))}
-      </div>
-
-      <div className="mt-10 sm:mt-12 flex justify-center px-4">
-        <SiteLink
-          href={SALE_HREF}
-          className="cta cta-secondary h-12 px-8"
-        >
-          {ctaLabel}
-        </SiteLink>
       </div>
     </section>
   );

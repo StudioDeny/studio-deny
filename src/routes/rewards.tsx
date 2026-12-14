@@ -80,7 +80,7 @@ function RewardsComingSoon() {
   };
 
   return (
-    <section className="min-h-[85vh] bg-[#E2E2E4] text-foreground px-4 sm:px-8 lg:px-16 py-12 sm:py-20 overflow-hidden relative select-none">
+    <section className="min-h-[85vh] bg-background text-foreground px-4 sm:px-8 lg:px-16 py-12 sm:py-20 overflow-hidden relative select-none">
       <div className="max-w-6xl mx-auto relative z-10 flex flex-col items-center text-center pt-6 sm:pt-10">
         {/* ════════ HERO TYPOGRAPHY WITH OUTLINE & TRANSITION ════════ */}
         <motion.div

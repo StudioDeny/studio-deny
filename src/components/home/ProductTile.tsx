@@ -107,8 +107,8 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
 
         {product.tag && (
           <span
-            className="absolute top-2 left-2 z-10 font-mono font-medium uppercase text-foreground/90 bg-white/60 backdrop-blur-sm border border-white/30 px-2 py-0.5 leading-none rounded-full"
-            style={{ fontSize: "7px", letterSpacing: "0.16em" }}
+            className="absolute top-2.5 left-2.5 z-10 font-medium uppercase text-zinc-900 bg-white/80 backdrop-blur-md border border-white/50 px-2.5 py-1 leading-none shadow-xs rounded-full"
+            style={{ fontSize: "9px", letterSpacing: "0.14em" }}
           >
             {product.tag.toUpperCase()}
           </span>
@@ -179,9 +179,9 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
       </div>
 
       {/* Name and price, below the photo. Fixed photo height above keeps every card aligned while showing the full name. */}
-      <div className="pt-3 flex flex-col items-center justify-start gap-1 text-center min-w-0">
-        <p className="text-sm sm:text-base font-bold uppercase tracking-[0.02em] leading-snug text-foreground">{product.name}</p>
-        <p className="text-mono text-sm font-semibold text-foreground/80">{formatINR(product.price)}</p>
+      <div className="pt-3 px-0.5 flex flex-col items-start justify-start gap-0.5 text-left min-w-0">
+        <p className="text-[13px] sm:text-sm font-medium tracking-[-0.01em] leading-snug text-zinc-900 group-hover:text-zinc-600 transition-colors">{product.name}</p>
+        <p className="text-xs font-normal text-zinc-500">{formatINR(product.price)}</p>
       </div>
     </Link>
   );

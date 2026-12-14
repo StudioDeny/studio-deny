@@ -131,7 +131,7 @@ export function ProductFilterBar({ filters, options, onChange, onClear, resultCo
 
   return (
     <>
-      <div className="rounded-2xl bg-white/80 backdrop-blur-md border border-black/8 px-4 md:px-5 py-2.5 shadow-2xs">
+      <div className="rounded-2xl bg-white/70 backdrop-blur-xl border border-black/8 px-4 md:px-5 py-2.5 shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
         <div className="flex w-full min-h-11 items-center gap-3 md:gap-5">
           {/* Phones: one Filters button + sort */}
           <button
@@ -340,7 +340,7 @@ export function ProductFilterSidebar({ filters, options, onChange, onClear, allC
       className="hidden md:block shrink-0 self-start md:sticky md:top-24 overflow-hidden"
       data-lenis-prevent
     >
-    <div className="w-[248px] max-h-[calc(100vh-7.5rem)] overflow-y-auto no-scrollbar rounded-2xl bg-white/80 backdrop-blur-md border border-black/8 p-5 shadow-2xs">
+    <div className="w-[248px] max-h-[calc(100vh-7.5rem)] overflow-y-auto no-scrollbar rounded-2xl bg-white/70 backdrop-blur-xl border border-black/8 p-5 shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
       <div className="flex items-center justify-between pb-3.5 border-b border-black/10">
         <span className="text-xs font-medium tracking-[0.16em] uppercase text-zinc-900 flex items-center gap-2">
           Filters
@@ -484,7 +484,7 @@ function FacetPopover({ label, count, width = "w-72", children }: { label: strin
       <PopoverContent
         align="start"
         sideOffset={10}
-        className={`${width} rounded-2xl border border-black/10 bg-white/95 backdrop-blur-md p-5 shadow-xl max-h-[60vh] overflow-y-auto data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:slide-in-from-top-2 data-[state=closed]:slide-out-to-top-1 duration-200`}
+        className={`${width} rounded-2xl border border-black/10 bg-white/85 backdrop-blur-2xl p-5 shadow-xl max-h-[60vh] overflow-y-auto data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:slide-in-from-top-2 data-[state=closed]:slide-out-to-top-1 duration-200`}
         data-lenis-prevent
       >
         {children}

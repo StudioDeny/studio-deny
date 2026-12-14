@@ -46,7 +46,7 @@ export function CartDrawer() {
           way out. */}
       <div
         onClick={close}
-        className={`fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm transition-opacity duration-300 ${
+        className={`fixed inset-0 z-[110] bg-black/45 backdrop-blur-sm transition-opacity duration-300 ${
           isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
         aria-hidden="true"
@@ -57,7 +57,7 @@ export function CartDrawer() {
         role="dialog"
         aria-label="Shopping cart"
         data-overlay={isOpen ? "" : undefined}
-        className={`fixed top-0 right-0 z-[110] h-full w-full sm:w-[420px] bg-white flex flex-col transition-transform duration-300 ease-out border-l border-black/10 shadow-2xl ${
+        className={`fixed top-0 right-0 z-[110] h-full w-full sm:w-[420px] bg-white/85 backdrop-blur-2xl flex flex-col transition-transform duration-300 ease-out border-l border-white/60 shadow-2xl ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -84,7 +84,7 @@ export function CartDrawer() {
 
         {/* Shipping progress (shown when bag has items) */}
         {items.length > 0 && (
-          <div className="px-5 py-4 border-b border-black/8 bg-white">
+          <div className="px-5 py-4 border-b border-black/8 bg-transparent">
             {subtotal >= FREE_SHIP ? (
               <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 text-emerald-700 px-3 py-1 text-mono text-[10px] font-medium tracking-[0.16em] uppercase">
                 <span className="size-1.5 bg-emerald-600 rounded-full inline-block" />
@@ -110,7 +110,7 @@ export function CartDrawer() {
         )}
 
         {/* Items */}
-        <div className="flex-1 overflow-y-auto bg-white no-scrollbar">
+        <div className="flex-1 overflow-y-auto bg-transparent no-scrollbar">
           {items.length === 0 ? (
             <div className="p-6 space-y-8">
               {/* Top Empty Message + Shop now */}
@@ -271,7 +271,7 @@ export function CartDrawer() {
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="border-t border-border p-5 space-y-4 bg-white">
+          <div className="border-t border-black/8 p-5 space-y-4 bg-white/50 backdrop-blur-md">
             {/* Breakdown */}
             <div className="space-y-2 text-mono" style={{ fontSize: "11px", letterSpacing: "0.15em" }}>
               <div className="flex justify-between text-muted-foreground">

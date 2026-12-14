@@ -24,7 +24,7 @@ export function FabricTabsSection() {
   if (!visible || !activeFabric) return null;
 
   return (
-    <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-y border-black/8 bg-[#E2E2E4]">
+    <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-y border-black/8 bg-background">
       <div className="max-w-[1680px] mx-auto">
         <div className="mb-8 sm:mb-10 flex flex-col">
           <EditorialHeading
@@ -127,8 +127,8 @@ export function FabricTabsSection() {
                       </span>
                       <h3
                         className={`text-4xl sm:text-5xl lg:text-6xl xl:text-7xl text-display uppercase tracking-wider transition-all duration-300 ${isSelected
-                            ? "text-foreground font-bold translate-x-1"
-                            : "text-foreground/50 group-hover:text-foreground/80"
+                          ? "text-foreground font-bold translate-x-1"
+                          : "text-foreground/50 group-hover:text-foreground/80"
                           }`}
                       >
                         {fabric.name}

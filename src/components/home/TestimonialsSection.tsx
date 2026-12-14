@@ -32,11 +32,14 @@ export function TestimonialsSection() {
   if (!visible || testimonials.length === 0) return null;
 
   return (
-    <section className="py-12 sm:py-16 border-t border-black/8 overflow-hidden bg-[#E2E2E4]">
+    <section className="py-12 sm:py-16 border-t border-black/8 overflow-hidden bg-background">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14">
-        <div className="mb-8 sm:mb-10 text-center flex flex-col items-center">
+        <div className="mb-7 sm:mb-9">
+          <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1.5">
+            Client Notes
+          </div>
           <EditorialHeading
-            className="type-h2 whitespace-pre-line"
+            className="type-h2 text-left whitespace-pre-line"
             style={heading.color ? { color: heading.color } : undefined}
           >
             {heading.text}
@@ -57,8 +60,8 @@ export function TestimonialsSection() {
                       <Star
                         key={n}
                         className={`w-3.5 h-3.5 ${n < t.rating
-                            ? "fill-zinc-950 text-zinc-950"
-                            : "fill-transparent text-zinc-300 stroke-[1.5]"
+                          ? "fill-zinc-950 text-zinc-950"
+                          : "fill-transparent text-zinc-300 stroke-[1.5]"
                           }`}
                       />
                     ))}

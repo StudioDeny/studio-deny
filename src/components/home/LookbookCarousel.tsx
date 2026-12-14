@@ -183,7 +183,7 @@ export function LookbookCarousel() {
     <section
       ref={containerRef}
       onWheel={handleWheel}
-      className="py-12 sm:py-16 bg-[#E2E2E4] overflow-hidden border-t border-black/8 select-none relative"
+      className="py-12 sm:py-16 bg-background overflow-hidden border-t border-black/8 select-none relative"
       onMouseEnter={() => setIsSectionHovered(true)}
       onMouseLeave={() => {
         setIsSectionHovered(false);
@@ -192,25 +192,13 @@ export function LookbookCarousel() {
     >
 
 
-      {/* BACKGROUND LAYER: Giant Ghost Typography ("STUDIO DENY") */}
-      <div
-        className="absolute inset-0 pointer-events-none z-0 flex items-center justify-between px-4 sm:px-12 overflow-hidden select-none"
-        aria-hidden="true"
-      >
-        <span className="font-display text-[clamp(6rem,22vw,24rem)] leading-none uppercase tracking-[0.2em] text-black/[0.04] font-bold transform -translate-y-2">
-          STUDIO
-        </span>
-        <span className="font-display text-[clamp(6rem,22vw,24rem)] leading-none uppercase tracking-[0.2em] text-black/[0.04] font-bold transform -translate-y-2">
-          DENY
-        </span>
-      </div>
-
-
-
       {/* FOREGROUND LAYER 7: Heading */}
-      <div className="relative z-10 max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-8 sm:mb-10 text-center">
+      <div className="relative z-10 max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-7 sm:mb-9">
+        <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1.5">
+          Editorial Lookbook
+        </div>
         <EditorialHeading
-          className="type-h2"
+          className="type-h2 text-left"
           style={heading.color ? { color: heading.color } : undefined}
         >
           {heading.text}

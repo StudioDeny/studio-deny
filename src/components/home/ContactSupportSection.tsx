@@ -46,7 +46,7 @@ export function ContactSupportSection() {
     .filter((item) => item.value || item.href);
 
   return (
-    <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-t border-black/8 bg-[#E2E2E4]">
+    <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-t border-black/8 bg-background">
       <div className="max-w-[1680px] mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
