@@ -333,9 +333,6 @@ export function InfluencerPicksGrid() {
     <section className="py-12 sm:py-16 overflow-hidden border-t border-black/8 bg-background">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-7 sm:mb-9 flex items-end justify-between gap-4">
         <div>
-          <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1.5">
-            Styled By
-          </div>
           <EditorialHeading
             className="type-h2 text-left"
             style={heading.color ? { color: heading.color } : undefined}

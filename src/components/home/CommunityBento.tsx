@@ -48,9 +48,6 @@ export function CommunityBento() {
       {/* Section Heading from Backend */}
       {showHeading && (
         <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-7 sm:mb-9">
-          <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1.5">
-            Community
-          </div>
           <EditorialHeading
             className="type-h2 text-left"
             style={sectionHeading.color ? { color: sectionHeading.color } : undefined}

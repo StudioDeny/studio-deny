@@ -353,7 +353,12 @@ export function Navbar() {
         {/* Mega Menu Dropdown Panel — anchored immediately below navbar at top-full (z-[90]) */}
         {(() => {
           const activeCat = megaMenu.find((c) => c.id === openDropdown);
-          const showMega = Boolean(activeCat && (activeCat.links.length > 0 || activeCat.products.length > 0));
+          const showMega = Boolean(
+            activeCat &&
+              (activeCat.links.length > 0 ||
+                activeCat.products.length > 0 ||
+                (activeCat.promoMedia?.length ?? 0) > 0)
+          );
           return (
             <AnimatePresence>
               {showMega && activeCat && (

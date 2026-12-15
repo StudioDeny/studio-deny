@@ -213,11 +213,6 @@ export function WhyUsSection() {
     <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-t border-black/8 bg-background overflow-hidden">
       <div className="max-w-[1680px] mx-auto">
         <div className="mb-7 sm:mb-9">
-          {heading.eyebrow && (
-            <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1">
-              {heading.eyebrow}
-            </div>
-          )}
           <h2
             className="type-h2 text-zinc-950 text-left"
             style={heading.color ? { color: heading.color } : undefined}

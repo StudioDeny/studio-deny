@@ -55,9 +55,6 @@ export function ContactSupportSection() {
           viewport={{ once: true }}
           className="mb-7 sm:mb-9"
         >
-          <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1">
-            {heading.eyebrow || "Customer Care"}
-          </div>
           <h2
             className="type-h2 text-zinc-950 text-left"
             style={heading.color ? { color: heading.color } : undefined}

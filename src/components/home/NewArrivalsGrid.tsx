@@ -43,9 +43,6 @@ export function NewArrivalsGrid() {
     <section className="py-10 sm:py-14 border-t border-black/8 relative bg-background">
       <div className="px-3 sm:px-5 lg:px-6 mb-5 sm:mb-6 flex items-end justify-between gap-4">
         <div>
-          <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1">
-            Latest Drop
-          </div>
           <EditorialHeading
             className="font-display text-xl sm:text-2xl lg:text-[28px] font-medium tracking-[-0.025em] leading-[1.1] text-zinc-950 text-left"
             style={heading.color ? { color: heading.color } : undefined}

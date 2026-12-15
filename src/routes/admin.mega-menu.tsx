@@ -5,7 +5,9 @@ import { supabase } from "@/lib/supabase";
 import { listCategories, type Category } from "@/lib/catalog";
 import { listProducts, type Product } from "@/lib/productsStore";
 import { MegaMenuPanel } from "@/components/layout/MegaMenuPanel";
-import type { MegaMenuCategoryRow, MegaMenuLinkRow, MegaMenuProductRow } from "@/types/database";
+import { MediaField } from "@/components/admin/MediaField";
+import type { MegaMenuPromoMedia, StoredMegaMenuPromoMedia } from "@/lib/megaMenu";
+import type { MegaMenuCategoryRow, MegaMenuLinkRow, MegaMenuProductRow, NavMenuItem } from "@/types/database";
 import { GripVertical, Plus, Trash2, Search } from "lucide-react";
 import { toast } from "sonner";
 import { thumbImage } from "@/lib/image";
@@ -27,23 +29,30 @@ function AdminMegaMenu() {
   const [products, setProducts] = useState<MegaMenuProductRow[]>([]);
   const [allCategories, setAllCategories] = useState<Category[]>([]);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [promoMedia, setPromoMedia] = useState<StoredMegaMenuPromoMedia[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [savingSection, setSavingSection] = useState<string | null>(null);
 
   const load = async () => {
-    const [{ data: cats }, { data: lks }, { data: prods }, cats2, prods2] = await Promise.all([
+    const [{ data: cats }, { data: lks }, { data: prods }, cats2, prods2, { data: headerNav }] = await Promise.all([
       supabase.from("mega_menu_categories").select("*").order("position"),
       supabase.from("mega_menu_links").select("*").order("position"),
       supabase.from("mega_menu_products").select("*").order("position"),
       listCategories(),
       listProducts(),
+      supabase.from("navigation_menus").select("items").eq("location", "header").maybeSingle(),
     ]);
     setCategories(cats ?? []);
     setLinks(lks ?? []);
     setProducts(prods ?? []);
     setAllCategories(cats2);
     setAllProducts(prods2);
+    setPromoMedia(
+      Array.isArray(headerNav?.items)
+        ? (headerNav.items as unknown as StoredMegaMenuPromoMedia[])
+        : []
+    );
     setSelectedId((id) => id ?? cats?.[0]?.id ?? null);
     setLoading(false);
   };
@@ -84,6 +93,7 @@ function AdminMegaMenu() {
     setCategories(next);
     setLinks((l) => l.filter((x) => x.menu_category_id !== id));
     setProducts((p) => p.filter((x) => x.menu_category_id !== id));
+    setPromoMedia((m) => m.filter((x) => x.menu_category_id !== id));
     // Fall back to the first remaining tab so Step 2/3 and the preview
     // don't go blank until a refresh when the deleted tab was selected.
     setSelectedId((cur) => (cur === id ? (next[0]?.id ?? null) : cur));
@@ -161,7 +171,66 @@ function AdminMegaMenu() {
     await Promise.all(next.map((p, i) => supabase.from("mega_menu_products").update({ position: i }).eq("id", p.id)));
   };
 
+  // ── Bottom editorial media slots (2 images or videos) ───────
+  const getPromoSlot = (slot: 0 | 1): StoredMegaMenuPromoMedia => {
+    const found = promoMedia.find((m) => m.menu_category_id === selectedId && m.slot === slot);
+    return found ?? { menu_category_id: selectedId ?? "", slot, url: "", media_type: "image", label: "", href: "" };
+  };
+
+  const updatePromoSlot = (slot: 0 | 1, patch: Partial<StoredMegaMenuPromoMedia>) => {
+    if (!selectedId) return;
+    setPromoMedia((prev) => {
+      const others = prev.filter((m) => !(m.menu_category_id === selectedId && m.slot === slot));
+      const current = prev.find((m) => m.menu_category_id === selectedId && m.slot === slot) ?? {
+        menu_category_id: selectedId,
+        slot,
+        url: "",
+        media_type: "image" as const,
+        label: "",
+        href: "",
+      };
+      return [...others, { ...current, ...patch, menu_category_id: selectedId, slot }];
+    });
+  };
+
+  const savePromoMedia = async () => {
+    setSavingSection("promoMedia");
+    const cleaned = promoMedia
+      .filter((m) => m.url.trim().length > 0)
+      .map((m) => ({
+        menu_category_id: m.menu_category_id,
+        slot: m.slot,
+        url: m.url.trim(),
+        media_type: m.media_type,
+        label: m.label?.trim() || undefined,
+        href: m.href?.trim() || undefined,
+      }));
+    const { error } = await supabase
+      .from("navigation_menus")
+      .upsert(
+        { location: "header", items: cleaned as unknown as NavMenuItem[] },
+        { onConflict: "location" }
+      );
+    setSavingSection(null);
+    if (error) return toast.error(error.message);
+    setPromoMedia(cleaned);
+    toast.success("Media slots saved");
+  };
+
   // ── Live preview ────────────────────────────────────────────
+  const previewPromoMedia: MegaMenuPromoMedia[] = selected
+    ? ([0, 1] as const)
+        .map((slot) => getPromoSlot(slot))
+        .filter((m) => m.url.trim().length > 0)
+        .map((m) => ({
+          id: `preview-${selected.id}-${m.slot}`,
+          url: m.url.trim(),
+          mediaType: m.media_type,
+          label: m.label?.trim() || undefined,
+          href: m.href?.trim() || undefined,
+        }))
+    : [];
+
   const previewCategory = selected
     ? {
         id: selected.id,
@@ -176,6 +245,7 @@ function AdminMegaMenu() {
             id: p.id, label: prod!.name, href: "#", imageUrl: prod!.image,
             price: prod!.price, compareAt: prod!.compareAt ?? null, position: p.position,
           })),
+        promoMedia: previewPromoMedia,
       }
     : null;
 
@@ -269,6 +339,77 @@ function AdminMegaMenu() {
               )}
             </Panel>
           )}
+
+          {/* BOTTOM EDITORIAL MEDIA SLOTS */}
+          {selected && (
+            <Panel
+              title={`STEP 4 — BOTTOM MEDIA SLOTS IN "${catName(selected.category_id).toUpperCase()}"`}
+              description="Two image or video slots shown side by side below the featured product(s) in this tab's dropdown."
+            >
+              <div className="space-y-5">
+                {([0, 1] as const).map((slot) => {
+                  const item = getPromoSlot(slot);
+                  return (
+                    <div key={slot} className="border border-border bg-background p-4 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-mono text-xs tracking-widest text-foreground font-semibold">
+                          SLOT {slot + 1}
+                        </span>
+                        {item.url && (
+                          <button
+                            type="button"
+                            onClick={() => updatePromoSlot(slot, { url: "", label: "", href: "" })}
+                            className="text-mono text-[11px] tracking-widest text-muted-foreground hover:text-red-500 transition-colors"
+                          >
+                            CLEAR
+                          </button>
+                        )}
+                      </div>
+                      <MediaField
+                        label="IMAGE OR VIDEO"
+                        value={{ url: item.url, type: item.media_type }}
+                        onChange={(next) =>
+                          updatePromoSlot(slot, { url: next.url, media_type: next.type })
+                        }
+                      />
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        <div>
+                          <div className="text-mono text-[11px] tracking-widest text-muted-foreground mb-1">
+                            CAPTION (OPTIONAL)
+                          </div>
+                          <input
+                            value={item.label ?? ""}
+                            onChange={(e) => updatePromoSlot(slot, { label: e.target.value })}
+                            placeholder="e.g. Motorsport Drop"
+                            className="inp"
+                          />
+                        </div>
+                        <div>
+                          <div className="text-mono text-[11px] tracking-widest text-muted-foreground mb-1">
+                            LINK URL (OPTIONAL)
+                          </div>
+                          <input
+                            value={item.href ?? ""}
+                            onChange={(e) => updatePromoSlot(slot, { href: e.target.value })}
+                            placeholder="e.g. /collections/men or /shop"
+                            className="inp"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={savePromoMedia}
+                  disabled={savingSection === "promoMedia"}
+                  className="bg-primary text-primary-foreground h-9 px-5 text-mono text-xs tracking-widest hover:glow-primary disabled:opacity-50"
+                >
+                  {savingSection === "promoMedia" ? "SAVING…" : "SAVE MEDIA SLOTS"}
+                </button>
+              </div>
+            </Panel>
+          )}
         </div>
 
         {/* LIVE PREVIEW */}
@@ -284,8 +425,13 @@ function AdminMegaMenu() {
               ))}
             </div>
             {previewCategory ? (
-              <div className="h-[420px] overflow-hidden">
-                <MegaMenuPanel category={previewCategory} onNavigate={() => {}} variant="desktop" />
+              <div className="h-[420px] overflow-y-auto">
+                <MegaMenuPanel
+                  category={previewCategory}
+                  onNavigate={() => {}}
+                  variant="desktop"
+                  showEmptyPromoPlaceholders
+                />
               </div>
             ) : (
               <p className="p-6 text-sm text-muted-foreground">Add a tab to preview it.</p>

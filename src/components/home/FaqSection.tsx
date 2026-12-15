@@ -36,9 +36,6 @@ export function FaqSection() {
     <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-t border-black/8 bg-background">
       <div className="max-w-3xl mx-auto">
         <div className="mb-8 sm:mb-10 flex flex-col">
-          <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1.5">
-            Support &amp; Answers
-          </div>
           <EditorialHeading className="type-h2 text-left" style={heading.color ? { color: heading.color } : undefined}>
             {heading.text}
           </EditorialHeading>
