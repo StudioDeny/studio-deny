@@ -108,7 +108,7 @@ export function ProductCard({
       >
         {/* Image container */}
         <div
-          className="relative overflow-hidden rounded-[4px]"
+          className="relative overflow-hidden rounded-2xl"
           style={{ aspectRatio: "3/4", background: "#EFEFF1" }}
         >
           {/* Desktop: crossfade between product photos with hover arrows */}
@@ -252,7 +252,7 @@ export function ProductCard({
           <button
             aria-label="Quick add to cart"
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); openQuickAdd(product); }}
-            className={`absolute bottom-2.5 right-2.5 h-8 px-2.5 md:px-3 rounded-[4px] flex items-center justify-center gap-1.5 transition-all duration-300 ease-out ${hover ? "md:opacity-100 md:translate-y-0" : "md:opacity-0 md:translate-y-1 opacity-100"
+            className={`absolute bottom-2.5 right-2.5 h-8 px-2.5 md:px-3 rounded-full flex items-center justify-center gap-1.5 transition-all duration-300 ease-out ${hover ? "md:opacity-100 md:translate-y-0" : "md:opacity-0 md:translate-y-1 opacity-100"
               } bg-white/85 backdrop-blur-md border border-black/10 text-zinc-950 hover:bg-zinc-950 hover:text-white`}
           >
             <ShoppingBag className="size-3.5" strokeWidth={1.6} />

@@ -55,6 +55,7 @@ function RootContent() {
   const topBarRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
+  const isHome = location.pathname === "/";
 
   useEffect(() => {
     seedIfEmpty();
@@ -90,7 +91,7 @@ function RootContent() {
                 <Navbar />
               </div>
             )}
-            <main className={isAdmin ? "min-h-screen" : "min-h-[60vh] pt-[var(--topbar-h)]"}>
+            <main className={isAdmin ? "min-h-screen" : isHome ? "min-h-[60vh]" : "min-h-[60vh] pt-[var(--topbar-h)]"}>
               <Outlet />
             </main>
             {!isAdmin && (
@@ -128,6 +129,7 @@ function RootContent() {
 function RootComponent() {
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
+  const isHome = location.pathname === "/";
 
   // One tree for the store and the admin, with smooth scrolling just switched
   // off on admin pages. Two different trees remounted everything on BACK TO

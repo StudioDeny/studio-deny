@@ -87,7 +87,7 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
     >
       {/* Photo area: sharp architectural 4px corners */}
       <div
-        className="relative h-[380px] sm:h-[440px] md:h-[480px] lg:h-[540px] shrink-0 overflow-hidden bg-[#EFEFF1] rounded-[4px]"
+        className="relative h-[380px] sm:h-[440px] md:h-[480px] lg:h-[540px] shrink-0 overflow-hidden bg-[#EFEFF1] rounded-2xl"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
@@ -107,7 +107,7 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
 
         {product.tag && (
           <span
-            className="absolute top-3 left-3 z-10 font-medium uppercase text-white bg-zinc-950/75 backdrop-blur-md px-2 py-1 leading-none rounded-[2px]"
+            className="absolute top-3 left-3 z-10 font-medium uppercase text-white bg-zinc-950/75 backdrop-blur-md px-2.5 py-1 leading-none rounded-full"
             style={{ fontSize: "9px", letterSpacing: "0.18em" }}
           >
             {product.tag}
@@ -150,7 +150,7 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
           type="button"
           aria-label="Quick add to cart"
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); openQuickAdd(product); }}
-          className={`absolute bottom-2.5 right-2.5 z-20 h-8 px-2.5 md:px-3 rounded-[4px] flex items-center justify-center gap-1.5 bg-white/85 backdrop-blur-md border border-black/10 text-zinc-950 hover:bg-zinc-950 hover:text-white transition-all duration-300 ${
+          className={`absolute bottom-2.5 right-2.5 z-20 h-8 px-2.5 md:px-3 rounded-full flex items-center justify-center gap-1.5 bg-white/85 backdrop-blur-md border border-black/10 text-zinc-950 hover:bg-zinc-950 hover:text-white transition-all duration-300 ${
             hover ? "md:opacity-100 md:translate-y-0" : "md:opacity-0 md:translate-y-1 opacity-100"
           }`}
         >

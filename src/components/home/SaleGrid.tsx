@@ -106,7 +106,7 @@ export function SaleGrid() {
                 type="button"
                 aria-label="Previous 4 products"
                 onClick={() => pageScroll(-1)}
-                className="size-7 rounded-[4px] bg-white border border-black/10 flex items-center justify-center text-zinc-700 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-colors"
+                className="size-7 rounded-full bg-white border border-black/10 flex items-center justify-center text-zinc-700 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-colors"
               >
                 <ChevronLeft className="size-3.5" />
               </button>
@@ -114,7 +114,7 @@ export function SaleGrid() {
                 type="button"
                 aria-label="Next 4 products"
                 onClick={() => pageScroll(1)}
-                className="size-7 rounded-[4px] bg-white border border-black/10 flex items-center justify-center text-zinc-700 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-colors"
+                className="size-7 rounded-full bg-white border border-black/10 flex items-center justify-center text-zinc-700 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-colors"
               >
                 <ChevronRight className="size-3.5" />
               </button>
@@ -122,7 +122,7 @@ export function SaleGrid() {
           )}
           <SiteLink
             href={SALE_HREF}
-            className="rounded-[4px] bg-white border border-black/10 px-3.5 py-1.5 text-xs font-medium tracking-[0.02em] text-zinc-900 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-colors whitespace-nowrap"
+            className="rounded-full bg-white border border-black/10 px-4 py-1.5 text-xs font-medium tracking-[0.02em] text-zinc-900 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-colors whitespace-nowrap"
           >
             {ctaLabel} →
           </SiteLink>

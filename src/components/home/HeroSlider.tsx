@@ -59,8 +59,7 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
 
   return (
     <section
-      className="dark-section relative w-full overflow-hidden min-h-[420px]"
-      style={{ height: "calc(100vh - var(--topbar-h))" }}
+      className="dark-section relative w-full overflow-hidden min-h-[420px] h-screen"
     >
       {/* Media layers — no dark filter, grain or placeholder over the photos.
           The old slide stays fully visible until the new one has faded in on

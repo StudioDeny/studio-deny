@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -29,6 +29,9 @@ export function Navbar() {
   const { count: cartCount, open: openCart } = useCart();
   const { slugs: wishSlugs } = useWishlist();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isHome = location.pathname === "/";
+  const transparent = isHome && !scrolled && !openDropdown && !searchOpen && !mobileNavOpen;
   const inputRef = useRef<HTMLInputElement>(null);
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -160,12 +163,16 @@ export function Navbar() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.2 }}
-        className="relative z-[100] flex flex-col text-black border-b border-black/[0.08]"
+        className={`relative z-[100] flex flex-col transition-colors duration-300 ${
+          transparent ? "text-white" : "text-zinc-950"
+        }`}
       >
         {/* Main bar — left: category dropdowns, center: logo, right: icons — ALWAYS z-[100] ON TOP */}
         <div
-          className={`relative z-[100] transition-all duration-300 flex sm:grid sm:grid-cols-[1fr_auto_1fr] items-center justify-between px-4 sm:px-8 lg:px-14 py-2.5 sm:py-3 border-b border-black/[0.06] ${
-            scrolled ? "bg-white/75 backdrop-blur-xl shadow-xs" : "bg-white/80 backdrop-blur-lg"
+          className={`relative z-[100] transition-all duration-300 flex sm:grid sm:grid-cols-[1fr_auto_1fr] items-center justify-between px-4 sm:px-8 lg:px-14 py-2.5 sm:py-3 border-b ${
+            transparent
+              ? "bg-transparent border-transparent"
+              : "bg-white/85 backdrop-blur-xl border-black/[0.08] shadow-xs"
           }`}
           onMouseLeave={handleMouseLeaveNav}
         >
@@ -181,15 +188,17 @@ export function Navbar() {
                     onMouseEnter={() => handleMouseEnterTab(cat.id)}
                     onClick={() => { playTap(); setOpenDropdown((d) => (d === cat.id ? null : cat.id)); }}
                     className={`nav-tab-btn group relative px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-[13px] tracking-[-0.01em] transition-all duration-200 ${
-                      isOpen
-                        ? "bg-black/[0.06] text-zinc-950 font-medium"
-                        : "text-zinc-600 hover:bg-black/[0.04] hover:text-zinc-950 font-normal"
+                      transparent
+                        ? "text-white/95 hover:bg-white/15 hover:text-white font-normal"
+                        : isOpen
+                          ? "bg-black/[0.06] text-zinc-950 font-medium"
+                          : "text-zinc-600 hover:bg-black/[0.04] hover:text-zinc-950 font-normal"
                     }`}
                   >
                     <span>{cat.label}</span>
                     <ChevronDown
                       className={`size-3 transition-transform duration-300 ease-out ${
-                        isOpen ? "rotate-180 text-zinc-950 opacity-100" : "opacity-50"
+                        isOpen ? "rotate-180 opacity-100" : "opacity-60"
                       }`}
                       strokeWidth={1.75}
                     />
@@ -198,7 +207,11 @@ export function Navbar() {
               })}
               <Link
                 to="/shop"
-                className="px-3.5 py-1.5 rounded-full text-[13px] tracking-[-0.01em] text-zinc-600 hover:bg-black/[0.04] hover:text-zinc-950 font-normal transition-all duration-200 hidden lg:inline-flex"
+                className={`px-3.5 py-1.5 rounded-full text-[13px] tracking-[-0.01em] font-normal transition-all duration-200 hidden lg:inline-flex ${
+                  transparent
+                    ? "text-white/95 hover:bg-white/15 hover:text-white"
+                    : "text-zinc-600 hover:bg-black/[0.04] hover:text-zinc-950"
+                }`}
               >
                 Shop All
               </Link>
@@ -226,7 +239,7 @@ export function Navbar() {
           </Link>
 
           {/* Right — icons (desktop) */}
-          <div className="hidden sm:flex items-center justify-end gap-4 lg:gap-5 text-black">
+          <div className="hidden sm:flex items-center justify-end gap-4 lg:gap-5">
             <motion.button
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
@@ -255,7 +268,9 @@ export function Navbar() {
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full bg-black text-white text-xs leading-[15px] text-center font-bold"
+                    className={`absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full text-xs leading-[15px] text-center font-bold ${
+                      transparent ? "bg-white text-black" : "bg-black text-white"
+                    }`}
                   >
                     {wishSlugs.length}
                   </motion.span>
@@ -274,7 +289,9 @@ export function Navbar() {
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full bg-black text-white text-xs leading-[15px] text-center font-bold"
+                    className={`absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full text-xs leading-[15px] text-center font-bold ${
+                      transparent ? "bg-white text-black" : "bg-black text-white"
+                    }`}
                   >
                     {cartCount}
                   </motion.span>
@@ -284,13 +301,17 @@ export function Navbar() {
           </div>
 
           {/* Mobile: Search + Hamburger */}
-          <div className="flex items-center gap-2 sm:hidden text-black">
+          <div className="flex items-center gap-2 sm:hidden">
             <button
               type="button"
               onClick={() => { setSearchOpen((v) => !v); setMobileNavOpen(false); }}
               aria-label={searchOpen ? "Close search" : "Search"}
               className={`flex items-center gap-2 h-10 px-3.5 rounded-full border transition-colors ${
-                searchOpen ? "border-black text-black" : "border-black/20 text-black hover:border-black"
+                transparent
+                  ? "border-white/35 text-white hover:border-white"
+                  : searchOpen
+                    ? "border-black text-black"
+                    : "border-black/20 text-black hover:border-black"
               }`}
             >
               {searchOpen ? <X className="size-4" strokeWidth={1.5} /> : <Search className="size-4" strokeWidth={1.5} />}
@@ -299,7 +320,7 @@ export function Navbar() {
             <Link to="/wishlist" aria-label="Wishlist" className="relative flex items-center justify-center size-9 hover:opacity-60 transition-opacity">
               <Heart className="size-4" strokeWidth={1.5} />
               {wishSlugs.length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full bg-black text-white text-xs leading-[15px] text-center font-bold">
+                <span className={`absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full text-xs leading-[15px] text-center font-bold ${transparent ? "bg-white text-black" : "bg-black text-white"}`}>
                   {wishSlugs.length}
                 </span>
               )}
@@ -312,7 +333,7 @@ export function Navbar() {
             >
               <ShoppingBag className="size-4" strokeWidth={1.5} />
               {cartCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full bg-black text-white text-xs leading-[15px] text-center font-bold">
+                <span className={`absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full text-xs leading-[15px] text-center font-bold ${transparent ? "bg-white text-black" : "bg-black text-white"}`}>
                   {cartCount}
                 </span>
               )}
@@ -343,23 +364,23 @@ export function Navbar() {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.18, ease: "easeOut" }}
                   data-overlay
-                  className="fixed inset-x-0 bottom-0 top-[84px] z-[80] bg-black/20 backdrop-blur-[2px] pointer-events-auto"
+                  className="fixed inset-x-0 bottom-0 top-[var(--topbar-h)] z-[80] bg-black/35 backdrop-blur-xl pointer-events-auto"
                   onClick={() => setOpenDropdown(null)}
                 />
               )}
               {showMega && activeCat && (
                 <motion.div
                   key="mega-menu-panel-container"
-                  initial={{ opacity: 0, y: shouldReduceMotion ? 0 : -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -6 }}
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] as const }}
+                  initial={{ opacity: 0, x: shouldReduceMotion ? 0 : -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: shouldReduceMotion ? 0 : -16 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] as const }}
                   onMouseEnter={handleMouseEnterPanel}
                   onMouseLeave={handleMouseLeaveNav}
-                  className="absolute top-full left-0 right-0 w-full z-[90] bg-white/85 backdrop-blur-2xl border-b border-black/8 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.12)] overflow-y-auto overscroll-contain min-h-[300px] max-h-[calc(100dvh-var(--topbar-h))]"
+                  className="fixed top-[var(--topbar-h)] left-0 bottom-0 w-full md:w-[580px] lg:w-[680px] xl:w-[740px] z-[90] bg-white border-r border-black/10 shadow-2xl overflow-y-auto overscroll-contain"
                   data-lenis-prevent
                 >
-                  {/* Invisible hover bridge connecting nav tab row to dropdown container */}
+                  {/* Invisible hover bridge connecting nav tab row to left-docked panel */}
                   <div className="absolute -top-4 inset-x-0 h-4 bg-transparent pointer-events-auto" />
 
                   <motion.div
@@ -367,7 +388,7 @@ export function Navbar() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.14, ease: "easeOut" }}
-                    className="w-full"
+                    className="w-full h-full"
                   >
                     <MegaMenuPanel category={activeCat} onNavigate={() => setOpenDropdown(null)} variant="desktop" />
                   </motion.div>

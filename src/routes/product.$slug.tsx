@@ -10,7 +10,7 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { Reviews } from "@/components/product/Reviews";
 import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
-import { Heart, Truck, RotateCcw, ShieldCheck, Zap, Share2, Minus, Plus } from "lucide-react";
+import { Heart, Truck, RotateCcw, ShieldCheck, Zap, Share2, Minus, Plus, ChevronRight } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { singleItemVariant } from "@/lib/singleItem";
 import { sizeOrderFor, sortSizes } from "@/lib/sizes";
@@ -143,6 +143,7 @@ function PDP() {
     return rows;
   })();
   const [mobileGalleryIndex, setMobileGalleryIndex] = useState(0);
+  const [activeThumb, setActiveThumb] = useState(0);
   const mobileGalleryRef = useRef<HTMLDivElement>(null);
   const handleMobileGalleryScroll = () => {
     const el = mobileGalleryRef.current;
@@ -423,7 +424,8 @@ function PDP() {
     return (
       <div
         key={media.url}
-        className="relative group bg-surface overflow-hidden md:rounded-2xl md:border md:border-black/8 md:shadow-2xs"
+        id={`pdp-photo-${index}`}
+        className="relative group bg-[#F3F3F5] overflow-hidden md:rounded-2xl md:border md:border-black/[0.05]"
         style={{ aspectRatio: "4/5" }}
       >
         {media.type === "video" ? (
@@ -482,273 +484,311 @@ function PDP() {
       {/* grid-cols-1 (minmax(0,1fr)), not the implicit auto column: an auto column grows
           to the thumbnail strip's min-content width, pushing the gallery off the right
           edge of narrow phones. */}
-      <section className="px-4 sm:px-8 lg:px-14 max-w-[1680px] mx-auto mt-4 grid grid-cols-1 md:grid-cols-[1.3fr_1fr] lg:grid-cols-[1.5fr_1fr] gap-6 lg:gap-12">
-        {/* Image gallery. Desktop: continuous stack honoring each item's standalone/half
-            layout (H&M-style). Mobile: standalone/half doesn't fit a narrow screen, so
-            every image is one full-width swipeable slide, edge to edge, with a thumbnail
-            strip below to jump to any image directly — the standard mobile PDP pattern. */}
-        <div className="flex flex-col min-w-0 -mx-4 md:mx-0">
-          <div className="hidden md:flex md:flex-col gap-3">
-            {(() => {
-              let imgIndex = -1;
-              return galleryRows.map((row, rowIdx) => {
-                if (row.type === "standalone") {
-                  imgIndex += 1;
-                  return renderGalleryTile(row.item, imgIndex);
-                }
+      <section className="px-4 sm:px-8 lg:px-14 max-w-[1680px] mx-auto mt-4 grid grid-cols-1 md:grid-cols-[1.35fr_1fr] lg:grid-cols-[1.55fr_1fr] gap-6 lg:gap-10">
+        {/* Image gallery with Represent-style vertical thumbnail rail on lg+ */}
+        <div className="flex gap-4 min-w-0 -mx-4 md:mx-0">
+          {galleryFlat.length > 1 && (
+            <div className="hidden lg:flex flex-col gap-2 w-14 sticky top-28 self-start shrink-0">
+              {galleryFlat.map((media, i) => {
+                const active = activeThumb === i;
                 return (
-                  <div key={`half-${rowIdx}`} className="grid grid-cols-2 gap-3">
-                    {row.items.map((media) => {
-                      imgIndex += 1;
-                      return renderGalleryTile(media, imgIndex, true);
-                    })}
-                  </div>
-                );
-              });
-            })()}
-          </div>
-
-          <div className="md:hidden">
-            <div className="relative">
-              <div
-                ref={mobileGalleryRef}
-                onScroll={handleMobileGalleryScroll}
-                className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
-              >
-                {galleryFlat.map((media, i) => (
-                  <div key={media.url} className="w-full shrink-0 snap-center">
-                    {renderGalleryTile(media, i)}
-                  </div>
-                ))}
-              </div>
-            </div>
-            {galleryFlat.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto no-scrollbar px-4 py-3">
-                {galleryFlat.map((media, i) => (
                   <button
                     key={media.url}
                     type="button"
-                    onClick={() => scrollMobileGalleryTo(i)}
-                    aria-label={`View image ${i + 1}`}
-                    className={`relative shrink-0 size-14 overflow-hidden border-2 transition-colors ${mobileGalleryIndex === i ? "border-primary" : "border-border/60"
-                      }`}
+                    onClick={() => {
+                      setActiveThumb(i);
+                      document.getElementById(`pdp-photo-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }}
+                    aria-label={`Jump to image ${i + 1}`}
+                    className="group/thumb relative flex items-center gap-1.5 text-left"
                   >
-                    {media.type === "video" ? (
-                      <video src={media.url} className="w-full h-full object-cover" muted playsInline />
-                    ) : (
-                      <img src={thumbImage(media.url, 192)} style={skeletonStyle} alt="" width={56} height={56} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Product Info — pinned via sticky while the gallery scrolls underneath. */}
-        <div className="md:sticky md:top-24 md:self-start flex flex-col min-w-0">
-          {/* Top Meta Row */}
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-mono text-[10px] tracking-[0.26em] uppercase text-zinc-500">
-              {product.category}
-            </span>
-            {productActions}
-          </div>
-
-          {/* Title */}
-          <h1
-            className="font-medium leading-[1.1] tracking-[-0.02em] mt-2.5 text-zinc-950"
-            style={{ fontSize: "clamp(1.5rem, 2.4vw, 2.15rem)" }}
-          >
-            {product.name}
-          </h1>
-
-          {/* Price */}
-          <div className="mt-3 flex flex-wrap items-baseline gap-2.5 text-mono">
-            <span className="text-zinc-950 font-medium text-xl tracking-tight">
-              {formatINR(displayPrice)}
-            </span>
-            {product.compareAt && (
-              <>
-                <span className="text-zinc-400 line-through text-sm">
-                  {formatINR(product.compareAt)}
-                </span>
-                <span className="rounded-full bg-red-500/10 text-red-600 font-medium px-2.5 py-0.5 text-[10px] tracking-[0.12em] uppercase">
-                  SAVE {Math.round(((product.compareAt - displayPrice) / product.compareAt) * 100)}%
-                </span>
-              </>
-            )}
-          </div>
-
-          {/* Color Selection */}
-          {colorOptions.length > 0 && (
-            <div className="mt-6 pt-5 border-t border-black/10">
-              <div className="flex items-center justify-between mb-3">
-                <div className="text-mono text-muted-foreground text-[11px] tracking-[0.2em] uppercase">
-                  COLOR <span className="mx-1.5 opacity-40">·</span>{" "}
-                  <span className="text-foreground font-semibold">
-                    {(colorOptions.find((c) => c.key === effectiveColorKey) ?? colorOptions[0]).name}
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2.5">
-                {colorOptions.map((c) => {
-                  const isSelected = effectiveColorKey === c.key;
-                  return (
-                    <button
-                      key={c.key}
-                      type="button"
-                      onClick={() => { playTap(); setSelectedColor(c.key); }}
-                      aria-pressed={isSelected}
-                      className={`size-9 shrink-0 rounded-full transition-all duration-200 flex items-center justify-center p-0.5 border-2 ${
-                        isSelected
-                          ? "border-zinc-950 scale-105 shadow-xs"
-                          : "border-black/15 hover:border-zinc-500"
+                    <span
+                      className={`size-1 rounded-full shrink-0 transition-opacity ${
+                        active ? "bg-zinc-950 opacity-100" : "opacity-0 group-hover/thumb:opacity-40 bg-zinc-400"
                       }`}
-                      aria-label={`Select color ${c.name}`}
+                    />
+                    <div
+                      className={`w-11 h-14 rounded-lg overflow-hidden bg-[#F3F3F5] border transition-all ${
+                        active ? "border-zinc-950" : "border-black/10 opacity-70 hover:opacity-100"
+                      }`}
                     >
-                      <span
-                        className="w-full h-full block rounded-full border border-black/10"
-                        style={{ backgroundColor: c.hex }}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
+                      {media.type === "video" ? (
+                        <video src={media.url} className="w-full h-full object-cover" muted playsInline />
+                      ) : (
+                        <img src={thumbImage(media.url, 192)} style={skeletonStyle} alt="" width={44} height={56} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           )}
 
-          {/* Size Selection */}
-          <div className="mt-6 pt-5 border-t border-black/10">
-            {!singleVariant && (
-              <>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="text-mono text-muted-foreground text-[11px] tracking-[0.2em] uppercase">
-                    SELECT SIZE
-                  </div>
-                  <Link
-                    to="/size-guide"
-                    className="text-mono text-zinc-700 hover:text-zinc-950 underline underline-offset-4 flex items-center gap-1 text-[10px] tracking-[0.18em] uppercase transition-colors"
-                  >
-                    SIZE GUIDE
-                  </Link>
+          <div className="flex-1 flex flex-col min-w-0">
+            <div className="hidden md:flex md:flex-col gap-3">
+              {(() => {
+                let imgIndex = -1;
+                return galleryRows.map((row, rowIdx) => {
+                  if (row.type === "standalone") {
+                    imgIndex += 1;
+                    return renderGalleryTile(row.item, imgIndex);
+                  }
+                  return (
+                    <div key={`half-${rowIdx}`} className="grid grid-cols-2 gap-3">
+                      {row.items.map((media) => {
+                        imgIndex += 1;
+                        return renderGalleryTile(media, imgIndex, true);
+                      })}
+                    </div>
+                  );
+                });
+              })()}
+            </div>
+
+            <div className="md:hidden">
+              <div className="relative">
+                <div
+                  ref={mobileGalleryRef}
+                  onScroll={handleMobileGalleryScroll}
+                  className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
+                >
+                  {galleryFlat.map((media, i) => (
+                    <div key={media.url} className="w-full shrink-0 snap-center">
+                      {renderGalleryTile(media, i)}
+                    </div>
+                  ))}
                 </div>
-                <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-                  {sizeOptions.map((opt: SizeOption) => {
-                    const isSelected = opt.variantId ? opt.variantId === variantId : size === opt.size;
+              </div>
+              {galleryFlat.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto no-scrollbar px-4 py-3">
+                  {galleryFlat.map((media, i) => (
+                    <button
+                      key={media.url}
+                      type="button"
+                      onClick={() => scrollMobileGalleryTo(i)}
+                      aria-label={`View image ${i + 1}`}
+                      className={`relative shrink-0 size-14 rounded-lg overflow-hidden border-2 transition-colors ${mobileGalleryIndex === i ? "border-zinc-950" : "border-black/10"
+                        }`}
+                    >
+                      {media.type === "video" ? (
+                        <video src={media.url} className="w-full h-full object-cover" muted playsInline />
+                      ) : (
+                        <img src={thumbImage(media.url, 192)} style={skeletonStyle} alt="" width={56} height={56} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Product Info — Represent-style unified frosted purchase sheet */}
+        <div className="md:sticky md:top-24 md:self-start flex flex-col min-w-0">
+          <div className="rounded-2xl bg-white/85 backdrop-blur-2xl border border-black/[0.07] shadow-[0_8px_32px_rgba(0,0,0,0.04)] divide-y divide-black/[0.07]">
+            {/* Section 1: Header (Title, Actions, Price) */}
+            <div className="p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-medium tracking-[0.2em] uppercase text-zinc-400">
+                    {product.category}
+                  </span>
+                  <h1 className="font-semibold text-lg sm:text-xl tracking-[-0.02em] leading-snug mt-1 text-zinc-950">
+                    {product.name}
+                  </h1>
+                </div>
+                {productActions}
+              </div>
+
+              <div className="mt-2.5 flex flex-wrap items-baseline gap-2.5 tabular-nums">
+                <span className="text-zinc-950 font-medium text-base sm:text-lg">
+                  {formatINR(displayPrice)}
+                </span>
+                {product.compareAt && (
+                  <>
+                    <span className="text-zinc-400 line-through text-xs sm:text-sm">
+                      {formatINR(product.compareAt)}
+                    </span>
+                    <span className="rounded-full bg-red-500/10 text-red-600 font-medium px-2.5 py-0.5 text-[10px] tracking-[0.1em] uppercase">
+                      Save {Math.round(((product.compareAt - displayPrice) / product.compareAt) * 100)}%
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Section 2: Colour */}
+            {colorOptions.length > 0 && (
+              <div className="p-5 sm:p-6">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="text-xs text-zinc-500">
+                    Colour <span className="mx-1 text-zinc-300">·</span>{" "}
+                    <span className="text-zinc-950 font-medium">
+                      {(colorOptions.find((c) => c.key === effectiveColorKey) ?? colorOptions[0]).name}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {colorOptions.map((c) => {
+                    const isSelected = effectiveColorKey === c.key;
                     return (
                       <button
-                        key={opt.variantId ?? opt.size}
-                        onClick={() => { playTap(); handleSizeSelect(opt); }}
-                        disabled={!opt.inStock}
-                        className={`h-11 rounded-xl border text-mono text-xs font-semibold transition-all duration-200 flex items-center justify-center ${
+                        key={c.key}
+                        type="button"
+                        onClick={() => { playTap(); setSelectedColor(c.key); }}
+                        aria-pressed={isSelected}
+                        className={`size-9 shrink-0 rounded-full transition-all duration-200 flex items-center justify-center p-0.5 border-2 ${
                           isSelected
-                            ? "bg-zinc-950 text-white border-zinc-950 shadow-sm"
-                            : opt.inStock
-                              ? "border-black/10 bg-white/80 text-zinc-800 hover:border-zinc-950 hover:bg-white"
-                              : "border-black/5 text-zinc-400/50 bg-black/[0.02] cursor-not-allowed line-through"
+                            ? "border-zinc-950 scale-105"
+                            : "border-black/15 hover:border-zinc-500"
                         }`}
+                        aria-label={`Select color ${c.name}`}
                       >
-                        {opt.size}
+                        <span
+                          className="w-full h-full block rounded-full border border-black/10"
+                          style={{ backgroundColor: c.hex }}
+                        />
                       </button>
                     );
                   })}
                 </div>
-              </>
+              </div>
             )}
 
-            {/* Stock Warning */}
-            {(isOOS ||
-              (singleVariant && singleVariant.stock <= 5) ||
-              (!singleVariant && sizeOptions.filter((o) => o.inStock).length <= 2 && sizeOptions.length > 0) ||
-              (!singleVariant && product.stock <= 5 && sizeOptions.length === 0)) && (
-              <div className="mt-3">
-                {isOOS ? (
-                  <div className="text-mono text-muted-foreground flex items-center gap-2 text-[11px] tracking-[0.15em]">
-                    SOLD OUT — CHECK BACK SOON
+            {/* Section 3: Size */}
+            <div className="p-5 sm:p-6">
+              {!singleVariant && (
+                <>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-medium text-zinc-950">Size</span>
+                    <Link
+                      to="/size-guide"
+                      className="text-zinc-600 hover:text-zinc-950 underline underline-offset-4 text-[11px] font-medium transition-colors"
+                    >
+                      Size Chart
+                    </Link>
                   </div>
-                ) : singleVariant ? (
-                  singleVariant.stock <= 5 ? (
-                    <div className="text-mono text-amber-700 flex items-center gap-1.5 text-[11px] tracking-[0.14em]">
-                      <Zap className="size-3.5" /> ONLY {singleVariant.stock} LEFT IN STOCK
+                  <p className="text-[11px] text-zinc-400 mb-3">Dispatched within 48 hours</p>
+                  <div className="grid grid-cols-4 sm:grid-cols-5 gap-1.5">
+                    {sizeOptions.map((opt: SizeOption) => {
+                      const isSelected = opt.variantId ? opt.variantId === variantId : size === opt.size;
+                      return (
+                        <button
+                          key={opt.variantId ?? opt.size}
+                          onClick={() => { playTap(); handleSizeSelect(opt); }}
+                          disabled={!opt.inStock}
+                          className={`h-10 rounded-xl border text-xs font-medium transition-all duration-200 flex items-center justify-center ${
+                            isSelected
+                              ? "bg-zinc-950 text-white border-zinc-950"
+                              : opt.inStock
+                                ? "border-black/10 bg-white/70 text-zinc-800 hover:border-zinc-950 hover:bg-white"
+                                : "border-black/5 text-zinc-400/50 bg-black/[0.02] cursor-not-allowed line-through"
+                          }`}
+                        >
+                          {opt.size}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+
+              {/* Stock Warning */}
+              {(isOOS ||
+                (singleVariant && singleVariant.stock <= 5) ||
+                (!singleVariant && sizeOptions.filter((o) => o.inStock).length <= 2 && sizeOptions.length > 0) ||
+                (!singleVariant && product.stock <= 5 && sizeOptions.length === 0)) && (
+                <div className="mt-3">
+                  {isOOS ? (
+                    <div className="text-zinc-500 flex items-center gap-2 text-xs">
+                      Sold out — check back soon
                     </div>
-                  ) : null
-                ) : sizeOptions.filter((o) => o.inStock).length <= 2 && sizeOptions.length > 0 ? (
-                  <div className="text-mono text-amber-700 flex items-center gap-1.5 text-[11px] tracking-[0.14em]">
-                    <Zap className="size-3.5" /> ALMOST GONE — LIMITED SIZES LEFT
+                  ) : singleVariant ? (
+                    singleVariant.stock <= 5 ? (
+                      <div className="text-amber-700 flex items-center gap-1.5 text-xs font-medium">
+                        <Zap className="size-3.5" /> Only {singleVariant.stock} left in stock
+                      </div>
+                    ) : null
+                  ) : sizeOptions.filter((o) => o.inStock).length <= 2 && sizeOptions.length > 0 ? (
+                    <div className="text-amber-700 flex items-center gap-1.5 text-xs font-medium">
+                      <Zap className="size-3.5" /> Almost gone — limited sizes left
+                    </div>
+                  ) : product.stock <= 5 && sizeOptions.length === 0 ? (
+                    <div className="text-amber-700 flex items-center gap-1.5 text-xs font-medium">
+                      <Zap className="size-3.5" /> Only {product.stock} left in stock
+                    </div>
+                  ) : null}
+                </div>
+              )}
+            </div>
+
+            {/* Section 4: Clean Info Rows (Represent style) */}
+            <div className="divide-y divide-black/[0.05] text-xs text-zinc-600">
+              {[
+                { icon: Truck, label: "Free shipping on orders ₹999+" },
+                { icon: RotateCcw, label: "7-day easy returns & exchanges" },
+                { icon: ShieldCheck, label: "COD & Razorpay secure checkout" },
+              ].map((row) => (
+                <div key={row.label} className="px-5 sm:px-6 py-3 flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-2.5">
+                    <row.icon className="size-3.5 text-zinc-700 shrink-0" strokeWidth={1.6} />
+                    <span>{row.label}</span>
+                  </span>
+                  <ChevronRight className="size-3.5 text-zinc-300 shrink-0" />
+                </div>
+              ))}
+            </div>
+
+            {/* Section 5: Primary CTA */}
+            <div className="p-5 sm:p-6">
+              <div className="flex items-center gap-2.5">
+                {!isOOS && (
+                  <div className="hidden sm:flex items-center rounded-full border border-black/10 bg-white/80 h-12 px-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setQty((q) => Math.max(1, q - 1))}
+                      disabled={qty <= 1}
+                      className="size-9 rounded-full flex items-center justify-center hover:bg-black/5 transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                      aria-label="Decrease quantity"
+                    >
+                      <Minus className="size-3.5" />
+                    </button>
+                    <span className="text-center w-7 text-xs font-medium">{qty}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
+                      disabled={qty >= maxQty}
+                      className="size-9 rounded-full flex items-center justify-center hover:bg-black/5 transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                      aria-label="Increase quantity"
+                    >
+                      <Plus className="size-3.5" />
+                    </button>
                   </div>
-                ) : product.stock <= 5 && sizeOptions.length === 0 ? (
-                  <div className="text-mono text-amber-700 flex items-center gap-1.5 text-[11px] tracking-[0.14em]">
-                    <Zap className="size-3.5" /> ONLY {product.stock} LEFT IN STOCK
-                  </div>
-                ) : null}
-              </div>
-            )}
-          </div>
+                )}
 
-          {/* Primary Actions */}
-          <div className="mt-6 flex items-center gap-2.5">
-            {!isOOS && (
-              <div className="hidden sm:flex items-center rounded-full border border-black/10 bg-white/80 h-[54px] px-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  disabled={qty <= 1}
-                  className="size-10 rounded-full flex items-center justify-center hover:bg-black/5 transition-colors disabled:opacity-30 disabled:pointer-events-none"
-                  aria-label="Decrease quantity"
-                >
-                  <Minus className="size-3.5" />
-                </button>
-                <span className="text-mono text-center w-7 text-xs font-semibold">{qty}</span>
-                <button
-                  type="button"
-                  onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
-                  disabled={qty >= maxQty}
-                  className="size-10 rounded-full flex items-center justify-center hover:bg-black/5 transition-colors disabled:opacity-30 disabled:pointer-events-none"
-                  aria-label="Increase quantity"
-                >
-                  <Plus className="size-3.5" />
-                </button>
+                {isOOS ? (
+                  <button
+                    onClick={handleNotifyMe}
+                    disabled={notifyRequested}
+                    className="cta cta-secondary w-full h-12 rounded-full font-medium text-xs tracking-[0.14em] transition-all duration-300 flex items-center justify-center gap-2.5 border border-zinc-950 text-zinc-950 hover:bg-zinc-950 hover:text-white disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {notifyRequested ? "✓ We'll let you know" : "Notify me when back"}
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleAdd}
+                    disabled={!size}
+                    className={`cta w-full sm:flex-1 h-12 ${added ? "cta-success" : "cta-primary"}`}
+                  >
+                    {added ? "✓ Added to bag" : size ? "Add to bag" : "Select a size"}
+                  </button>
+                )}
               </div>
-            )}
-
-            {isOOS ? (
-              <button
-                onClick={handleNotifyMe}
-                disabled={notifyRequested}
-                className="cta cta-secondary w-full h-[54px] rounded-full font-bold text-mono text-xs tracking-[0.22em] transition-all duration-300 flex items-center justify-center gap-2.5 border border-zinc-950 text-zinc-950 hover:bg-zinc-950 hover:text-white disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {notifyRequested ? "✓ WE'LL LET YOU KNOW" : "NOTIFY ME WHEN BACK"}
-              </button>
-            ) : (
-              <button
-                onClick={handleAdd}
-                disabled={!size}
-                className={`cta w-full sm:flex-1 h-[54px] ${added ? "cta-success" : "cta-primary"}`}
-              >
-                {added ? "✓ ADDED TO BAG" : size ? "ADD TO BAG" : "SELECT A SIZE"}
-              </button>
-            )}
-          </div>
-
-          {/* Trust Strip */}
-          <div className="mt-5 rounded-[4px] bg-white/60 border border-black/10 px-3 py-3.5 grid grid-cols-3 divide-x divide-black/10">
-            {[
-              { icon: Truck, t: "Free Ship ₹999+" },
-              { icon: RotateCcw, t: "7-Day Returns" },
-              { icon: ShieldCheck, t: "Secure Checkout" },
-            ].map((b) => (
-              <div key={b.t} className="flex flex-col items-center justify-center text-center gap-1.5 px-2">
-                <b.icon className="size-4 text-zinc-800" strokeWidth={1.75} />
-                <span className="text-[10px] font-medium text-zinc-600 tracking-wide leading-tight">
-                  {b.t}
-                </span>
-              </div>
-            ))}
+            </div>
           </div>
 
           {/* Tabbed Details Card */}
-          <div className="mt-5 rounded-[4px] bg-white/65 border border-black/10 overflow-hidden">
+          <div className="mt-5 rounded-2xl bg-white/80 backdrop-blur-xl border border-black/8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden">
             {/* Segmented Pill Tab Switcher */}
             <div className="p-2.5 sm:p-3 border-b border-black/8 bg-black/[0.015]">
               <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-black/[0.045]">
