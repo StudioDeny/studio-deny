@@ -131,7 +131,7 @@ export function ProductFilterBar({ filters, options, onChange, onClear, resultCo
 
   return (
     <>
-      <div className="rounded-2xl bg-white/70 backdrop-blur-xl border border-black/8 px-4 md:px-5 py-2.5 shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
+      <div className="rounded-2xl bg-white/45 backdrop-blur-xl border border-white/75 ring-1 ring-black/[0.06] px-4 md:px-5 py-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.85)]">
         <div className="flex w-full min-h-11 items-center gap-3 md:gap-5">
           {/* Phones: one Filters button + sort */}
           <button
@@ -340,7 +340,7 @@ export function ProductFilterSidebar({ filters, options, onChange, onClear, allC
       className="hidden md:block shrink-0 self-start md:sticky md:top-24 overflow-hidden"
       data-lenis-prevent
     >
-    <div className="w-[248px] max-h-[calc(100vh-7.5rem)] overflow-y-auto no-scrollbar rounded-2xl bg-white/70 backdrop-blur-xl border border-black/8 p-5 shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
+    <div className="w-[248px] max-h-[calc(100vh-7.5rem)] overflow-y-auto no-scrollbar rounded-2xl bg-white/45 backdrop-blur-xl border border-white/75 ring-1 ring-black/[0.06] p-5 shadow-[0_8px_32px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.85)]">
       <div className="flex items-center justify-between pb-3.5 border-b border-black/10">
         <span className="text-xs font-medium tracking-[0.16em] uppercase text-zinc-900 flex items-center gap-2">
           Filters
@@ -507,7 +507,7 @@ function SelectBox({ value, onChange, ariaLabel, active, className = "", childre
         aria-label={ariaLabel}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`appearance-none h-9 w-full pl-3.5 pr-8 rounded-full border bg-white text-[11px] font-medium tracking-[0.12em] uppercase cursor-pointer outline-none truncate transition-all duration-200 focus-visible:border-zinc-950 ${
+        className={`appearance-none h-9 w-full pl-3.5 pr-8 rounded-full border bg-white/60 backdrop-blur-sm text-[11px] font-medium tracking-[0.12em] uppercase cursor-pointer outline-none truncate transition-all duration-200 focus-visible:border-zinc-950 ${
           active ? "border-zinc-950 text-zinc-950" : "border-black/10 text-zinc-700 hover:border-zinc-950 hover:text-zinc-950"
         }`}
       >
@@ -536,7 +536,7 @@ function SearchBox({ value, onChange, className = "" }: { value: string; onChang
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search…"
         aria-label="Search products"
-        className="h-9 w-full pl-9 pr-3 rounded-full bg-white border border-black/10 text-xs outline-none placeholder:text-zinc-400 focus:border-zinc-950 transition-colors duration-200"
+        className="h-9 w-full pl-9 pr-3 rounded-full bg-white/60 backdrop-blur-sm border border-black/10 text-xs outline-none placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white/85 transition-colors duration-200"
       />
     </div>
   );
@@ -610,7 +610,7 @@ function SizeOptions({ filters, options, toggle }: Ctx) {
             className={`h-9 px-1 rounded-xl border text-[11px] font-medium tracking-[0.04em] uppercase whitespace-nowrap transition-all duration-200 ${
               on
                 ? "bg-zinc-950 text-white border-zinc-950 shadow-2xs"
-                : "border-black/10 bg-white/70 text-zinc-700 hover:border-zinc-950 hover:bg-white hover:text-zinc-950"
+                : "border-black/10 bg-white/50 text-zinc-700 hover:border-zinc-950 hover:bg-white/85 hover:text-zinc-950"
             }`}
           >
             {s}

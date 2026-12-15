@@ -10,6 +10,7 @@ import { useQuickAdd } from "@/context/QuickAddContext";
 import { responsiveImage } from "@/lib/image";
 import { useTouchHover } from "@/hooks/useTouchHover";
 import { playSlide } from "@/lib/sfx";
+import { shortBadgeLabel, shortProductName } from "@/lib/cardLabels";
 
 export function ProductCard({
   product,
@@ -199,30 +200,24 @@ export function ProductCard({
           {(topLeftBadge || product.isBestSeller || tag) && (
             <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1">
               {tag && (
-                <span
-                  className="font-medium px-2.5 py-1 bg-white/80 backdrop-blur-md border border-white/50 text-zinc-900 uppercase leading-none shadow-xs rounded-full"
-                  style={{ fontSize: "9px", letterSpacing: "0.14em" }}
-                >
-                  {tag.toUpperCase()}
+                <span className="font-medium px-2 py-[3px] bg-white/80 backdrop-blur-sm border border-black/[0.06] text-zinc-900 uppercase leading-none rounded-full text-[8px] tracking-[0.12em]">
+                  {shortBadgeLabel(tag)}
                 </span>
               )}
               {product.isBestSeller && (
-                <span
-                  className="font-medium px-2.5 py-1 bg-white/80 backdrop-blur-md border border-white/50 text-zinc-900 leading-none shadow-xs rounded-full"
-                  style={{ fontSize: "9px", letterSpacing: "0.14em" }}
-                >
-                  BEST SELLER
+                <span className="font-medium px-2 py-[3px] bg-white/80 backdrop-blur-sm border border-black/[0.06] text-zinc-900 uppercase leading-none rounded-full text-[8px] tracking-[0.12em]">
+                  TOP
                 </span>
               )}
               {topLeftBadge && (
                 <span
-                  className={`font-medium px-2.5 py-1 leading-none rounded-full backdrop-blur-md ${topLeftBadge === "SOLD OUT"
-                    ? "bg-zinc-900/75 text-white/90 border border-white/10"
-                    : "bg-white/80 border border-white/50 text-zinc-900 shadow-xs"
-                    }`}
-                  style={{ fontSize: "9px", letterSpacing: "0.14em" }}
+                  className={`font-medium px-2 py-[3px] leading-none rounded-full backdrop-blur-sm uppercase text-[8px] tracking-[0.12em] ${
+                    topLeftBadge === "SOLD OUT"
+                      ? "bg-zinc-950/75 text-white/90 border border-white/10"
+                      : "bg-white/80 border border-black/[0.06] text-zinc-900"
+                  }`}
                 >
-                  {topLeftBadge}
+                  {shortBadgeLabel(topLeftBadge)}
                 </span>
               )}
             </div>
@@ -230,10 +225,7 @@ export function ProductCard({
 
           {/* Dynamic discount badge — replaces the SALE badge, bottom-left */}
           {showPctBadge && (
-            <span
-              className="absolute bottom-2.5 left-2.5 bg-zinc-950/80 backdrop-blur-md border border-white/15 text-white font-medium px-2.5 py-1 leading-none rounded-full"
-              style={{ fontSize: "9px", letterSpacing: "0.08em" }}
-            >
+            <span className="absolute bottom-2.5 left-2.5 bg-zinc-950/75 backdrop-blur-sm border border-white/15 text-white font-medium px-2 py-[3px] leading-none rounded-full text-[8px] tracking-[0.08em]">
               -{discountPct}%
             </span>
           )}
@@ -286,9 +278,10 @@ export function ProductCard({
         <div className="mt-2.5 px-0.5 flex flex-col gap-1 min-w-0">
           <div className="flex items-baseline justify-between gap-3">
             <h3
+              title={product.name}
               className="font-medium text-xs sm:text-[13px] leading-snug text-zinc-950 group-hover:text-zinc-600 transition-colors tracking-[-0.01em] truncate"
             >
-              {product.name}
+              {shortProductName(product.name)}
             </h3>
 
             <div className="flex items-baseline gap-1.5 shrink-0 tabular-nums">

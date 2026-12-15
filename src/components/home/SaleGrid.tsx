@@ -139,14 +139,14 @@ export function SaleGrid() {
         >
           {!loaded
             ? Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className={`shrink-0 ${TILE_SIZE_CLASS} snap-start`}>
-                  <div className="h-[380px] sm:h-[440px] md:h-[480px] lg:h-[540px] rounded-2xl bg-[#EFEFF1] animate-pulse" />
-                  <div className="pt-3 h-10" />
-                </div>
-              ))
+              <div key={i} className={`shrink-0 ${TILE_SIZE_CLASS} snap-start`}>
+                <div className="h-[380px] sm:h-[440px] md:h-[480px] lg:h-[540px] rounded-2xl bg-[#EFEFF1] animate-pulse" />
+                <div className="pt-3 h-10" />
+              </div>
+            ))
             : products.map((p) => (
-                <ProductTile key={p.slug} product={p} sizeClass={`${TILE_SIZE_CLASS} snap-start`} />
-              ))}
+              <ProductTile key={p.slug} product={p} sizeClass={`${TILE_SIZE_CLASS} snap-start`} />
+            ))}
         </div>
       </div>
     </section>

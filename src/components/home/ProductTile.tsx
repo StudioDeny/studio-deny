@@ -8,6 +8,7 @@ import { useQuickAdd } from "@/context/QuickAddContext";
 import { responsiveImage } from "@/lib/image";
 import { useTouchHover } from "@/hooks/useTouchHover";
 import { playSlide } from "@/lib/sfx";
+import { shortBadgeLabel, shortProductName } from "@/lib/cardLabels";
 
 // One product card used by every product carousel on the homepage
 // (Best Sellers, New Arrivals, Sale). Photo on top; name and price below it.
@@ -107,10 +108,9 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
 
         {product.tag && (
           <span
-            className="absolute top-3 left-3 z-10 font-medium uppercase text-white bg-zinc-950/75 backdrop-blur-md px-2.5 py-1 leading-none rounded-full"
-            style={{ fontSize: "9px", letterSpacing: "0.18em" }}
+            className="absolute top-2.5 left-2.5 z-10 font-medium uppercase text-zinc-900 bg-white/80 backdrop-blur-sm border border-black/[0.06] px-2 py-[3px] leading-none rounded-full text-[8px] tracking-[0.12em]"
           >
-            {product.tag}
+            {shortBadgeLabel(product.tag)}
           </span>
         )}
 
@@ -184,8 +184,11 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
       {/* Studio Deny 2-column architectural footer: Name + Price on row 1, Category + Swatches on row 2 */}
       <div className="pt-3 px-0.5 flex flex-col gap-1 min-w-0">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-xs sm:text-[13px] font-medium tracking-[-0.01em] leading-snug text-zinc-950 group-hover:text-zinc-600 transition-colors truncate">
-            {product.name}
+          <p
+            title={product.name}
+            className="text-xs sm:text-[13px] font-medium tracking-[-0.01em] leading-snug text-zinc-950 group-hover:text-zinc-600 transition-colors truncate"
+          >
+            {shortProductName(product.name)}
           </p>
           <div className="flex items-baseline gap-1.5 shrink-0 tabular-nums">
             <span className="text-xs sm:text-[13px] font-normal text-zinc-700">{formatINR(product.price)}</span>
