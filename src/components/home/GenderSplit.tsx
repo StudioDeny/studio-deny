@@ -75,7 +75,7 @@ export function GenderSplit() {
               <EditorialHeading as="h3" className="text-white text-[clamp(1.75rem,3.4vw,2.75rem)] text-display tracking-[-0.025em] mb-4" delay={idx * 0.1}>
                 {card.label}
               </EditorialHeading>
-              <span className="cta cta-light h-10 px-6">
+              <span className="cta cta-light rounded-full h-10 px-6">
                 {cfg.explore_label ?? "EXPLORE"}
               </span>
             </div>

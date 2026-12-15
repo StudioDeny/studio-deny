@@ -62,7 +62,7 @@ export function FaqSection() {
         <div className="mt-8 text-center">
           <Link
             to="/faq"
-            className="inline-flex items-center gap-2 text-mono text-xs tracking-[0.2em] uppercase border-b border-foreground/40 pb-1 hover:border-primary hover:text-primary transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.16em] uppercase border-b border-foreground/40 pb-1 hover:border-primary hover:text-primary transition-colors"
           >
             {cfg.view_all_label ?? "VIEW ALL FAQS"}
           </Link>

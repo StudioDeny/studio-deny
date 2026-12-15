@@ -74,24 +74,21 @@ export function QuickViewModal({ product, open, onClose }: Props) {
               <div className="absolute top-3 left-3 flex flex-col items-start gap-1">
                 {(product as any).tag && (
                   <span
-                    className="text-mono font-semibold px-2.5 py-0.5 bg-white/85 backdrop-blur-md border border-white/40 text-zinc-950 uppercase leading-none shadow-xs rounded-full"
-                    style={{ fontSize: "9px", letterSpacing: "0.14em" }}
+                    className="font-semibold px-2 py-0.5 bg-white/85 backdrop-blur-md border border-white/40 text-zinc-950 uppercase leading-none shadow-xs rounded-full text-[9px] tracking-[0.12em]"
                   >
                     {String((product as any).tag).toUpperCase()}
                   </span>
                 )}
                 {product.isBestSeller && (
                   <span
-                    className="text-mono font-medium px-2.5 py-0.5 bg-accent text-accent-foreground leading-none rounded-full"
-                    style={{ fontSize: "9px", letterSpacing: "0.16em" }}
+                    className="font-medium px-2 py-0.5 bg-accent text-accent-foreground leading-none rounded-full text-[9px] tracking-[0.14em]"
                   >
                     BEST SELLER
                   </span>
                 )}
                 {product.badge && (
                   <span
-                    className="text-mono font-medium px-2.5 py-0.5 bg-primary text-primary-foreground leading-none rounded-full"
-                    style={{ fontSize: "9px", letterSpacing: "0.16em" }}
+                    className="font-medium px-2 py-0.5 bg-primary text-primary-foreground leading-none rounded-full text-[9px] tracking-[0.14em]"
                   >
                     {product.badge}
                   </span>
@@ -102,18 +99,18 @@ export function QuickViewModal({ product, open, onClose }: Props) {
 
           {/* Info */}
           <div className="p-6 flex flex-col">
-            <div className="text-mono text-primary" style={{ fontSize: "10px", letterSpacing: "0.3em" }}>
+            <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400">
               {product.category.toUpperCase()}
             </div>
-            <h2 className="text-display mt-2 leading-[0.9]" style={{ fontSize: "clamp(28px, 4vw, 40px)" }}>
+            <h2 className="mt-1.5 font-medium tracking-[-0.02em] text-zinc-950 leading-tight text-2xl sm:text-[26px]">
               {product.name}
             </h2>
-            <div className="mt-3 flex items-baseline gap-3 text-mono">
-              <span style={{ fontSize: "22px" }}>{formatINR(product.price)}</span>
+            <div className="mt-2.5 flex items-baseline gap-2.5 tabular-nums">
+              <span className="text-lg font-semibold text-zinc-950">{formatINR(product.price)}</span>
               {product.compareAt && (
                 <>
-                  <span className="text-muted-foreground line-through" style={{ fontSize: "14px" }}>{formatINR(product.compareAt)}</span>
-                  <span className="bg-secondary text-secondary-foreground font-bold px-1.5 py-0.5" style={{ fontSize: "11px", letterSpacing: "0.1em" }}>
+                  <span className="text-zinc-400 line-through text-sm">{formatINR(product.compareAt)}</span>
+                  <span className="rounded-full bg-zinc-950 text-white font-semibold px-2 py-0.5 text-[10px] tracking-[0.08em]">
                     -{Math.round(((product.compareAt - product.price) / product.compareAt) * 100)}%
                   </span>
                 </>
@@ -121,15 +118,14 @@ export function QuickViewModal({ product, open, onClose }: Props) {
             </div>
             <RichText
               html={product.description}
-              className="mt-4 text-muted-foreground leading-relaxed line-clamp-3"
-              style={{ fontSize: "13px" }}
+              className="mt-3.5 text-zinc-600 leading-relaxed line-clamp-3 text-[13px]"
             />
 
             {/* Colors */}
             {product.colors && product.colors.length > 0 && (
               <div className="mt-5">
-                <div className="text-mono text-muted-foreground mb-2" style={{ fontSize: "10px", letterSpacing: "0.25em" }}>
-                  COLOR · {color ? (product.colors.find((c) => c.name === color)?.name ?? product.colors[0].name).toUpperCase() : product.colors[0].name.toUpperCase()}
+                <div className="text-[10px] font-medium tracking-[0.18em] uppercase text-zinc-500 mb-2">
+                  Color · {color ? (product.colors.find((c) => c.name === color)?.name ?? product.colors[0].name) : product.colors[0].name}
                 </div>
                 <div className="flex gap-2">
                   {product.colors.map((c) => {
@@ -140,11 +136,11 @@ export function QuickViewModal({ product, open, onClose }: Props) {
                         type="button"
                         onClick={() => setColor(c.name)}
                         title={c.name}
-                        className={`size-7 rounded-none transition-all flex items-center justify-center p-0.5 border-2 ${
-                          isSel ? "border-foreground shadow-sm" : "border-border hover:border-foreground/80"
+                        className={`size-7 rounded-full transition-all flex items-center justify-center p-0.5 border ${
+                          isSel ? "border-zinc-950 ring-1 ring-zinc-950/20" : "border-black/15 hover:border-zinc-950/60"
                         }`}
                       >
-                        <span className="w-full h-full block rounded-none" style={{ backgroundColor: c.hex }} />
+                        <span className="w-full h-full block rounded-full" style={{ backgroundColor: c.hex }} />
                       </button>
                     );
                   })}
@@ -154,20 +150,19 @@ export function QuickViewModal({ product, open, onClose }: Props) {
 
             {/* Sizes */}
             <div className="mt-5">
-              <div className="text-mono text-muted-foreground mb-3" style={{ fontSize: "10px", letterSpacing: "0.25em" }}>
-                SELECT SIZE
+              <div className="text-[10px] font-medium tracking-[0.18em] uppercase text-zinc-500 mb-2.5">
+                Select Size
               </div>
               <div className="grid grid-cols-4 gap-2">
                 {product.sizes.map((s) => (
                   <button
                     key={s}
                     onClick={() => setSize(s)}
-                    className={`h-10 border text-mono transition-all duration-150 ${
+                    className={`h-9 rounded-full border text-xs font-medium transition-all duration-150 ${
                       size === s
-                        ? "bg-foreground text-background border-foreground"
-                        : "border-border text-muted-foreground hover:border-primary hover:text-primary bg-surface/50"
+                        ? "bg-zinc-950 text-white border-zinc-950"
+                        : "border-black/12 text-zinc-700 hover:border-zinc-950 bg-white/70"
                     }`}
-                    style={{ fontSize: "12px" }}
                   >
                     {s}
                   </button>
@@ -180,25 +175,24 @@ export function QuickViewModal({ product, open, onClose }: Props) {
               <button
                 onClick={handleAdd}
                 disabled={!size}
-                className={`flex-1 h-12 font-bold text-mono transition-all duration-300 ${
+                className={`flex-1 h-11 rounded-full text-xs font-medium tracking-[0.14em] uppercase transition-all duration-300 ${
                   added
-                    ? "bg-secondary text-secondary-foreground"
+                    ? "bg-emerald-600 text-white"
                     : size
-                    ? "bg-primary text-primary-foreground hover:glow-primary"
-                    : "bg-surface border border-border text-muted-foreground cursor-not-allowed"
+                    ? "bg-zinc-950 text-white hover:bg-zinc-800"
+                    : "bg-black/[0.04] border border-black/10 text-zinc-400 cursor-not-allowed"
                 }`}
-                style={{ fontSize: "11px", letterSpacing: "0.2em" }}
               >
-                {added ? "✓ ADDED TO BAG" : "ADD TO BAG"}
+                {added ? "✓ Added to Bag" : "Add to Bag"}
               </button>
               <button
                 onClick={() => toggle(product.slug)}
                 aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
-                className={`w-12 h-12 border flex items-center justify-center transition-all ${
-                  wished ? "border-accent bg-accent/10 text-accent" : "border-border text-muted-foreground hover:border-primary hover:text-primary"
+                className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all ${
+                  wished ? "border-zinc-950 bg-zinc-950/5 text-zinc-950" : "border-black/12 text-zinc-500 hover:border-zinc-950 hover:text-zinc-950"
                 }`}
               >
-                <Heart className={`size-4 ${wished ? "fill-accent" : ""}`} />
+                <Heart className={`size-4 ${wished ? "fill-zinc-950 text-zinc-950" : ""}`} />
               </button>
             </div>
 
@@ -206,10 +200,9 @@ export function QuickViewModal({ product, open, onClose }: Props) {
               to="/product/$slug"
               params={{ slug: product.slug }}
               onClick={onClose}
-              className="mt-5 text-mono text-muted-foreground hover:text-primary flex items-center gap-1.5 transition-colors self-start"
-              style={{ fontSize: "10px", letterSpacing: "0.2em" }}
+              className="mt-4 text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-500 hover:text-zinc-950 flex items-center gap-1.5 transition-colors self-start"
             >
-              VIEW FULL DETAILS
+              View Full Details →
             </Link>
           </div>
         </div>

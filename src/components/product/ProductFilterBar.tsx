@@ -195,14 +195,14 @@ export function ProductFilterBar({ filters, options, onChange, onClear, resultCo
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 4 }}
                 transition={{ duration: 0.18 }}
-                className="text-[11px] font-mono font-medium tracking-[0.16em] uppercase text-zinc-500 whitespace-nowrap"
+                className="text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-500 whitespace-nowrap tabular-nums"
               >
                 {pieces(resultCount)}
               </motion.span>
             </AnimatePresence>
             {trailing}
             <div className="hidden md:flex items-center gap-2">
-              <span className="text-[11px] font-mono font-medium tracking-[0.16em] uppercase text-zinc-500">Sort</span>
+              <span className="text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-500">Sort</span>
               <SortSelect value={filters.sort} onChange={(sort) => onChange({ sort })} className="w-44" />
             </div>
           </div>
@@ -299,14 +299,14 @@ export function ProductFilterBar({ filters, options, onChange, onClear, resultCo
                   type="button"
                   onClick={onClear}
                   disabled={active === 0}
-                  className="h-12 px-4 border border-border text-mono text-xs tracking-widest disabled:opacity-40"
+                  className="h-12 px-5 rounded-full border border-border text-xs font-medium tracking-[0.14em] uppercase disabled:opacity-40"
                 >
                   CLEAR ALL
                 </button>
                 <button
                   type="button"
                   onClick={() => setSheetOpen(false)}
-                  className="cta cta-primary rounded-full flex-1 h-12 bg-primary text-primary-foreground text-mono text-xs tracking-widest"
+                  className="cta cta-primary rounded-full flex-1 h-12 bg-primary text-primary-foreground text-xs font-medium tracking-[0.14em] uppercase"
                 >
                   SHOW {pieces(resultCount)}
                 </button>
@@ -345,7 +345,7 @@ export function ProductFilterSidebar({ filters, options, onChange, onClear, allC
         <span className="text-xs font-medium tracking-[0.16em] uppercase text-zinc-900 flex items-center gap-2">
           Filters
           {active > 0 && (
-            <span className="min-w-[18px] h-[18px] px-1.5 rounded-full bg-zinc-950 text-white text-[10px] leading-[18px] text-center font-mono">
+            <span className="min-w-[18px] h-[18px] px-1.5 rounded-full bg-zinc-950 text-white text-[10px] leading-[18px] text-center tabular-nums">
               {active}
             </span>
           )}
@@ -408,7 +408,7 @@ function SideSection({ title, count = 0, defaultOpen = true, children }: { title
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.4, opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="min-w-[18px] h-[18px] px-1 rounded-full bg-zinc-950 text-white text-[10px] leading-[18px] text-center font-mono"
+                className="min-w-[18px] h-[18px] px-1 rounded-full bg-zinc-950 text-white text-[10px] leading-[18px] text-center tabular-nums"
               >
                 {count}
               </motion.span>
@@ -445,7 +445,7 @@ type Ctx = {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <div className="text-mono text-xs tracking-[0.25em] text-muted-foreground mb-3">{title}</div>
+      <div className="text-xs font-medium tracking-[0.18em] uppercase text-muted-foreground mb-3">{title}</div>
       {children}
     </section>
   );
@@ -472,7 +472,7 @@ function FacetPopover({ label, count, width = "w-72", children }: { label: strin
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.4, opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="min-w-[18px] h-[18px] px-1 rounded-full bg-white text-zinc-950 text-[10px] leading-[18px] text-center font-mono"
+                className="min-w-[18px] h-[18px] px-1 rounded-full bg-white text-zinc-950 text-[10px] leading-[18px] text-center tabular-nums"
               >
                 {count}
               </motion.span>
@@ -651,7 +651,7 @@ function PriceOptions({ filters, options, onChange }: Ctx) {
           </CheckRow>
         );
       })}
-      <div className="text-mono text-[10px] tracking-[0.18em] text-zinc-500 mt-3.5 mb-2">CUSTOM RANGE (₹)</div>
+      <div className="text-[10px] font-medium tracking-[0.16em] uppercase text-zinc-500 mt-3.5 mb-2">CUSTOM RANGE (₹)</div>
       <div className="flex items-center gap-2">
         <input
           type="number"
@@ -688,7 +688,7 @@ function MoreOptions({ filters, options, onChange, toggle }: Ctx) {
       <CheckRow checked={filters.fresh} onClick={() => onChange({ fresh: !filters.fresh })}><span className="text-xs font-medium text-zinc-700 group-hover:text-zinc-950">New in (last {NEW_IN_DAYS} days)</span></CheckRow>
       {options.brands.length > 1 && (
         <>
-          <div className="text-mono text-[10px] tracking-[0.18em] text-zinc-500 mt-3.5 mb-1.5">BRAND</div>
+          <div className="text-[10px] font-medium tracking-[0.16em] uppercase text-zinc-500 mt-3.5 mb-1.5">BRAND</div>
           {options.brands.map((b) => (
             <CheckRow key={b} checked={filters.brands.some((x) => same(x, b))} onClick={() => toggle("brands", b)}>
               <span className="text-xs font-medium text-zinc-700 group-hover:text-zinc-950">{b}</span>

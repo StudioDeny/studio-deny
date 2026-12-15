@@ -218,7 +218,7 @@ export function DenySpace() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
           viewport={{ once: true }}
-          className="font-mono text-sm sm:text-base font-bold tracking-[0.25em] uppercase text-white mb-6 flex items-center justify-center gap-2"
+          className="text-xs sm:text-sm font-medium tracking-[0.2em] uppercase text-white mb-6 flex items-center justify-center gap-2"
         >
           <span className="text-white/40">—</span> A CULTURE. A COMMUNITY. A SPACE FOR WHAT’S NEXT. <span className="text-white/40">—</span>
         </motion.p>
@@ -229,7 +229,7 @@ export function DenySpace() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
           viewport={{ once: true }}
-          className="max-w-2xl mx-auto mb-10 space-y-4 text-sm sm:text-base text-mono leading-relaxed text-center text-white/85"
+          className="max-w-2xl mx-auto mb-10 space-y-4 text-sm sm:text-base leading-relaxed text-center text-white/85"
         >
           {toParagraphs(cfg.description).map((p, i) => (
             <p key={i}>{p}</p>
@@ -253,10 +253,10 @@ export function DenySpace() {
                 <div className="size-16 sm:size-18 rounded-full border border-white/30 flex items-center justify-center bg-black/60 shadow-[0_0_25px_rgba(255,255,255,0.12)] group-hover:border-white group-hover:shadow-[0_0_35px_rgba(255,255,255,0.3)] transition-all duration-300">
                   <Icon className="size-6 sm:size-7 text-white stroke-[1.5]" />
                 </div>
-                <div className="text-mono text-xs sm:text-xs font-bold tracking-[0.2em] uppercase text-white mt-1">
+                <div className="text-xs font-semibold tracking-[0.16em] uppercase text-white mt-1">
                   {b.label}
                 </div>
-                <p className="text-xs sm:text-xs text-mono text-white/70 leading-snug max-w-[160px]">
+                <p className="text-xs text-white/70 leading-snug max-w-[160px]">
                   {b.desc}
                 </p>
               </motion.div>

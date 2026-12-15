@@ -29,11 +29,11 @@ function Form({ ctaLabel, successHeading, successBody }: { ctaLabel: string; suc
 
   if (status === "done") {
     return (
-      <div className="mt-8 flex flex-col items-center gap-3">
-        <div className="text-secondary font-bold text-mono" style={{ fontSize: "11px", letterSpacing: "0.25em" }}>
+      <div className="mt-8 flex flex-col items-center gap-2">
+        <div className="text-zinc-950 font-semibold text-xs tracking-[0.2em] uppercase">
           {successHeading}
         </div>
-        <p className="text-muted-foreground text-mono" style={{ fontSize: "12px" }}>
+        <p className="text-zinc-500 text-xs">
           {successBody}
         </p>
       </div>
@@ -47,15 +47,13 @@ function Form({ ctaLabel, successHeading, successBody }: { ctaLabel: string; suc
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="your@email.com"
-        className="flex-1 bg-surface border border-border px-4 h-12 text-mono text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary transition-colors"
-        style={{ fontSize: "13px" }}
+        className="flex-1 rounded-full bg-white/85 backdrop-blur-sm border border-black/12 px-5 h-12 text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors"
         required
       />
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="cta cta-primary h-12 px-6 rounded-full bg-primary text-primary-foreground font-bold text-mono hover:glow-primary btn-shimmer disabled:opacity-50 whitespace-nowrap"
-        style={{ fontSize: "11px", letterSpacing: "0.2em" }}
+        className="cta cta-primary h-12 px-7 rounded-full bg-zinc-950 text-white text-xs font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 btn-shimmer disabled:opacity-50 whitespace-nowrap transition-colors"
       >
         {status === "submitting" ? "…" : ctaLabel}
       </button>

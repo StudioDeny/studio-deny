@@ -111,9 +111,6 @@ export function Reviews({ slug }: { slug: string }) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
-          <div className="text-mono text-[10px] tracking-[0.26em] uppercase text-zinc-500 mb-1.5">
-            COMMUNITY FEEDBACK
-          </div>
           <div className="flex flex-wrap items-center gap-4">
             <h2
               className="font-medium tracking-[-0.02em] text-zinc-950 uppercase"
@@ -122,10 +119,10 @@ export function Reviews({ slug }: { slug: string }) {
               REVIEWS
             </h2>
             {count > 0 && (
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/80 border border-black/8 px-3.5 py-1.5">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/80 border border-black/8 px-3.5 py-1.5 tabular-nums">
                 <Stars value={avg} />
-                <span className="text-mono text-xs font-medium text-zinc-900">{avg.toFixed(1)}</span>
-                <span className="text-mono text-[11px] text-zinc-400">· {count}</span>
+                <span className="text-xs font-medium text-zinc-900">{avg.toFixed(1)}</span>
+                <span className="text-[11px] text-zinc-400">· {count}</span>
               </div>
             )}
           </div>
@@ -135,7 +132,7 @@ export function Reviews({ slug }: { slug: string }) {
           {!user ? (
             <Link
               to="/account"
-              className="cta cta-secondary rounded-full border border-black/15 bg-white/80 px-5 h-10 inline-flex items-center text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors"
+              className="cta cta-secondary rounded-full border border-black/15 bg-white/80 px-5 h-10 inline-flex items-center text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors"
             >
               Sign in to review
             </Link>
@@ -143,7 +140,7 @@ export function Reviews({ slug }: { slug: string }) {
             <button
               type="button"
               onClick={() => { playTap(); setFormOpen((o) => !o); }}
-              className={`rounded-full px-5 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase transition-all ${
+              className={`rounded-full px-5 h-10 text-[11px] font-medium tracking-[0.14em] uppercase transition-all ${
                 formOpen
                   ? "border border-black/15 bg-white text-zinc-700 hover:border-zinc-950"
                   : "bg-zinc-950 text-white hover:bg-zinc-800 shadow-xs"
@@ -152,7 +149,7 @@ export function Reviews({ slug }: { slug: string }) {
               {formOpen ? "Cancel" : "Write a Review"}
             </button>
           ) : (
-            <span className="rounded-full bg-black/[0.04] border border-black/8 px-4 py-2 text-mono text-[10px] tracking-[0.14em] uppercase text-zinc-500">
+            <span className="rounded-full bg-black/[0.04] border border-black/8 px-4 py-2 text-[10px] tracking-[0.14em] uppercase text-zinc-500">
               Verified buyers can review
             </span>
           )}
@@ -196,7 +193,7 @@ export function Reviews({ slug }: { slug: string }) {
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-mono text-[10px] tracking-[0.16em] uppercase text-zinc-500 mb-1.5">
+              <label className="block text-[10px] font-medium tracking-[0.16em] uppercase text-zinc-500 mb-1.5">
                 Headline
               </label>
               <input
@@ -210,7 +207,7 @@ export function Reviews({ slug }: { slug: string }) {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-mono text-[10px] tracking-[0.16em] uppercase text-zinc-500 mb-1.5">
+              <label className="block text-[10px] font-medium tracking-[0.16em] uppercase text-zinc-500 mb-1.5">
                 Your Review
               </label>
               <textarea
@@ -227,7 +224,7 @@ export function Reviews({ slug }: { slug: string }) {
 
           {/* Photo Upload */}
           <div>
-            <div className="text-mono text-[10px] tracking-[0.16em] uppercase text-zinc-500 mb-2">
+            <div className="text-[10px] font-medium tracking-[0.16em] uppercase text-zinc-500 mb-2">
               Photos (Optional · up to 4)
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -247,7 +244,7 @@ export function Reviews({ slug }: { slug: string }) {
               {images.length < 4 && (
                 <label className="size-16 rounded-xl border border-dashed border-black/20 hover:border-zinc-950 flex flex-col items-center justify-center gap-1 cursor-pointer text-zinc-500 hover:text-zinc-950 transition-colors">
                   {uploading ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
-                  <span className="text-[9px] font-mono uppercase">Add</span>
+                  <span className="text-[9px] font-medium uppercase">Add</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -265,7 +262,7 @@ export function Reviews({ slug }: { slug: string }) {
             <button
               type="submit"
               disabled={submitting || uploading}
-              className="cta cta-primary h-11 px-7 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-50 text-mono text-[11px] font-medium tracking-[0.18em] uppercase inline-flex items-center gap-2 transition-colors"
+              className="cta cta-primary h-11 px-7 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-50 text-[11px] font-medium tracking-[0.16em] uppercase inline-flex items-center gap-2 transition-colors"
             >
               {submitting && <Loader2 className="size-3.5 animate-spin" />}
               {submitting ? "Publishing..." : "Publish Review"}
@@ -314,7 +311,7 @@ export function Reviews({ slug }: { slug: string }) {
               )}
             </div>
 
-            <div className="flex items-center justify-between text-mono text-[10px] tracking-[0.14em] uppercase text-zinc-400 mt-5 pt-3.5 border-t border-black/6">
+            <div className="flex items-center justify-between text-[10px] tracking-[0.14em] uppercase text-zinc-400 mt-5 pt-3.5 border-t border-black/6">
               <span className="text-zinc-600 font-medium">{r.author}</span>
               <span>{r.date}</span>
             </div>

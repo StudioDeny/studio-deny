@@ -188,7 +188,7 @@ export function WhyUsSection() {
 
         {/* Top Row: Minimal Index */}
         <div className={`relative z-10 flex ${cfg.text_align === "center" ? "justify-center" : "justify-start"}`}>
-          <span className="text-mono text-[11px] tracking-[0.25em] text-white/60">
+          <span className="text-[11px] font-medium tracking-[0.22em] text-white/60 tabular-nums">
             {String(idx + 1).padStart(2, "0")}
           </span>
         </div>

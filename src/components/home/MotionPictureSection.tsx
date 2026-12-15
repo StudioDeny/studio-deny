@@ -54,7 +54,7 @@ export function MotionPictureSection() {
           {heading.text}
         </EditorialHeading>
         {cfg.subtext && (
-          <EditorialParagraph className="mt-8 text-lg md:text-xl text-white/80 text-mono tracking-[0.2em] max-w-2xl mx-auto leading-relaxed" delay={0.25}>
+          <EditorialParagraph className="mt-6 text-base sm:text-lg text-white/80 font-normal tracking-[0.12em] max-w-2xl mx-auto leading-relaxed" delay={0.25}>
             {cfg.subtext}
           </EditorialParagraph>
         )}

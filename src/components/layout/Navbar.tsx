@@ -195,7 +195,7 @@ export function Navbar() {
                           : "text-zinc-600 hover:bg-black/[0.04] hover:text-zinc-950 font-normal"
                     }`}
                   >
-                    <span>{cat.label}</span>
+                    <span className="capitalize">{cat.label}</span>
                     <ChevronDown
                       className={`size-3 transition-transform duration-300 ease-out ${
                         isOpen ? "rotate-180 opacity-100" : "opacity-60"

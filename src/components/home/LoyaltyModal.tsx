@@ -134,9 +134,9 @@ export function LoyaltyModal() {
                 )}
 
                 {/* Badge */}
-                <div className="inline-flex items-center gap-2 border border-white/20 bg-white/5 px-3 py-1.5 mb-6">
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3.5 py-1.5 mb-6">
                   <Trophy className="w-3 h-3 text-primary" />
-                  <span className="text-mono text-xs tracking-[0.25em] text-white/70">{cfg.badge_text}</span>
+                  <span className="text-[11px] font-medium tracking-[0.18em] uppercase text-white/75">{cfg.badge_text}</span>
                 </div>
 
                 <h2 className="text-display text-[clamp(1.75rem,4vw,3rem)] leading-[0.9] tracking-[-0.02em] uppercase mb-4">
@@ -147,7 +147,7 @@ export function LoyaltyModal() {
                   </span>
                 </h2>
 
-                <p className="text-white/60 text-sm text-mono leading-relaxed mb-8 max-w-md">
+                <p className="text-white/65 text-sm leading-relaxed mb-8 max-w-md">
                   {cfg.body_text}
                 </p>
 
@@ -173,11 +173,11 @@ export function LoyaltyModal() {
                       sub: "per point",
                     },
                   ].map((item) => (
-                    <div key={item.label} className="border border-white/10 bg-white/[0.03] p-3 text-center">
+                    <div key={item.label} className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center">
                       <item.icon className="w-4 h-4 text-primary mx-auto mb-2 opacity-80" />
-                      <div className="text-mono text-xs tracking-[0.2em] text-white/40 mb-1">{item.label}</div>
-                      <div className="text-display text-xl leading-none">{item.value}</div>
-                      <div className="text-mono text-xs text-white/40 mt-1">{item.sub}</div>
+                      <div className="text-[10px] font-medium tracking-[0.18em] uppercase text-white/45 mb-1">{item.label}</div>
+                      <div className="text-display text-xl leading-none tabular-nums">{item.value}</div>
+                      <div className="text-[11px] text-white/45 mt-1">{item.sub}</div>
                     </div>
                   ))}
                 </div>
@@ -185,8 +185,8 @@ export function LoyaltyModal() {
                 {/* Tiers mini */}
                 <div className="flex gap-1.5 mb-8">
                   {tiers.map((t) => (
-                    <div key={t.name} className={`flex-1 ${t.color} border border-white/10 py-2 text-center`}>
-                      <div className="text-mono text-xs tracking-[0.15em] text-white/60">{t.name}</div>
+                    <div key={t.name} className={`flex-1 ${t.color} rounded-lg border border-white/10 py-2 text-center`}>
+                      <div className="text-[11px] font-medium tracking-[0.14em] uppercase text-white/70">{t.name}</div>
                     </div>
                   ))}
                 </div>
@@ -196,13 +196,13 @@ export function LoyaltyModal() {
                   <SiteLink
                     href={cfg.cta_primary_href}
                     onClick={dismiss}
-                    className="cta cta-inverse flex-1 bg-white text-black h-11 inline-flex items-center justify-center gap-2 text-mono text-xs tracking-widest uppercase font-bold hover:bg-white/90 transition-colors"
+                    className="cta cta-inverse rounded-full flex-1 bg-white text-black h-11 inline-flex items-center justify-center gap-2 text-xs tracking-[0.16em] uppercase font-semibold hover:bg-white/90 transition-colors"
                   >
                     {cfg.cta_primary_text}
                   </SiteLink>
                   <button
                     onClick={dismiss}
-                    className="cta cta-light rounded-full border border-white/15 h-11 px-5 text-mono text-xs tracking-widest text-white/50 hover:text-white hover:border-white/40 transition-colors"
+                    className="cta cta-light rounded-full border border-white/15 h-11 px-5 text-xs tracking-[0.14em] uppercase text-white/60 hover:text-white hover:border-white/40 transition-colors"
                   >
                     {cfg.cta_secondary_text}
                   </button>

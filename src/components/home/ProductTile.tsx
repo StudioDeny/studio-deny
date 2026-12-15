@@ -168,11 +168,10 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
                 key={opt.variantId ?? opt.size}
                 disabled={!opt.inStock}
                 onClick={(e) => { e.preventDefault(); handleQuickAdd(opt); }}
-                className={`rounded-full px-2.5 py-1 text-mono font-semibold border transition-colors ${opt.inStock
+                className={`rounded-full px-2.5 py-1 text-[10px] font-semibold border transition-colors ${opt.inStock
                     ? "border-foreground/30 hover:bg-foreground hover:text-background"
                     : "border-border opacity-30 line-through cursor-not-allowed"
                   }`}
-                style={{ fontSize: "10px" }}
               >
                 {opt.size}
               </button>

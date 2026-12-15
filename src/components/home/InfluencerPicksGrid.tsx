@@ -99,7 +99,7 @@ function GridTile({ pick, onOpen }: { pick: PickWithTags; onOpen: () => void }) 
 
         <div className="absolute top-3 left-3">
           <p className="text-white font-display text-sm uppercase drop-shadow">{pick.name}</p>
-          {pick.handle && <p className="text-white/70 text-mono text-xs drop-shadow">{pick.handle}</p>}
+          {pick.handle && <p className="text-white/70 text-xs drop-shadow">{pick.handle}</p>}
         </div>
 
         {/* Tagged product(s) overlay — only while hovering/playing */}
@@ -212,7 +212,7 @@ function Lightbox({
                 <span className="size-16 rounded-full bg-white/15 backdrop-blur-sm border border-white/40 flex items-center justify-center group-hover/watch:scale-110 transition-transform">
                   <Play className="size-7 fill-white ml-0.5" />
                 </span>
-                <span className="text-xs tracking-[0.15em] uppercase text-mono inline-flex items-center gap-1.5">
+                <span className="text-xs tracking-[0.14em] uppercase inline-flex items-center gap-1.5">
                   View original post <ExternalLink className="size-3" />
                 </span>
               </a>
@@ -232,7 +232,7 @@ function Lightbox({
 
         <div className="absolute top-4 left-16 right-16 text-white">
           <p className="font-display text-lg uppercase">{pick.name}</p>
-          {pick.handle && <p className="text-white/60 text-mono text-xs">{pick.handle}</p>}
+          {pick.handle && <p className="text-white/60 text-xs">{pick.handle}</p>}
         </div>
 
         {pick.quote && (
@@ -374,7 +374,7 @@ export function InfluencerPicksGrid() {
 
       {instagramUrl && (
         <div className="mt-10 flex flex-col items-center gap-3 text-center">
-          <p className="text-mono text-xs sm:text-sm tracking-[0.2em] uppercase text-muted-foreground">
+          <p className="text-xs sm:text-sm tracking-[0.18em] uppercase text-muted-foreground">
             Follow for more content from Studio Deny
           </p>
           <a
@@ -382,7 +382,7 @@ export function InfluencerPicksGrid() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="STUDIO DENY on Instagram"
-            className="cta cta-primary h-11 px-6"
+            className="cta cta-primary rounded-full h-11 px-6"
           >
             <Instagram className="size-4" /> STUDIO DENY
           </a>

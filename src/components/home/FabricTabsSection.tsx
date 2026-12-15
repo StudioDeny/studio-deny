@@ -83,9 +83,9 @@ export function FabricTabsSection() {
             <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-transparent pointer-events-none z-20" />
 
             {/* Top-left Index Badge */}
-            <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-30 pointer-events-none flex items-center gap-2 bg-black/60 backdrop-blur-md border border-white/15 px-3 py-1.5">
+            <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-30 pointer-events-none flex items-center gap-2 rounded-full bg-black/60 backdrop-blur-md border border-white/15 px-3.5 py-1.5">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              <span className="text-mono text-xs sm:text-xs tracking-[0.25em] text-white/90 uppercase font-semibold">
+              <span className="text-[11px] tracking-[0.2em] text-white/90 uppercase font-medium tabular-nums">
                 SPECS [ 0{fabricTabs.findIndex((t) => t.id === activeFabric.id) + 1} / 0{fabricTabs.length} ]
               </span>
             </div>
@@ -98,7 +98,7 @@ export function FabricTabsSection() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               >
-                <div className="text-mono text-xs sm:text-xs tracking-[0.3em] text-primary uppercase font-bold mb-1">
+                <div className="text-xs tracking-[0.22em] text-primary uppercase font-semibold mb-1">
                   {activeFabric.name}
                 </div>
                 <div className="text-display text-xl sm:text-2xl text-white uppercase tracking-wider font-bold drop-shadow-md">
@@ -122,7 +122,7 @@ export function FabricTabsSection() {
                 >
                   <div className="flex items-center justify-between gap-4 mb-2">
                     <div className="flex items-baseline gap-4 sm:gap-6">
-                      <span className="text-mono text-xs sm:text-sm tracking-widest text-muted-foreground font-semibold">
+                      <span className="text-xs sm:text-sm tracking-widest text-muted-foreground font-medium tabular-nums">
                         0{idx + 1}
                       </span>
                       <h3
@@ -167,10 +167,10 @@ export function FabricTabsSection() {
                     className="overflow-hidden"
                   >
                     <div className="pt-2 pl-8 sm:pl-12">
-                      <h4 className="text-xs sm:text-sm font-bold tracking-[0.2em] uppercase text-mono text-primary mb-2">
+                      <h4 className="text-xs sm:text-sm font-semibold tracking-[0.16em] uppercase text-primary mb-2">
                         {fabric.title}
                       </h4>
-                      <p className="text-sm sm:text-base text-muted-foreground font-mono leading-relaxed max-w-xl">
+                      <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-xl">
                         {fabric.desc}
                       </p>
                     </div>

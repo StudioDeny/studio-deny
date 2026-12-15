@@ -155,7 +155,7 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.45 }}
-              className="text-base sm:text-lg leading-relaxed max-w-xl text-mono text-white/80 mx-auto"
+              className="text-base sm:text-lg leading-relaxed max-w-xl text-white/80 font-normal mx-auto"
             >
               {slide.subtitle}
             </motion.p>

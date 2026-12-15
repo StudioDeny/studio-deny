@@ -83,7 +83,7 @@ export function CategoryCarousel() {
               {slide.label}
             </h2>
             {slide.subtitle && (
-              <p className="text-white/85 text-mono text-sm sm:text-base mt-3 max-w-md">{slide.subtitle}</p>
+              <p className="text-white/85 text-sm sm:text-base mt-3 max-w-md font-normal">{slide.subtitle}</p>
             )}
           </motion.div>
         </AnimatePresence>
@@ -99,7 +99,7 @@ export function CategoryCarousel() {
         >
           <SiteLink
             href={slide.href}
-            className="cta cta-light h-12 px-8 shadow-xl"
+            className="cta cta-light rounded-full h-12 px-8 shadow-xl"
           >
             {slide.cta_label || "SHOP COLLECTION"}
           </SiteLink>
@@ -112,7 +112,7 @@ export function CategoryCarousel() {
             type="button"
             aria-label="Previous slide"
             onClick={() => go(-1)}
-            className="absolute z-[3] left-3 sm:left-6 top-1/2 -translate-y-1/2 size-10 sm:size-12 flex items-center justify-center bg-white/10 hover:bg-white/25 backdrop-blur-sm border border-white/30 text-white transition-colors"
+            className="absolute z-[3] left-3 sm:left-6 top-1/2 -translate-y-1/2 size-10 sm:size-12 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white transition-colors"
           >
             <ChevronLeft className="size-5" />
           </button>
@@ -120,7 +120,7 @@ export function CategoryCarousel() {
             type="button"
             aria-label="Next slide"
             onClick={() => go(1)}
-            className="absolute z-[3] right-3 sm:right-6 top-1/2 -translate-y-1/2 size-10 sm:size-12 flex items-center justify-center bg-white/10 hover:bg-white/25 backdrop-blur-sm border border-white/30 text-white transition-colors"
+            className="absolute z-[3] right-3 sm:right-6 top-1/2 -translate-y-1/2 size-10 sm:size-12 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white transition-colors"
           >
             <ChevronRight className="size-5" />
           </button>
