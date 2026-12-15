@@ -93,6 +93,8 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
         onTouchEnd={handleTouchEnd}
       >
         {/* Product Photos Stack with Crossfade */}
+        <div aria-hidden="true" className="absolute inset-0 media-shimmer" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-xl ring-1 ring-inset ring-black/[0.06]" />
         {photos.map((src, i) => (
           <img
             key={src + i}
@@ -206,10 +208,16 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
               {product.colors.slice(0, 4).map((c) => (
                 <span
                   key={c.name}
-                  title={c.name}
-                  className="size-2 rounded-full ring-1 ring-black/15"
-                  style={{ backgroundColor: c.hex }}
-                />
+                  className="group/swatch relative inline-flex items-center justify-center"
+                >
+                  <span
+                    className="size-2.5 rounded-full ring-1 ring-black/15 transition-transform duration-200 group-hover/swatch:scale-125"
+                    style={{ backgroundColor: c.hex }}
+                  />
+                  <span className="pointer-events-none absolute bottom-full mb-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-zinc-950/90 backdrop-blur-sm px-2 py-0.5 text-[9px] font-medium tracking-[0.08em] text-white opacity-0 translate-y-1 group-hover/swatch:opacity-100 group-hover/swatch:translate-y-0 transition-all duration-150 z-30">
+                    {c.name}
+                  </span>
+                </span>
               ))}
               {product.colors.length > 4 && (
                 <span className="text-[10px] text-zinc-400">+{product.colors.length - 4}</span>

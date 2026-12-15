@@ -192,6 +192,32 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
         durationMs={AUTOPLAY_MS}
         className="absolute z-10 bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2"
       />
+
+      {/* Minimal editorial hero framing: bottom-left scroll cue + bottom-right slide index */}
+      <div
+        aria-hidden="true"
+        className="hidden sm:flex items-center gap-2.5 absolute z-10 bottom-7 left-8 lg:left-14 pointer-events-none text-white/65"
+      >
+        <span className="relative h-6 w-px bg-white/25 overflow-hidden">
+          <motion.span
+            className="absolute inset-x-0 top-0 h-3 bg-white"
+            animate={{ y: ["-100%", "200%"] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </span>
+        <span className="text-[10px] font-medium tracking-[0.22em] uppercase">Scroll</span>
+      </div>
+
+      {data.length > 1 && (
+        <div
+          aria-hidden="true"
+          className="hidden sm:flex items-center gap-1.5 absolute z-10 bottom-7 right-8 lg:right-14 pointer-events-none tabular-nums text-[11px] font-medium tracking-[0.18em] text-white/75"
+        >
+          <span className="text-white">{String(active + 1).padStart(2, "0")}</span>
+          <span className="text-white/40">/</span>
+          <span className="text-white/55">{String(data.length).padStart(2, "0")}</span>
+        </div>
+      )}
     </section>
   );
 }

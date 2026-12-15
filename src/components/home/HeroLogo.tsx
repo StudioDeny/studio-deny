@@ -11,7 +11,6 @@ const INTRO_MS = 950;
 const DOCK_AT = 0.55;
 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -93,28 +92,56 @@ export function HeroLogo({ hasHero }: { hasHero: boolean | undefined }) {
     if (!mountedAt.current) mountedAt.current = performance.now();
 
     let frame = 0;
+    let lastTime = performance.now();
 
-    const render = () => {
-      frame = 0;
-      const now = performance.now();
+    // Cached layout metrics (refreshed on mount, resize, and font load — never per scroll frame)
+    let naturalW = 0;
+    let naturalH = 0;
+    let topbarH = 0;
+    let heroH = Math.max(420, window.innerHeight);
+    let heroPose: Pose = { x: window.innerWidth / 2, y: heroH / 2, w: 1 };
+    let navPose: Pose = heroPose;
+    let smoothScrollT = hasHero ? clamp01(window.scrollY / (heroH * DOCK_AT)) : 0;
+
+    const measure = () => {
       const logoText = el.firstElementChild as HTMLElement | null;
       if (!logoText) return;
-      const naturalW = logoText.offsetWidth; // untransformed, at the hero size
-      const naturalH = logoText.offsetHeight;
+      naturalW = logoText.offsetWidth;
+      naturalH = logoText.offsetHeight;
       if (!naturalW) return;
 
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const topbarH =
+      topbarH =
         parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topbar-h")) || 0;
-      const heroH = Math.max(420, vh - topbarH); // HeroSlider: calc(100vh - topbar), min 420px
+      heroH = Math.max(420, vh);
+      heroPose = { x: vw / 2, y: heroH / 2, w: naturalW };
+      navPose = poseOf(document.querySelector("[data-nav-logo] .brand-logo")) ?? heroPose;
+    };
 
-      const heroPose: Pose = { x: vw / 2, y: topbarH + heroH / 2, w: naturalW };
-      const navPose = poseOf(document.querySelector("[data-nav-logo] .brand-logo")) ?? heroPose;
+    measure();
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        measure();
+        schedule();
+      });
+    }
+
+    const render = (now: number) => {
+      frame = 0;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      if (!naturalW) {
+        measure();
+        if (!naturalW) return;
+      }
 
       // The preloader logo only exists while the preloader does; remember
       // where it was so the glide starts from its last real position.
-      const livePreloader = poseOf(document.querySelector("[data-preloader-logo] .brand-logo"));
+      const livePreloader = !skipIntro.current && introStartedAt.current === null
+        ? poseOf(document.querySelector("[data-preloader-logo] .brand-logo"))
+        : null;
       if (livePreloader) preloaderPose.current = livePreloader;
       const startPose = preloaderPose.current ?? heroPose;
 
@@ -127,15 +154,17 @@ export function HeroLogo({ hasHero }: { hasHero: boolean | undefined }) {
 
       const base = mix(startPose, rest, easeOut(introT));
 
-      // Scroll carries it from the hero into the navbar.
-      const scrollT = hasHero ? easeInOut(clamp01(window.scrollY / (heroH * DOCK_AT))) : 0;
-      const pose = hasHero ? mix(base, navPose, scrollT) : base;
+      // Linear scroll target + exponential frame damping for buttery-smooth 60/120fps motion
+      const targetScrollT = hasHero ? clamp01(window.scrollY / (heroH * DOCK_AT)) : 0;
+      const alpha = 1 - Math.exp(-dt * 18);
+      smoothScrollT += (targetScrollT - smoothScrollT) * alpha;
+      if (Math.abs(targetScrollT - smoothScrollT) < 0.0004) {
+        smoothScrollT = targetScrollT;
+      }
 
-      const docked = hasHero ? scrollT >= 1 : introT >= 1 && hasHero === false;
-      // White for as long as it is over the hero or the preloader, and black
-      // only while it is actually inside the navbar: the colour follows how
-      // much of the logo has crossed the navbar's bottom edge, not how far
-      // the page has scrolled — so it never goes grey over the photo.
+      const pose = hasHero ? mix(base, navPose, smoothScrollT) : base;
+
+      const docked = hasHero ? smoothScrollT >= 0.999 && targetScrollT >= 0.999 : introT >= 1 && hasHero === false;
       const scaledH = naturalH * (pose.w / naturalW);
       const insideNav = clamp01((topbarH - (pose.y - scaledH / 2)) / scaledH);
       const whiteness = 1 - insideNav;
@@ -144,14 +173,7 @@ export function HeroLogo({ hasHero }: { hasHero: boolean | undefined }) {
 
       el.style.transform = `translate3d(${pose.x - naturalW / 2}px, ${pose.y - naturalH / 2}px, 0) scale(${pose.w / naturalW})`;
       el.style.color = `rgb(${shade}, ${shade}, ${shade})`;
-      // A soft shadow keeps white type legible on bright hero photos; it
-      // fades out as the logo darkens on its way to the white navbar.
-      // Three layers: a tight edge that separates the letterforms from a
-      // light photo, a mid halo, and a wide soft glow. A single wide blur
-      // alone (the earlier version) was too diffuse to read on bright
-      // images. All three scale with `whiteness`, so they fade away as the
-      // logo turns black in the navbar.
-      const a = (n: number) => (n * whiteness).toFixed(3);
+      const a = (n: number) => (n * whiteness).toFixed(2);
       el.style.textShadow = `0 1px 2px rgba(0,0,0,${a(0.5)}), 0 0 14px rgba(0,0,0,${a(0.4)}), 0 6px 60px rgba(0,0,0,${a(0.45)})`;
       el.style.opacity = String(fadeIn);
       el.style.visibility = docked ? "hidden" : "visible";
@@ -159,23 +181,30 @@ export function HeroLogo({ hasHero }: { hasHero: boolean | undefined }) {
       const navLogo = document.querySelector<HTMLElement>("[data-nav-logo] .brand-logo");
       if (navLogo) navLogo.style.opacity = docked ? "1" : "0";
 
-      // Keep animating through the preloader and the glide; after that, only
-      // scroll and resize move it.
       const settling = !skipIntro.current && introT < 1;
-      if (settling || fadeIn < 1) schedule();
+      const damping = Math.abs(targetScrollT - smoothScrollT) > 0.0004;
+      if (settling || fadeIn < 1 || damping) schedule();
     };
 
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(render);
+    function schedule() {
+      if (!frame) {
+        lastTime = performance.now() - 16;
+        frame = requestAnimationFrame(render);
+      }
+    }
+
+    const onResize = () => {
+      measure();
+      schedule();
     };
 
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", onResize);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", onResize);
     };
   }, [reduceMotion, hasHero, preloaderDone]);
 

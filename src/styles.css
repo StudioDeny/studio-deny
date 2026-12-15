@@ -858,3 +858,50 @@ body:has([data-overlay]) .hero-logo {
   --cta-sweep-fg: #fff;
   --cta-glow: rgba(5, 150, 105, 0.4);
 }
+
+/* Specular light-sweep across pill CTAs on hover */
+.cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 75%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.cta:hover::after {
+  transform: translateX(120%);
+}
+
+/* Subtle editorial film-grain overlay */
+.film-grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  pointer-events: none;
+  opacity: 0.024;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* Subtle shimmer for loading product media */
+@keyframes media-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.media-shimmer {
+  background: linear-gradient(90deg, #EFEFF1 25%, #F7F7F9 50%, #EFEFF1 75%);
+  background-size: 200% 100%;
+  animation: media-shimmer 1.8s ease-in-out infinite;
+}

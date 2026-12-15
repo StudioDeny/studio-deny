@@ -182,9 +182,23 @@ export function DenySpace() {
 
   return (
     <section
-      className="dark-section py-8 sm:py-12 px-4 sm:px-8 lg:px-16 relative overflow-hidden bg-[#080808] text-white select-none"
+      className="dark-section group/spot py-8 sm:py-12 px-4 sm:px-8 lg:px-16 relative overflow-hidden bg-[#080808] text-white select-none"
       style={hasBgMedia ? undefined : { background: bg }}
+      onMouseMove={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--spot-x", `${e.clientX - rect.left}px`);
+        e.currentTarget.style.setProperty("--spot-y", `${e.clientY - rect.top}px`);
+      }}
     >
+      {/* Subtle cursor-following radial spotlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[2] opacity-0 group-hover/spot:opacity-100 transition-opacity duration-500"
+        style={{
+          background:
+            "radial-gradient(520px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(255,255,255,0.08), transparent 65%)",
+        }}
+      />
       {/* BACKGROUND MEDIA IF CONFIGURED */}
       {hasBgMedia && (
         cfg.bg_media_type === "video" ? (

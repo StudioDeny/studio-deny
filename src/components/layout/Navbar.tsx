@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useState, useEffect, useRef, type CSSProperties } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { X, MagnifyingGlass, ArrowRight, User, Heart, ShoppingBag, CaretDown } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { listProducts, type Product } from "@/lib/productsStore";
@@ -25,6 +25,8 @@ export function Navbar() {
   // left: the panel content slides in from the side the visitor tapped.
   const [tabDirection, setTabDirection] = useState(1);
   const [scrolled, setScrolled] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 260, damping: 32, restDelta: 0.001 });
   const { user } = useAuth();
   const { count: cartCount, open: openCart } = useCart();
   const { slugs: wishSlugs } = useWishlist();
@@ -176,6 +178,14 @@ export function Navbar() {
           }`}
           onMouseLeave={handleMouseLeaveNav}
         >
+          {/* Hairline scroll progress bar */}
+          {!transparent && (
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left bg-zinc-950/75"
+              style={{ scaleX: smoothProgress }}
+            />
+          )}
           {/* Left — category nav (desktop only) */}
           <div className="hidden sm:flex items-center gap-2 lg:gap-3 font-body">
             <div className="relative z-[102] flex items-center gap-1 lg:gap-2 py-0.5">

@@ -199,8 +199,23 @@ export function Footer() {
       </Link>
 
       {/* Studio credit, set as a signature rather than a badge */}
-      <div className="bg-[#111111] border-t border-white/[0.08] rounded-none">
-        <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 py-3 flex flex-col sm:flex-row items-center justify-center md:justify-start gap-2 sm:gap-3.5">
+      <div
+        className="group/credit relative overflow-hidden bg-[#111111] border-t border-white/[0.08] rounded-none"
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty("--spot-x", `${e.clientX - rect.left}px`);
+          e.currentTarget.style.setProperty("--spot-y", `${e.clientY - rect.top}px`);
+        }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-0 group-hover/credit:opacity-100 transition-opacity duration-500"
+          style={{
+            background:
+              "radial-gradient(360px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(255,255,255,0.06), transparent 70%)",
+          }}
+        />
+        <div className="relative z-[1] max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 py-3 flex flex-col sm:flex-row items-center justify-center md:justify-start gap-2 sm:gap-3.5">
           <span className="text-[10px] font-medium tracking-[0.22em] uppercase text-white/50">
             Maintained &amp; Developed By
           </span>
