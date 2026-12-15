@@ -70,9 +70,9 @@ export function GenderSplit() {
                 className="absolute inset-0 w-full h-full object-cover"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
             <div className="absolute bottom-8 sm:bottom-12 left-6 sm:left-10 z-[1]">
-              <EditorialHeading as="h3" className="text-white text-[clamp(1.75rem,4vw,3rem)] text-display uppercase tracking-wider mb-4" delay={idx * 0.1}>
+              <EditorialHeading as="h3" className="text-white text-[clamp(1.75rem,3.4vw,2.75rem)] text-display tracking-[-0.025em] mb-4" delay={idx * 0.1}>
                 {card.label}
               </EditorialHeading>
               <span className="cta cta-light h-10 px-6">

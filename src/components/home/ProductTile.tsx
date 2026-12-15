@@ -85,9 +85,9 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => { setHover(false); setShowSizes(false); }}
     >
-      {/* Photo area: fills the card above the name and price */}
+      {/* Photo area: sharp architectural 4px corners */}
       <div
-        className="relative h-[380px] sm:h-[440px] md:h-[480px] lg:h-[540px] shrink-0 overflow-hidden bg-surface rounded-2xl"
+        className="relative h-[380px] sm:h-[440px] md:h-[480px] lg:h-[540px] shrink-0 overflow-hidden bg-[#EFEFF1] rounded-[4px]"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
@@ -100,17 +100,17 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
             alt={i === 0 ? product.name : ""}
             loading="lazy"
             decoding="async"
-            className={`absolute inset-0 w-full h-full object-cover transition-all duration-400 ease-out ${i === activePhotoIndex ? "opacity-100 scale-100" : "opacity-0 scale-105 pointer-events-none"
+            className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-out ${i === activePhotoIndex ? "opacity-100 scale-100 group-hover:scale-[1.03]" : "opacity-0 scale-105 pointer-events-none"
               }`}
           />
         ))}
 
         {product.tag && (
           <span
-            className="absolute top-2.5 left-2.5 z-10 font-medium uppercase text-zinc-900 bg-white/80 backdrop-blur-md border border-white/50 px-2.5 py-1 leading-none shadow-xs rounded-full"
-            style={{ fontSize: "9px", letterSpacing: "0.14em" }}
+            className="absolute top-3 left-3 z-10 font-medium uppercase text-white bg-zinc-950/75 backdrop-blur-md px-2 py-1 leading-none rounded-[2px]"
+            style={{ fontSize: "9px", letterSpacing: "0.18em" }}
           >
-            {product.tag.toUpperCase()}
+            {product.tag}
           </span>
         )}
 
@@ -132,12 +132,12 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
             >
               <ChevronRight className="size-4 transition-transform duration-200 group-hover/arrow:translate-x-0.5" />
             </button>
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
+            <div className="absolute bottom-3 left-3 z-20 flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
               {photos.map((_, idx) => (
                 <span
                   key={idx}
-                  className={`h-1 rounded-full transition-all duration-200 ${
-                    idx === activePhotoIndex ? "w-3 bg-white" : "w-1 bg-white/55"
+                  className={`h-[2px] rounded-full transition-all duration-200 ${
+                    idx === activePhotoIndex ? "w-4 bg-white" : "w-2 bg-white/45"
                   }`}
                 />
               ))}
@@ -145,14 +145,17 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
           </>
         )}
 
-        {/* Quick add — open centered modal */}
+        {/* Quick Add — slides up cleanly on desktop hover */}
         <button
+          type="button"
           aria-label="Quick add to cart"
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); openQuickAdd(product); }}
-          className={`absolute bottom-2 right-2 md:bottom-3 md:right-3 size-7 md:size-8 rounded-full flex items-center justify-center shadow-xs transition-all duration-300 z-20 ${hover ? "md:opacity-100 md:scale-100" : "md:opacity-0 md:scale-90 opacity-100"
-            } bg-white/80 backdrop-blur-md border border-black/10 text-zinc-900 hover:bg-zinc-950 hover:text-white hover:border-zinc-950`}
+          className={`absolute bottom-2.5 right-2.5 z-20 h-8 px-2.5 md:px-3 rounded-[4px] flex items-center justify-center gap-1.5 bg-white/85 backdrop-blur-md border border-black/10 text-zinc-950 hover:bg-zinc-950 hover:text-white transition-all duration-300 ${
+            hover ? "md:opacity-100 md:translate-y-0" : "md:opacity-0 md:translate-y-1 opacity-100"
+          }`}
         >
-          <ShoppingBag className="size-3.5 md:size-4" strokeWidth={1.75} />
+          <ShoppingBag className="size-3.5" strokeWidth={1.6} />
+          <span className="hidden md:inline text-[10px] font-medium tracking-[0.14em] uppercase">Quick Add</span>
         </button>
 
         <div
@@ -178,10 +181,40 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
         </div>
       </div>
 
-      {/* Name and price, below the photo. Fixed photo height above keeps every card aligned while showing the full name. */}
-      <div className="pt-3 px-0.5 flex flex-col items-start justify-start gap-0.5 text-left min-w-0">
-        <p className="text-[13px] sm:text-sm font-medium tracking-[-0.01em] leading-snug text-zinc-900 group-hover:text-zinc-600 transition-colors">{product.name}</p>
-        <p className="text-xs font-normal text-zinc-500">{formatINR(product.price)}</p>
+      {/* Studio Deny 2-column architectural footer: Name + Price on row 1, Category + Swatches on row 2 */}
+      <div className="pt-3 px-0.5 flex flex-col gap-1 min-w-0">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-xs sm:text-[13px] font-medium tracking-[-0.01em] leading-snug text-zinc-950 group-hover:text-zinc-600 transition-colors truncate">
+            {product.name}
+          </p>
+          <div className="flex items-baseline gap-1.5 shrink-0 tabular-nums">
+            <span className="text-xs sm:text-[13px] font-normal text-zinc-700">{formatINR(product.price)}</span>
+            {product.compareAt && product.compareAt > product.price && (
+              <span className="text-[11px] text-zinc-400 line-through">{formatINR(product.compareAt)}</span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 min-h-[14px]">
+          <span className="text-[10px] tracking-[0.14em] uppercase text-zinc-400 truncate">
+            {product.category}
+          </span>
+          {product.colors && product.colors.length > 0 && (
+            <div className="flex items-center gap-1.5 shrink-0">
+              {product.colors.slice(0, 4).map((c) => (
+                <span
+                  key={c.name}
+                  title={c.name}
+                  className="size-2 rounded-full ring-1 ring-black/15"
+                  style={{ backgroundColor: c.hex }}
+                />
+              ))}
+              {product.colors.length > 4 && (
+                <span className="text-[10px] text-zinc-400">+{product.colors.length - 4}</span>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </Link>
   );

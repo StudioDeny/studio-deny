@@ -164,7 +164,7 @@ export function Navbar() {
       >
         {/* Main bar — left: category dropdowns, center: logo, right: icons — ALWAYS z-[100] ON TOP */}
         <div
-          className={`relative z-[100] transition-all duration-300 flex sm:grid sm:grid-cols-[1fr_auto_1fr] items-center justify-between px-4 sm:px-8 lg:px-16 py-2.5 sm:py-3 ${
+          className={`relative z-[100] transition-all duration-300 flex sm:grid sm:grid-cols-[1fr_auto_1fr] items-center justify-between px-4 sm:px-8 lg:px-14 py-2.5 sm:py-3 border-b border-black/[0.06] ${
             scrolled ? "bg-white/75 backdrop-blur-xl shadow-xs" : "bg-white/80 backdrop-blur-lg"
           }`}
           onMouseLeave={handleMouseLeaveNav}
@@ -180,25 +180,25 @@ export function Navbar() {
                     type="button"
                     onMouseEnter={() => handleMouseEnterTab(cat.id)}
                     onClick={() => { playTap(); setOpenDropdown((d) => (d === cat.id ? null : cat.id)); }}
-                    className={`nav-tab-btn group relative px-3 py-1.5 rounded-full flex items-center gap-1.5 text-[11px] font-mono tracking-[0.16em] uppercase transition-all duration-200 ${
+                    className={`nav-tab-btn group relative px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-[13px] tracking-[-0.01em] transition-all duration-200 ${
                       isOpen
-                        ? "bg-black/[0.06] text-black font-semibold"
-                        : "text-black/75 hover:bg-black/[0.04] hover:text-black font-medium"
+                        ? "bg-black/[0.06] text-zinc-950 font-medium"
+                        : "text-zinc-600 hover:bg-black/[0.04] hover:text-zinc-950 font-normal"
                     }`}
                   >
                     <span>{cat.label}</span>
                     <ChevronDown
                       className={`size-3 transition-transform duration-300 ease-out ${
-                        isOpen ? "rotate-180 text-black opacity-100" : "opacity-55"
+                        isOpen ? "rotate-180 text-zinc-950 opacity-100" : "opacity-50"
                       }`}
-                      strokeWidth={2}
+                      strokeWidth={1.75}
                     />
                   </button>
                 );
               })}
               <Link
                 to="/shop"
-                className="px-3 py-1.5 rounded-full text-[11px] font-mono tracking-[0.16em] uppercase text-black/65 hover:bg-black/[0.04] hover:text-black font-medium transition-all duration-200 hidden lg:inline-flex"
+                className="px-3.5 py-1.5 rounded-full text-[13px] tracking-[-0.01em] text-zinc-600 hover:bg-black/[0.04] hover:text-zinc-950 font-normal transition-all duration-200 hidden lg:inline-flex"
               >
                 Shop All
               </Link>
@@ -343,7 +343,7 @@ export function Navbar() {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.18, ease: "easeOut" }}
                   data-overlay
-                  className="fixed inset-x-0 bottom-0 top-[84px] z-[80] bg-black/20 pointer-events-auto"
+                  className="fixed inset-x-0 bottom-0 top-[84px] z-[80] bg-black/20 backdrop-blur-[2px] pointer-events-auto"
                   onClick={() => setOpenDropdown(null)}
                 />
               )}
@@ -356,7 +356,7 @@ export function Navbar() {
                   transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] as const }}
                   onMouseEnter={handleMouseEnterPanel}
                   onMouseLeave={handleMouseLeaveNav}
-                  className="absolute top-full left-0 right-0 w-full z-[90] bg-white/85 backdrop-blur-2xl border-b border-black/10 shadow-xl overflow-y-auto overscroll-contain min-h-[300px] max-h-[calc(100dvh-var(--topbar-h))]"
+                  className="absolute top-full left-0 right-0 w-full z-[90] bg-white/85 backdrop-blur-2xl border-b border-black/8 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.12)] overflow-y-auto overscroll-contain min-h-[300px] max-h-[calc(100dvh-var(--topbar-h))]"
                   data-lenis-prevent
                 >
                   {/* Invisible hover bridge connecting nav tab row to dropdown container */}

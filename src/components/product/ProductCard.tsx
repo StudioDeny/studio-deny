@@ -108,8 +108,8 @@ export function ProductCard({
       >
         {/* Image container */}
         <div
-          className="relative overflow-hidden rounded-2xl"
-          style={{ aspectRatio: "3/4", background: "var(--color-surface)" }}
+          className="relative overflow-hidden rounded-[4px]"
+          style={{ aspectRatio: "3/4", background: "#EFEFF1" }}
         >
           {/* Desktop: crossfade between product photos with hover arrows */}
           <div className="hidden md:block absolute inset-0">
@@ -121,7 +121,7 @@ export function ProductCard({
                 alt={i === 0 ? product.name : ""}
                 loading={i === 0 && priority ? "eager" : "lazy"}
                 decoding="async"
-                className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-out ${i === activeDesktopIndex ? "opacity-100 scale-100" : "opacity-0 scale-[1.03] pointer-events-none"
+                className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-out ${i === activeDesktopIndex ? "opacity-100 scale-100 group-hover:scale-[1.03]" : "opacity-0 scale-[1.03] pointer-events-none"
                   }`}
               />
             ))}
@@ -252,10 +252,11 @@ export function ProductCard({
           <button
             aria-label="Quick add to cart"
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); openQuickAdd(product); }}
-            className={`absolute bottom-2 right-2 md:bottom-2.5 md:right-2.5 size-7 md:size-8 rounded-full flex items-center justify-center shadow-xs transition-all duration-300 ease-out ${hover ? "md:opacity-100 md:scale-100" : "md:opacity-0 md:scale-95 opacity-100"
-              } bg-white/80 backdrop-blur-md border border-black/10 text-zinc-900 hover:bg-zinc-950 hover:text-white hover:border-zinc-950`}
+            className={`absolute bottom-2.5 right-2.5 h-8 px-2.5 md:px-3 rounded-[4px] flex items-center justify-center gap-1.5 transition-all duration-300 ease-out ${hover ? "md:opacity-100 md:translate-y-0" : "md:opacity-0 md:translate-y-1 opacity-100"
+              } bg-white/85 backdrop-blur-md border border-black/10 text-zinc-950 hover:bg-zinc-950 hover:text-white`}
           >
-            <ShoppingBag className="size-3.5 md:size-4" strokeWidth={1.75} />
+            <ShoppingBag className="size-3.5" strokeWidth={1.6} />
+            <span className="hidden md:inline text-[10px] font-medium tracking-[0.14em] uppercase">Quick Add</span>
           </button>
 
           <div
@@ -281,23 +282,45 @@ export function ProductCard({
           </div>
         </div>
 
-        {/* Product info — Minimal typography aligned cleanly */}
-        <div className="mt-2.5 px-0.5 flex flex-col items-start text-left gap-0.5">
-          <h3
-            className="font-medium text-xs sm:text-[13px] leading-snug text-zinc-900 group-hover:text-zinc-600 transition-colors tracking-[-0.01em]"
-          >
-            {product.name}
-          </h3>
+        {/* Studio Deny 2-column architectural footer: Name + Price on row 1, Category + Swatches on row 2 */}
+        <div className="mt-2.5 px-0.5 flex flex-col gap-1 min-w-0">
+          <div className="flex items-baseline justify-between gap-3">
+            <h3
+              className="font-medium text-xs sm:text-[13px] leading-snug text-zinc-950 group-hover:text-zinc-600 transition-colors tracking-[-0.01em] truncate"
+            >
+              {product.name}
+            </h3>
 
-          <div className="flex items-baseline justify-start gap-2">
-            <span className="font-normal text-xs text-zinc-500">{formatINR(product.price)}</span>
-            {hasDiscount && (
-              <span className="text-zinc-400 line-through text-[11px] sm:text-xs">
-                {formatINR(product.compareAt!)}
-              </span>
-            )}
+            <div className="flex items-baseline gap-1.5 shrink-0 tabular-nums">
+              <span className="font-normal text-xs sm:text-[13px] text-zinc-700">{formatINR(product.price)}</span>
+              {hasDiscount && (
+                <span className="text-zinc-400 line-through text-[11px]">
+                  {formatINR(product.compareAt!)}
+                </span>
+              )}
+            </div>
           </div>
 
+          <div className="flex items-center justify-between gap-2 min-h-[14px]">
+            <span className="text-[10px] tracking-[0.14em] uppercase text-zinc-400 truncate">
+              {product.category}
+            </span>
+            {product.colors && product.colors.length > 0 && (
+              <div className="flex items-center gap-1.5 shrink-0">
+                {product.colors.slice(0, 4).map((c) => (
+                  <span
+                    key={c.name}
+                    title={c.name}
+                    className="size-2 rounded-full ring-1 ring-black/15"
+                    style={{ backgroundColor: c.hex }}
+                  />
+                ))}
+                {product.colors.length > 4 && (
+                  <span className="text-[10px] text-zinc-400">+{product.colors.length - 4}</span>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </Link>
     </div>

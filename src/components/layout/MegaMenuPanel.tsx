@@ -91,8 +91,8 @@ export function MegaMenuPanel({
         : "grid-cols-4";
 
   return (
-    <div className={isDesktop ? "w-full bg-transparent text-black" : "flex flex-col gap-6 bg-white text-black"}>
-      <div className={isDesktop ? "max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 py-6 flex items-stretch gap-8 min-h-[300px]" : "contents"}>
+    <div className={isDesktop ? "w-full bg-transparent text-zinc-950" : "flex flex-col gap-6 bg-transparent text-zinc-950"}>
+      <div className={isDesktop ? "max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 py-7 flex items-stretch gap-8 min-h-[300px]" : "contents"}>
       {/* Navigation Links Column */}
       {isDesktop ? (
         <motion.div
@@ -104,16 +104,16 @@ export function MegaMenuPanel({
         >
           <div>
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-black/8">
-              <span className="text-mono text-[10px] tracking-[0.24em] uppercase text-zinc-500">
+              <span className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400">
                 {category.label}
               </span>
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               <Link
                 to={`/collections/${category.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` as any}
                 onClick={onNavigate}
-                className="text-mono text-[10px] tracking-[0.16em] uppercase text-zinc-900 hover:underline underline-offset-4"
+                className="text-[11px] font-medium text-zinc-700 hover:text-zinc-950 transition-colors"
               >
-                VIEW ALL
+                View all →
               </Link>
             </div>
             <div className="flex flex-col gap-0.5">
@@ -124,19 +124,19 @@ export function MegaMenuPanel({
                     <Link
                       to={l.href as any}
                       onClick={onNavigate}
-                      activeProps={{ className: "bg-black/[0.05] text-black font-medium" }}
-                      inactiveProps={{ className: "text-black/65 font-normal" }}
-                      className="group px-3 -mx-3 py-2 rounded-xl text-[13px] tracking-wide hover:bg-black/[0.04] hover:text-black transition-all duration-200 flex items-center justify-between capitalize w-full font-body"
+                      activeProps={{ className: "bg-black/[0.05] text-zinc-950 font-medium" }}
+                      inactiveProps={{ className: "text-zinc-600 font-normal" }}
+                      className="group px-3 -mx-3 py-2 rounded-xl text-[13px] tracking-[-0.01em] hover:bg-black/[0.04] hover:text-zinc-950 transition-all duration-200 flex items-center justify-between w-full"
                     >
                       <span>{l.label}</span>
-                      <span className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 text-xs text-black/45 font-mono">
+                      <span className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 text-xs text-zinc-400">
                         →
                       </span>
                     </Link>
                   </motion.div>
                 ))
               ) : (
-                <p className="text-xs text-black/40 py-2 font-mono italic">No category links.</p>
+                <p className="text-xs text-zinc-400 py-2">No category links.</p>
               )}
             </div>
           </div>
@@ -164,13 +164,13 @@ export function MegaMenuPanel({
             variants={containerVariants}
             initial="hidden"
             animate="show"
-            className={`grid ${desktopCols} items-center flex-1 min-w-0 gap-4`}
+            className={`grid ${desktopCols} items-start flex-1 min-w-0 gap-4`}
           >
             {category.products.map((p) => (
               <motion.div key={p.id} variants={productVariants} className="w-full">
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                 <Link to={p.href as any} onClick={onNavigate} className="group block w-full">
-                  <div className="relative w-full aspect-[4/5] max-h-[360px] overflow-hidden rounded-2xl bg-surface border border-black/8">
+                  <div className="relative w-full aspect-[4/5] max-h-[300px] overflow-hidden rounded-2xl bg-[#F3F3F5] ring-1 ring-black/[0.04]">
                     <img
                       {...responsiveImage(p.imageUrl, { maxWidth: 828, sizes: "25vw" })}
                       alt={p.label}
@@ -178,7 +178,14 @@ export function MegaMenuPanel({
                       decoding="async"
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
-                    {nameOverlay(p)}
+                  </div>
+                  <div className="pt-2.5 px-0.5 flex items-baseline justify-between gap-2">
+                    <p className="text-[13px] font-medium tracking-[-0.01em] text-zinc-900 group-hover:text-zinc-600 transition-colors truncate">
+                      {p.label}
+                    </p>
+                    <span className="text-xs font-normal text-zinc-500 tabular-nums shrink-0">
+                      {formatINR(p.price)}
+                    </span>
                   </div>
                 </Link>
               </motion.div>
@@ -191,16 +198,16 @@ export function MegaMenuPanel({
                   onClick={onNavigate}
                   className="group block w-full"
                 >
-                  <div className="relative w-full aspect-[4/5] max-h-[360px] overflow-hidden rounded-2xl bg-zinc-950 text-white p-6 flex flex-col justify-between border border-black/10">
-                    <span className="text-mono text-[10px] tracking-[0.24em] uppercase text-white/55">
-                      COLLECTION
+                  <div className="relative w-full aspect-[4/5] max-h-[300px] overflow-hidden rounded-2xl bg-zinc-950 text-white p-6 flex flex-col justify-between border border-black/10">
+                    <span className="text-[10px] font-medium tracking-[0.22em] uppercase text-white/50">
+                      Collection
                     </span>
                     <div>
-                      <div className="text-xl font-medium tracking-[-0.02em] uppercase leading-tight">
-                        Explore All {category.label}
+                      <div className="text-lg font-medium tracking-[-0.02em] leading-snug">
+                        Explore all {category.label}
                       </div>
-                      <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white text-zinc-950 px-3.5 py-1.5 text-mono text-[10px] font-medium tracking-[0.16em] uppercase group-hover:bg-white/90 transition-colors">
-                        SHOP COLLECTION
+                      <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white text-zinc-950 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.06em] group-hover:bg-white/90 transition-colors">
+                        Shop collection →
                       </span>
                     </div>
                   </div>

@@ -1,15 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
 
 @import "tailwindcss";
 @source "../src";
 @import "tw-animate-css";
 
 @theme inline {
-  --font-logo: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-mono: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-logo: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif;
+  --font-mono: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -30,20 +30,20 @@
 :root {
   color-scheme: light;
 
-  --background: #FAFAFA;
-  --foreground: #0D0D0D;
-  --surface: #F1F1F2;
+  --background: #F8F8F8;
+  --foreground: #111111;
+  --surface: #EFEFF1;
 
-  --primary: #0D0D0D;
-  --primary-foreground: #FAFAFA;
-  --secondary: #F1F1F2;
-  --secondary-foreground: #0D0D0D;
+  --primary: #111111;
+  --primary-foreground: #F8F8F8;
+  --secondary: #EFEFF1;
+  --secondary-foreground: #111111;
 
   --muted: #E4E4E7;
   --muted-foreground: #52525B;
-  --border: rgba(13, 13, 13, 0.12);
+  --border: rgba(17, 17, 17, 0.08);
 
-  --accent: #D92D20;
+  --accent: #111111;
   --accent-foreground: #FFFFFF;
 
   --topbar-h: 132px;
@@ -185,9 +185,9 @@
   /* The one heading style for every storefront section title and page title. */
   .type-h2 {
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
     font-weight: 500;
-    line-height: 1.12;
+    line-height: 1.1;
     letter-spacing: -0.025em;
     text-wrap: balance;
     padding-block: 0.05em;
@@ -816,9 +816,9 @@ body:has([data-overlay]) .hero-logo {
   --cta-bg: var(--foreground);
   --cta-fg: #fff;
   --cta-border: var(--foreground);
-  --cta-sweep: var(--accent);
+  --cta-sweep: #27272A;
   --cta-sweep-fg: #fff;
-  --cta-glow: rgba(224, 32, 42, 0.55);
+  --cta-glow: rgba(17, 17, 17, 0.25);
 }
 
 .cta-secondary {
@@ -830,9 +830,11 @@ body:has([data-overlay]) .hero-logo {
 }
 
 .cta-light {
-  --cta-bg: rgba(0, 0, 0, 0.15);
+  --cta-bg: rgba(255, 255, 255, 0.16);
   --cta-fg: #fff;
-  --cta-border: #fff;
+  --cta-border: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   --cta-sweep: #fff;
   --cta-sweep-fg: #111;
   --cta-glow: rgba(0, 0, 0, 0.4);

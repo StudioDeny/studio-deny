@@ -53,14 +53,14 @@ export function ContactSupportSection() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           viewport={{ once: true }}
-          className="mb-10 sm:mb-12 text-center max-w-xl mx-auto"
+          className="mb-7 sm:mb-9"
         >
-          <div className="text-mono text-[10px] tracking-[0.28em] uppercase text-zinc-500 mb-2">
-            {heading.eyebrow || "CUSTOMER CARE"}
+          <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1">
+            {heading.eyebrow || "Customer Care"}
           </div>
           <h2
-            className="font-medium tracking-[-0.025em] text-zinc-950 uppercase"
-            style={{ fontSize: "clamp(1.75rem, 3vw, 2.5rem)", lineHeight: 1.08, ...(heading.color ? { color: heading.color } : {}) }}
+            className="type-h2 text-zinc-950 text-left"
+            style={heading.color ? { color: heading.color } : undefined}
           >
             {heading.text}
           </h2>

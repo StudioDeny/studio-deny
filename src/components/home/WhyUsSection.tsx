@@ -212,15 +212,15 @@ export function WhyUsSection() {
   return (
     <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-t border-black/8 bg-background overflow-hidden">
       <div className="max-w-[1680px] mx-auto">
-        <div className="mb-8 sm:mb-10 text-center max-w-2xl mx-auto">
+        <div className="mb-7 sm:mb-9">
           {heading.eyebrow && (
-            <div className="text-mono text-[10px] tracking-[0.28em] uppercase text-zinc-500 mb-2">
+            <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1">
               {heading.eyebrow}
             </div>
           )}
           <h2
-            className="font-medium tracking-[-0.025em] text-zinc-950 uppercase"
-            style={{ fontSize: "clamp(1.75rem, 3vw, 2.5rem)", lineHeight: 1.08, ...(heading.color ? { color: heading.color } : {}) }}
+            className="type-h2 text-zinc-950 text-left"
+            style={heading.color ? { color: heading.color } : undefined}
           >
             {heading.text}
           </h2>
