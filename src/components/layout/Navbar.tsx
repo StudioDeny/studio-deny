@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { X, Search, ArrowRight, User, Heart, ShoppingBag, ChevronDown } from "lucide-react";
+import { X, MagnifyingGlass, ArrowRight, User, Heart, ShoppingBag, CaretDown } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { listProducts, type Product } from "@/lib/productsStore";
 import { useCart, formatINR } from "@/context/CartContext";
@@ -196,11 +196,11 @@ export function Navbar() {
                     }`}
                   >
                     <span className="capitalize">{cat.label}</span>
-                    <ChevronDown
+                    <CaretDown
                       className={`size-3 transition-transform duration-300 ease-out ${
                         isOpen ? "rotate-180 opacity-100" : "opacity-60"
                       }`}
-                      strokeWidth={1.75}
+                      weight="bold"
                     />
                   </button>
                 );
@@ -248,11 +248,11 @@ export function Navbar() {
               aria-label="Search"
               className={`flex items-center justify-center size-8 transition-opacity ${searchOpen ? "opacity-100" : "hover:opacity-60"}`}
             >
-              {searchOpen ? <X className="size-4" strokeWidth={1.5} /> : <Search className="size-4" strokeWidth={1.5} />}
+              {searchOpen ? <X className="size-4" weight="regular" /> : <MagnifyingGlass className="size-4" weight="regular" />}
             </motion.button>
             <motion.div whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}>
               <Link to={user ? "/account" : "/login"} aria-label="Account" className="relative flex items-center justify-center size-8 hover:opacity-70 transition-opacity">
-                <User className="size-4" strokeWidth={1.5} />
+                <User className="size-4" weight="regular" />
                 {user && (
                   <span
                     aria-label="Signed in"
@@ -263,7 +263,7 @@ export function Navbar() {
             </motion.div>
             <motion.div whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}>
               <Link to="/wishlist" aria-label="Wishlist" className="relative flex items-center justify-center size-8 hover:opacity-70 transition-opacity">
-                <Heart className="size-4" strokeWidth={1.5} />
+                <Heart className="size-4" weight="regular" />
                 {wishSlugs.length > 0 && (
                   <motion.span
                     initial={{ scale: 0 }}
@@ -284,7 +284,7 @@ export function Navbar() {
                 aria-label="Open bag"
                 className="relative flex items-center justify-center size-8 hover:opacity-70 transition-opacity"
               >
-                <ShoppingBag className="size-4" strokeWidth={1.5} />
+                <ShoppingBag className="size-4" weight="regular" />
                 {cartCount > 0 && (
                   <motion.span
                     initial={{ scale: 0 }}
@@ -314,11 +314,11 @@ export function Navbar() {
                     : "border-black/20 text-black hover:border-black"
               }`}
             >
-              {searchOpen ? <X className="size-4" strokeWidth={1.5} /> : <Search className="size-4" strokeWidth={1.5} />}
+              {searchOpen ? <X className="size-4" weight="regular" /> : <MagnifyingGlass className="size-4" weight="regular" />}
               <span className="text-xs tracking-wide text-mono font-bold">{searchOpen ? "Close" : "Search"}</span>
             </button>
             <Link to="/wishlist" aria-label="Wishlist" className="relative flex items-center justify-center size-9 hover:opacity-60 transition-opacity">
-              <Heart className="size-4" strokeWidth={1.5} />
+              <Heart className="size-4" weight="regular" />
               {wishSlugs.length > 0 && (
                 <span className={`absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full text-xs leading-[15px] text-center font-bold ${transparent ? "bg-white text-black" : "bg-black text-white"}`}>
                   {wishSlugs.length}
@@ -331,7 +331,7 @@ export function Navbar() {
               aria-label="Open bag"
               className="relative flex items-center justify-center size-9 hover:opacity-60 transition-opacity"
             >
-              <ShoppingBag className="size-4" strokeWidth={1.5} />
+              <ShoppingBag className="size-4" weight="regular" />
               {cartCount > 0 && (
                 <span className={`absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full text-xs leading-[15px] text-center font-bold ${transparent ? "bg-white text-black" : "bg-black text-white"}`}>
                   {cartCount}
@@ -415,7 +415,7 @@ export function Navbar() {
             >
               {/* Search input row */}
               <form onSubmit={handleSearch} className="flex items-center gap-3 px-4 sm:px-8 lg:px-16 py-3 border-b border-black/10">
-                <Search className="size-4 shrink-0 text-black/60" strokeWidth={1.5} />
+                <MagnifyingGlass className="size-4 shrink-0 text-black/60" weight="regular" />
                 <input
                   ref={inputRef}
                   value={searchQ}
@@ -548,7 +548,7 @@ export function Navbar() {
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: shouldReduceMotion ? 0 : 0.25 }}
                   className="shrink-0 ml-3 flex items-center justify-center size-9 hover:opacity-60 transition-opacity"
                 >
-                  <X className="size-5" strokeWidth={1.5} />
+                  <X className="size-5" weight="regular" />
                 </motion.button>
               </div>
 

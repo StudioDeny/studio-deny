@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { Plus, Minus, } from "lucide-react";
+import { Plus, Minus } from "@phosphor-icons/react";
 import { supabase } from "@/lib/supabase";
 import { useSectionHeading } from "@/lib/sectionHeadings";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";

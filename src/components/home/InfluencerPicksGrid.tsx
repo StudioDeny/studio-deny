@@ -3,7 +3,7 @@ import { skeletonStyle } from "@/lib/skeleton";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { Play, X, Volume2, VolumeX, ChevronUp, ChevronDown, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon, ExternalLink, Instagram } from "lucide-react";
+import { Play, X, SpeakerHigh as Volume2, SpeakerSlash as VolumeX, CaretUp as ChevronUp, CaretDown as ChevronDown, CaretLeft as ChevronLeftIcon, CaretRight as ChevronRightIcon, ArrowSquareOut as ExternalLink, InstagramLogo as Instagram } from "@phosphor-icons/react";
 import { supabase } from "@/lib/supabase";
 import { getBrandSettings, instagramHref } from "@/lib/brand";
 import type { InfluencerPick } from "@/types/database";

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { skeletonStyle } from "@/lib/skeleton";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { SiteLink } from "@/components/ui/SiteLink";
 import { supabase } from "@/lib/supabase";

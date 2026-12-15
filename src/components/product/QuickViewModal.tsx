@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { skeletonStyle } from "@/lib/skeleton";
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
-import { X, Heart } from "lucide-react";
+import { X, Heart } from "@phosphor-icons/react";
 import type { Product } from "@/lib/productsStore";
 import { useCart, formatINR } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -192,7 +192,7 @@ export function QuickViewModal({ product, open, onClose }: Props) {
                   wished ? "border-zinc-950 bg-zinc-950/5 text-zinc-950" : "border-black/12 text-zinc-500 hover:border-zinc-950 hover:text-zinc-950"
                 }`}
               >
-                <Heart className={`size-4 ${wished ? "fill-zinc-950 text-zinc-950" : ""}`} />
+                <Heart className={`size-4 ${wished ? "text-zinc-950" : ""}`} weight={wished ? "fill" : "regular"} />
               </button>
             </div>
 

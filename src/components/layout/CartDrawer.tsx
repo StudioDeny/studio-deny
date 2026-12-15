@@ -1,6 +1,6 @@
 import { useCart, formatINR } from "@/context/CartContext";
 import { getLoyaltySettings, DEFAULT_LOYALTY_SETTINGS } from "@/lib/settings";
-import { X, Minus, Plus, Trash2, ShoppingBag, ArrowRight, } from "lucide-react";
+import { X, Minus, Plus, Trash, ShoppingBag, ArrowRight } from "@phosphor-icons/react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { thumbImage } from "@/lib/image";
@@ -64,7 +64,7 @@ export function CartDrawer() {
         {/* Header */}
         <div className="flex items-center justify-between px-5 border-b border-black/8" style={{ height: "60px" }}>
           <div className="flex items-center gap-2.5">
-            <ShoppingBag className="size-4 text-zinc-950" strokeWidth={1.75} />
+            <ShoppingBag className="size-4 text-zinc-950" weight="regular" />
             <h2 className="font-sans font-semibold tracking-[0.14em] uppercase text-zinc-950 text-xs">YOUR BAG</h2>
             {items.length > 0 && (
               <span className="rounded-full bg-black/5 px-2 py-0.5 text-mono text-zinc-600 text-[10px]">
@@ -258,7 +258,7 @@ export function CartDrawer() {
                           className="text-muted-foreground hover:text-primary transition-colors"
                           aria-label="Remove item"
                         >
-                          <Trash2 className="size-3.5" />
+                          <Trash className="size-3.5" />
                         </button>
                       </div>
                     </div>

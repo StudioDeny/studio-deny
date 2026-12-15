@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Search, X, Sparkles, TrendingUp, Clock } from "lucide-react";
+import { MagnifyingGlass, X, Sparkle, TrendUp, Clock } from "@phosphor-icons/react";
 import { listProducts } from "@/lib/productsStore";
 import { listCategories, type Category } from "@/lib/catalog";
 import { formatINR } from "@/context/CartContext";
@@ -92,7 +92,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     <div data-overlay className="fixed inset-0 z-50 bg-white/85 backdrop-blur-2xl animate-in fade-in duration-200">
       <div className="px-4 sm:px-8 lg:px-16 pt-6 max-w-3xl mx-auto">
         <div className="flex items-center gap-3 border-b-2 border-primary pb-3">
-          <Search className="size-5 text-primary" />
+          <MagnifyingGlass className="size-5 text-primary" />
           <input
             autoFocus
             value={q}
@@ -112,7 +112,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
           <div className="mt-6 grid sm:grid-cols-2 gap-6">
             <div>
               <div className="text-mono text-xs tracking-widest text-muted-foreground mb-3 flex items-center gap-1">
-                <TrendingUp className="size-3 text-primary" /> TRENDING
+                <TrendUp className="size-3 text-primary" /> TRENDING
               </div>
               <div className="flex flex-wrap gap-2">
                 {trending.map((s) => (
@@ -142,7 +142,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
         {q && completions.length > 0 && (
           <div className="mt-5">
             <div className="text-mono text-xs tracking-widest text-muted-foreground mb-2 flex items-center gap-1">
-              <Sparkles className="size-3 text-secondary" /> SUGGESTIONS
+              <Sparkle className="size-3 text-secondary" /> SUGGESTIONS
             </div>
             <div className="flex flex-wrap gap-2">
               {completions.map((c) => (

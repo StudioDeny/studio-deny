@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { SiteLink } from "@/components/ui/SiteLink";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Newsletter } from "./Newsletter";
-import { Instagram, Youtube, MessageCircle, ArrowUpRight, ArrowUp } from "lucide-react";
+import { InstagramLogo, YoutubeLogo, ChatCircle, ArrowUpRight, ArrowUp } from "@phosphor-icons/react";
 import { supabase } from "@/lib/supabase";
 import { getBrandSettings, instagramHref, whatsappHref, outsideHref } from "@/lib/brand";
 import type { NavMenuItem, BrandSettings } from "@/types/database";
@@ -126,10 +126,10 @@ export function Footer() {
 
   const tagline = brand.tagline?.trim();
   const socials = [
-    { href: instagramHref(brand.social_instagram), label: "Instagram", Icon: Instagram },
-    { href: outsideHref(brand.social_youtube), label: "YouTube", Icon: Youtube },
-    { href: whatsappHref(brand.social_whatsapp), label: "WhatsApp", Icon: MessageCircle },
-  ].filter((s): s is { href: string; label: string; Icon: typeof Instagram } => !!s.href);
+    { href: instagramHref(brand.social_instagram), label: "Instagram", Icon: InstagramLogo },
+    { href: outsideHref(brand.social_youtube), label: "YouTube", Icon: YoutubeLogo },
+    { href: whatsappHref(brand.social_whatsapp), label: "WhatsApp", Icon: ChatCircle },
+  ].filter((s): s is { href: string; label: string; Icon: typeof InstagramLogo } => !!s.href);
 
   return (
     <footer className="border-t border-black/8 mt-12 rounded-none bg-white">
@@ -154,7 +154,7 @@ export function Footer() {
                 {socials.map(({ href, label, Icon }) => (
                   <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}
                     className="size-8 rounded-none border border-black/12 flex items-center justify-center text-zinc-600 hover:border-zinc-950 hover:bg-zinc-950 hover:text-white transition-colors duration-200">
-                    <Icon className="size-3.5" strokeWidth={1.6} />
+                    <Icon className="size-3.5" weight="regular" />
                   </a>
                 ))}
               </div>
@@ -238,7 +238,7 @@ export function Footer() {
               className="group inline-flex items-center gap-1.5 hover:text-zinc-950 transition-colors uppercase"
             >
               Back to top
-              <ArrowUp className="size-3 transition-transform duration-300 group-hover:-translate-y-0.5" strokeWidth={1.75} />
+              <ArrowUp className="size-3 transition-transform duration-300 group-hover:-translate-y-0.5" weight="bold" />
             </button>
           </div>
         </div>

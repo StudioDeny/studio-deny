@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { skeletonStyle } from "@/lib/skeleton";
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react";
+import { CaretLeft as ChevronLeft, CaretRight as ChevronRight, ShoppingBag } from "@phosphor-icons/react";
 import { getVariantStock, type Product, type VariantStock } from "@/lib/productsStore";
 import { useCart, formatINR } from "@/context/CartContext";
 import { useQuickAdd } from "@/context/QuickAddContext";
@@ -154,7 +154,7 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
             hover ? "md:opacity-100 md:translate-y-0" : "md:opacity-0 md:translate-y-1 opacity-100"
           }`}
         >
-          <ShoppingBag className="size-3.5" strokeWidth={1.6} />
+          <ShoppingBag className="size-3.5" weight="regular" />
           <span className="hidden md:inline text-[10px] font-medium tracking-[0.14em] uppercase">Quick Add</span>
         </button>
 

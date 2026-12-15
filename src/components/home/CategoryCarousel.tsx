@@ -3,7 +3,7 @@ import { skeletonStyle } from "@/lib/skeleton";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { SiteLink } from "@/components/ui/SiteLink";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CaretLeft as ChevronLeft, CaretRight as ChevronRight } from "@phosphor-icons/react";
 import { supabase } from "@/lib/supabase";
 import { SlideDots } from "@/components/ui/SlideDots";
 import { useIsMobile } from "@/hooks/use-mobile";

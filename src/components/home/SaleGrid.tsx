@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CaretLeft as ChevronLeft, CaretRight as ChevronRight } from "@phosphor-icons/react";
 import { SiteLink } from "@/components/ui/SiteLink";
 import { listProducts, type Product } from "@/lib/productsStore";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";

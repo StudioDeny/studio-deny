@@ -4,7 +4,7 @@
 // immediately — there is no "apply" step.
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronDown, Search as SearchIcon, SlidersHorizontal, X } from "lucide-react";
+import { Check, CaretDown, MagnifyingGlass as SearchIcon, SlidersHorizontal, X } from "@phosphor-icons/react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatINR } from "@/context/CartContext";
 import { playTap } from "@/lib/sfx";
@@ -415,7 +415,7 @@ function SideSection({ title, count = 0, defaultOpen = true, children }: { title
             )}
           </AnimatePresence>
         </span>
-        <ChevronDown className={`size-3.5 text-zinc-400 group-hover:text-zinc-950 transition-all duration-300 ${open ? "rotate-180" : ""}`} />
+        <CaretDown className={`size-3.5 text-zinc-400 group-hover:text-zinc-950 transition-all duration-300 ${open ? "rotate-180" : ""}`} />
       </button>
       <AnimatePresence initial={false}>
         {open && (
@@ -478,7 +478,7 @@ function FacetPopover({ label, count, width = "w-72", children }: { label: strin
               </motion.span>
             )}
           </AnimatePresence>
-          <ChevronDown className="size-3 transition-transform duration-300 group-data-[state=open]:rotate-180" />
+          <CaretDown className="size-3 transition-transform duration-300 group-data-[state=open]:rotate-180" />
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -513,7 +513,7 @@ function SelectBox({ value, onChange, ariaLabel, active, className = "", childre
       >
         {children}
       </select>
-      <ChevronDown className="size-3.5 text-zinc-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none transition-transform duration-300" />
+      <CaretDown className="size-3.5 text-zinc-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none transition-transform duration-300" />
     </div>
   );
 }
@@ -585,7 +585,7 @@ function CheckRow({ checked, onClick, children }: { checked: boolean; onClick: (
             : "border-black/20 bg-white group-hover:border-zinc-950"
         }`}
       >
-        {checked && <Check className="size-3" strokeWidth={3} />}
+        {checked && <Check className="size-3" weight="bold" />}
       </span>
       {children}
     </button>

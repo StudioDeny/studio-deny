@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { skeletonStyle } from "@/lib/skeleton";
 import { useRef, useState, useEffect } from "react";
-import { Heart, ShoppingBag, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { Heart, ShoppingBag, CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { getVariantStock, type Product, type VariantStock } from "@/lib/productsStore";
 import { useCart, formatINR } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -134,7 +134,7 @@ export function ProductCard({
                   onClick={prevDesktopPhoto}
                   className="group/arrow flex absolute left-2.5 top-1/2 -translate-y-1/2 z-20 size-8 rounded-full items-center justify-center bg-white/75 backdrop-blur-md border border-white/50 text-zinc-900 shadow-md opacity-0 -translate-x-2 scale-90 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-100 hover:bg-black hover:text-white hover:border-black hover:scale-110 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 >
-                  <ChevronLeft className="size-4 transition-transform duration-200 group-hover/arrow:-translate-x-0.5" />
+                  <CaretLeft className="size-4 transition-transform duration-200 group-hover/arrow:-translate-x-0.5" weight="bold" />
                 </button>
                 <button
                   type="button"
@@ -142,7 +142,7 @@ export function ProductCard({
                   onClick={nextDesktopPhoto}
                   className="group/arrow flex absolute right-2.5 top-1/2 -translate-y-1/2 z-20 size-8 rounded-full items-center justify-center bg-white/75 backdrop-blur-md border border-white/50 text-zinc-900 shadow-md opacity-0 translate-x-2 scale-90 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-100 hover:bg-black hover:text-white hover:border-black hover:scale-110 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 >
-                  <ChevronRight className="size-4 transition-transform duration-200 group-hover/arrow:translate-x-0.5" />
+                  <CaretRight className="size-4 transition-transform duration-200 group-hover/arrow:translate-x-0.5" weight="bold" />
                 </button>
                 <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                   {allPhotos.map((_, idx) => (
@@ -237,7 +237,7 @@ export function ProductCard({
             className={`absolute top-2.5 right-2.5 p-1.5 transition-all duration-300 ease-out ${wished ? "text-accent opacity-100" : "text-white/70 hover:text-primary opacity-90 hover:opacity-100"
               }`}
           >
-            <Heart className={`size-4 drop-shadow ${wished ? "fill-accent" : ""}`} />
+            <Heart className="size-4 drop-shadow" weight={wished ? "fill" : "regular"} />
           </button>
 
           {/* Quick add button */}
@@ -247,7 +247,7 @@ export function ProductCard({
             className={`absolute bottom-2.5 right-2.5 h-8 px-2.5 md:px-3 rounded-full flex items-center justify-center gap-1.5 transition-all duration-300 ease-out ${hover ? "md:opacity-100 md:translate-y-0" : "md:opacity-0 md:translate-y-1 opacity-100"
               } bg-white/85 backdrop-blur-md border border-black/10 text-zinc-950 hover:bg-zinc-950 hover:text-white`}
           >
-            <ShoppingBag className="size-3.5" strokeWidth={1.6} />
+            <ShoppingBag className="size-3.5" weight="regular" />
             <span className="hidden md:inline text-[10px] font-medium tracking-[0.14em] uppercase">Quick Add</span>
           </button>
 

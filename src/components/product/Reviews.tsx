@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Star, ImagePlus, X, CheckCircle2, Loader2 } from "lucide-react";
+import { Star, Image as ImagePlus, X, CheckCircle as CheckCircle2, SpinnerGap as Loader2 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import {

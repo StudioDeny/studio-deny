@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { Mail, Clock, ArrowUpRight } from "lucide-react";
+import { EnvelopeSimple as Mail, Clock, ArrowUpRight } from "@phosphor-icons/react";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useSectionHeading } from "@/lib/sectionHeadings";
 import { getBrandSettings, whatsappHref } from "@/lib/brand";
@@ -99,7 +99,7 @@ export function ContactSupportSection() {
                   {item.label}
                 </span>
                 <span className="size-9 rounded-full bg-black/[0.04] border border-black/[0.06] flex items-center justify-center text-zinc-700 group-hover:bg-zinc-950 group-hover:text-white group-hover:border-zinc-950 transition-colors duration-300">
-                  <item.icon className="size-4" strokeWidth={1.6} />
+                  <item.icon className="size-4" />
                 </span>
               </div>
 
