@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FillLink } from "@/components/ui/FillLink";
 import { SlideDots } from "@/components/ui/SlideDots";
@@ -34,13 +34,27 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
   const [active, setActive] = useState(0);
-  const [scrollY, setScrollY] = useState(0);
+  const parallaxRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
 
   useEffect(() => {
-    const onScroll = () => setScrollY(window.scrollY);
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const el = parallaxRef.current;
+        if (el) {
+          const p = Math.min(window.scrollY * 0.25, 90);
+          el.style.transform = `translate3d(0, ${p}px, 0)`;
+        }
+      });
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
 
   useEffect(() => {
@@ -55,7 +69,6 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
   const lines = slide.title.split("\n");
   const hasCta1 = !!slide.cta_label?.trim() && !!slide.cta_href;
   const hasCta2 = !!slide.cta2_label?.trim() && !!slide.cta2_href;
-  const parallax = Math.min(scrollY * 0.25, 90);
 
   return (
     <section
@@ -64,6 +77,7 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
       {/* Media layers — no dark filter, grain or placeholder over the photos.
           The old slide stays fully visible until the new one has faded in on
           top of it, so no background shows between slides. */}
+      <div ref={parallaxRef} className="absolute inset-0 will-change-transform">
       <AnimatePresence mode="sync" initial={false}>
         <motion.div
           key={slide.id}
@@ -71,7 +85,6 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
           animate={{ opacity: 1, scale: 1, transition: { duration: 1.1, ease: EASE } }}
           exit={{ opacity: 0, transition: { duration: 0.6, delay: 1.1, ease: EASE } }}
           className="absolute inset-0"
-          style={{ transform: `translateY(${parallax}px)` }}
         >
           {mediaType === "video" ? (
             <video
@@ -95,6 +108,7 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
           )}
         </motion.div>
       </AnimatePresence>
+      </div>
 
       {/* A soft, wide shading where the travelling logo rests (the hero's
           centre), so white type stays legible on bright campaign photos.

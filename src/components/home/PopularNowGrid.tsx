@@ -23,6 +23,7 @@ import { ProductTile } from "./ProductTile";
 export function PopularNowGrid() {
   const { config: cfg, isVisible: visible } = useWebsiteSectionConfig<PopularNowConfig>("popular_now", DEFAULTS);
   const [products, setProducts] = useState<(Product & { tag?: string })[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const heading = useSectionHeading("popular_now", "BEST SELLERS");
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -33,26 +34,28 @@ export function PopularNowGrid() {
   };
 
   useEffect(() => {
-    if (cfg.items.length === 0) { setProducts([]); return; }
-    listProducts().then((all) => {
-      const bySlug = new Map(all.map((p) => [p.slug, p]));
-      const withTags: (Product & { tag?: string })[] = [];
-      for (const item of cfg.items) {
-        const p = bySlug.get(item.slug);
-        if (p) withTags.push({ ...p, tag: item.tag });
-      }
-      setProducts(withTags);
-    });
+    if (cfg.items.length === 0) { setProducts([]); setLoaded(true); return; }
+    listProducts()
+      .then((all) => {
+        const bySlug = new Map(all.map((p) => [p.slug, p]));
+        const withTags: (Product & { tag?: string })[] = [];
+        for (const item of cfg.items) {
+          const p = bySlug.get(item.slug);
+          if (p) withTags.push({ ...p, tag: item.tag });
+        }
+        setProducts(withTags);
+      })
+      .finally(() => setLoaded(true));
   }, [cfg.items]);
 
-  if (!visible || products.length === 0) return null;
+  if (!visible || (loaded && products.length === 0)) return null;
 
   return (
     <section className="py-10 sm:py-14 border-t border-black/8 relative bg-background">
       <div className="px-3 sm:px-5 lg:px-6 mb-5 sm:mb-6 flex items-end justify-between gap-4">
         <div>
           <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1">
-            02 · Most Wanted
+            Most Wanted
           </div>
           <EditorialHeading
             className="font-display text-xl sm:text-2xl lg:text-[28px] font-medium tracking-[-0.025em] leading-[1.1] text-zinc-950 text-left"
@@ -96,9 +99,16 @@ export function PopularNowGrid() {
           ref={scrollerRef}
           className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 no-scrollbar"
         >
-          {products.map((p) => (
-            <ProductTile key={p.slug} product={p} sizeClass={`${TILE_SIZE_CLASS} snap-start`} />
-          ))}
+          {!loaded
+            ? Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className={`shrink-0 ${TILE_SIZE_CLASS} snap-start`}>
+                  <div className="h-[380px] sm:h-[440px] md:h-[480px] lg:h-[540px] rounded-2xl bg-[#EFEFF1] animate-pulse" />
+                  <div className="pt-3 h-10" />
+                </div>
+              ))
+            : products.map((p) => (
+                <ProductTile key={p.slug} product={p} sizeClass={`${TILE_SIZE_CLASS} snap-start`} />
+              ))}
         </div>
       </div>
     </section>

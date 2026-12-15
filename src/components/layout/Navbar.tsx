@@ -172,7 +172,7 @@ export function Navbar() {
           className={`relative z-[100] transition-all duration-300 flex sm:grid sm:grid-cols-[1fr_auto_1fr] items-center justify-between px-4 sm:px-8 lg:px-14 py-2.5 sm:py-3 border-b ${
             transparent
               ? "bg-transparent border-transparent"
-              : "bg-white/85 backdrop-blur-xl border-black/[0.08] shadow-xs"
+              : "bg-white/92 backdrop-blur-md border-black/[0.08] shadow-xs"
           }`}
           onMouseLeave={handleMouseLeaveNav}
         >

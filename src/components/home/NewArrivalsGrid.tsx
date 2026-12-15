@@ -21,6 +21,7 @@ const TILE_SIZE_CLASS = "w-[260px] sm:w-[calc((100%-10px)/2)] md:w-[calc((100%-2
 export function NewArrivalsGrid() {
   const { config: cfg, isVisible: visible } = useWebsiteSectionConfig<ArrivalsConfig>("new_arrivals", DEFAULTS);
   const [products, setProducts] = useState<Product[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const heading = useSectionHeading("new_arrivals", "NEW ARRIVALS");
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -31,17 +32,19 @@ export function NewArrivalsGrid() {
   };
 
   useEffect(() => {
-    listProducts().then((all) => setProducts(all.filter((p) => p.isNewArrival)));
+    listProducts()
+      .then((all) => setProducts(all.filter((p) => p.isNewArrival)))
+      .finally(() => setLoaded(true));
   }, []);
 
-  if (!visible || products.length === 0) return null;
+  if (!visible || (loaded && products.length === 0)) return null;
 
   return (
     <section className="py-10 sm:py-14 border-t border-black/8 relative bg-background">
       <div className="px-3 sm:px-5 lg:px-6 mb-5 sm:mb-6 flex items-end justify-between gap-4">
         <div>
           <div className="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-400 mb-1">
-            01 · Latest Drop
+            Latest Drop
           </div>
           <EditorialHeading
             className="font-display text-xl sm:text-2xl lg:text-[28px] font-medium tracking-[-0.025em] leading-[1.1] text-zinc-950 text-left"
@@ -85,9 +88,16 @@ export function NewArrivalsGrid() {
           ref={scrollerRef}
           className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 no-scrollbar"
         >
-          {products.map((p) => (
-            <ProductTile key={p.slug} product={p} sizeClass={`${TILE_SIZE_CLASS} snap-start`} />
-          ))}
+          {!loaded
+            ? Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className={`shrink-0 ${TILE_SIZE_CLASS} snap-start`}>
+                  <div className="h-[380px] sm:h-[440px] md:h-[480px] lg:h-[540px] rounded-2xl bg-[#EFEFF1] animate-pulse" />
+                  <div className="pt-3 h-10" />
+                </div>
+              ))
+            : products.map((p) => (
+                <ProductTile key={p.slug} product={p} sizeClass={`${TILE_SIZE_CLASS} snap-start`} />
+              ))}
         </div>
       </div>
     </section>

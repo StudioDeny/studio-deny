@@ -16,7 +16,7 @@ export function MarqueeTicker() {
   const durationSeconds = Math.max(6, Math.min(14, 1200 / (cfg.speed || 100)));
 
   return (
-    <section className="relative bg-white/65 backdrop-blur-xl text-zinc-700 overflow-hidden py-2.5 sm:py-3 select-none border-y border-black/[0.07] group">
+    <section className="relative bg-[#F2F2F4] text-zinc-700 overflow-hidden py-2.5 sm:py-3 select-none border-y border-black/[0.07] group">
       <div className="flex overflow-hidden">
         {[0, 1, 2, 3].map((dup) => (
           <div

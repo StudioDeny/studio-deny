@@ -585,7 +585,7 @@ function PDP() {
 
         {/* Product Info — Represent-style unified frosted purchase sheet */}
         <div className="md:sticky md:top-24 md:self-start flex flex-col min-w-0">
-          <div className="rounded-2xl bg-white/85 backdrop-blur-2xl border border-black/[0.07] shadow-[0_8px_32px_rgba(0,0,0,0.04)] divide-y divide-black/[0.07]">
+          <div className="rounded-2xl bg-white/95 backdrop-blur-md border border-black/[0.07] shadow-[0_8px_32px_rgba(0,0,0,0.04)] divide-y divide-black/[0.07]">
             {/* Section 1: Header (Title, Actions, Price) */}
             <div className="p-5 sm:p-6">
               <div className="flex items-start justify-between gap-3">
@@ -788,7 +788,7 @@ function PDP() {
           </div>
 
           {/* Tabbed Details Card */}
-          <div className="mt-5 rounded-2xl bg-white/80 backdrop-blur-xl border border-black/8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden">
+          <div className="mt-5 rounded-2xl bg-white/95 backdrop-blur-md border border-black/8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden">
             {/* Segmented Pill Tab Switcher */}
             <div className="p-2.5 sm:p-3 border-b border-black/8 bg-black/[0.015]">
               <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-black/[0.045]">
