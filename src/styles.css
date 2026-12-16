@@ -316,11 +316,11 @@
 
   /* Fill-sweep button: border/ghost button that fills solid on hover,
      with the label clip-swapping so text stays legible through the sweep. */
-  /* Studio Deny logo: white bold "Studio Deny." on a black block (components/ui/BrandLogo). */
+  /* Studio Deny logo: minimal wordmark matching the display typography system. */
   .brand-logo-type {
     font-family: var(--font-logo);
-    font-weight: 600;
-    letter-spacing: -0.04em;
+    font-weight: 500;
+    letter-spacing: -0.02em;
     line-height: 1;
     white-space: nowrap;
   }
@@ -330,8 +330,8 @@
      the hero. */
   .brand-logo {
     font-family: var(--font-logo);
-    font-weight: 600;
-    letter-spacing: -0.04em;
+    font-weight: 500;
+    letter-spacing: -0.02em;
     line-height: 1;
     white-space: nowrap;
     display: inline-block;

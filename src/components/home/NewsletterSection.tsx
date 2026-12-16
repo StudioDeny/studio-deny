@@ -41,19 +41,19 @@ function Form({ ctaLabel, successHeading, successBody }: { ctaLabel: string; suc
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-8 flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+    <form onSubmit={handleSubmit} className="mt-8 flex items-center border-b border-black/15 focus-within:border-zinc-950 transition-colors pb-1 max-w-md mx-auto">
       <input
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="your@email.com"
-        className="flex-1 rounded-full bg-white/85 backdrop-blur-sm border border-black/12 px-5 h-12 text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors"
+        className="flex-1 bg-transparent py-2.5 pr-3 text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none"
         required
       />
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="cta cta-primary h-12 px-7 rounded-full bg-zinc-950 text-white text-xs font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 btn-shimmer disabled:opacity-50 whitespace-nowrap transition-colors"
+        className="text-[11px] font-medium tracking-[0.16em] uppercase text-zinc-950 hover:text-zinc-500 disabled:opacity-40 whitespace-nowrap transition-colors py-1"
       >
         {status === "submitting" ? "…" : ctaLabel}
       </button>

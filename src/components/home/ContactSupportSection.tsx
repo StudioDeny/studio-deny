@@ -77,7 +77,7 @@ export function ContactSupportSection() {
 
           <Link
             to="/contact"
-            className="inline-flex items-center rounded-full border border-black/12 bg-white/80 backdrop-blur-md px-5 h-10 text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-900 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-all duration-200"
+            className="text-[11px] font-medium tracking-[0.16em] uppercase text-zinc-800 hover:text-zinc-950 pb-0.5 border-b border-black/25 hover:border-zinc-950 transition-colors"
           >
             {cfg.cta_label}
           </Link>
@@ -108,7 +108,7 @@ export function ContactSupportSection() {
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white px-4 h-9 text-[11px] font-medium tracking-[0.14em] uppercase transition-colors shadow-2xs"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.04em] text-[#15803d] hover:text-[#166534] pb-0.5 border-b border-[#16a34a]/35 hover:border-[#15803d] transition-colors"
                   >
                     <WhatsAppIcon className="size-3.5" />
                     <span>Chat on WhatsApp</span>

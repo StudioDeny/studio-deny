@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react";
 // runs and only starts gliding to the hero once this flips — that handoff is
 // what makes it read as the same logo continuing rather than a second one.
 
-let done = false;
+let done = true;
 const listeners = new Set<() => void>();
 
 export function markPreloaderDone(): void {
@@ -22,5 +22,5 @@ function subscribe(fn: () => void) {
 }
 
 export function usePreloaderDone(): boolean {
-  return useSyncExternalStore(subscribe, () => done, () => false);
+  return useSyncExternalStore(subscribe, () => done, () => true);
 }

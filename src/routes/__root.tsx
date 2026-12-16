@@ -43,7 +43,6 @@ export const Route = createRootRoute({
   notFoundComponent: NotFoundComponent,
 });
 
-import { Preloader } from "@/components/layout/Preloader";
 import { useEffect, useRef } from "react";
 import { seedIfEmpty } from "@/lib/seed";
 
@@ -80,7 +79,6 @@ function RootContent() {
     <AuthProvider>
       {/* Each page's title, description, canonical and JSON-LD (route head()). */}
       <HeadContent />
-      <Preloader />
       <WishlistProvider>
         <CartProvider>
           <QuickAddProvider>

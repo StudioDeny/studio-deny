@@ -174,7 +174,7 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
                 {hasCta1 && (
                   <SiteLink
                     href={slide.cta_href}
-                    className="group inline-flex items-center gap-1.5 rounded-full bg-white/90 hover:bg-white text-zinc-950 backdrop-blur-md px-4 h-8 sm:h-9 text-[10px] sm:text-[10.5px] font-medium tracking-[0.14em] uppercase shadow-sm transition-all duration-200 hover:scale-[1.02]"
+                    className="inline-flex items-center text-[10.5px] sm:text-[11px] font-medium tracking-[0.18em] uppercase text-white/95 hover:text-white pb-0.5 border-b border-white/50 hover:border-white transition-all duration-200"
                   >
                     <span>{slide.cta_label}</span>
                   </SiteLink>
@@ -182,7 +182,7 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
                 {hasCta2 && (
                   <SiteLink
                     href={slide.cta2_href!}
-                    className="group inline-flex items-center gap-1.5 rounded-full bg-white/12 hover:bg-white/22 text-white border border-white/25 backdrop-blur-md px-4 h-8 sm:h-9 text-[10px] sm:text-[10.5px] font-medium tracking-[0.14em] uppercase transition-all duration-200"
+                    className="inline-flex items-center text-[10.5px] sm:text-[11px] font-medium tracking-[0.18em] uppercase text-white/75 hover:text-white pb-0.5 border-b border-transparent hover:border-white/70 transition-all duration-200"
                   >
                     <span>{slide.cta2_label}</span>
                   </SiteLink>

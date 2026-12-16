@@ -99,7 +99,7 @@ export function CategoryCarousel() {
         >
           <SiteLink
             href={slide.href}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/90 hover:bg-white text-zinc-950 backdrop-blur-md px-5 h-8 sm:h-9 text-[10px] sm:text-[10.5px] font-medium tracking-[0.14em] uppercase shadow-sm transition-all duration-200 hover:scale-[1.02]"
+            className="inline-flex items-center text-[10.5px] sm:text-[11px] font-medium tracking-[0.18em] uppercase text-white/95 hover:text-white pb-0.5 border-b border-white/55 hover:border-white transition-all duration-200"
           >
             {slide.cta_label || "SHOP COLLECTION"}
           </SiteLink>

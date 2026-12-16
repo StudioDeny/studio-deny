@@ -5,11 +5,11 @@ import { motion, AnimatePresence, useReducedMotion, useScroll, useSpring } from 
 import { X, MagnifyingGlass, User, Heart, ShoppingBag } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { listProducts, type Product } from "@/lib/productsStore";
-import { useCart, formatINR } from "@/context/CartContext";
+import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { getMegaMenu, type MegaMenuCategory } from "@/lib/megaMenu";
 import { MegaMenuPanel } from "@/components/layout/MegaMenuPanel";
-import { thumbImage } from "@/lib/image";
+import { SearchOverlay } from "@/components/layout/SearchOverlay";
 import { playTap } from "@/lib/sfx";
 
 export function Navbar() {
@@ -17,6 +17,7 @@ export function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState("");
   const [searchResults, setSearchResults] = useState<Product[]>([]);
+  const [searchTotal, setSearchTotal] = useState(0);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [megaMenu, setMegaMenu] = useState<MegaMenuCategory[]>([]);
@@ -97,23 +98,30 @@ export function Navbar() {
 
   // Debounced real-time filtering
   useEffect(() => {
-    if (!searchQ.trim()) { setSearchResults([]); return; }
+    if (!searchQ.trim()) {
+      setSearchResults([]);
+      setSearchTotal(0);
+      return;
+    }
     const t = setTimeout(() => {
       const q = searchQ.toLowerCase();
-      setSearchResults(
-        allProducts
-          .filter((p) =>
-            p.name.toLowerCase().includes(q) ||
-            p.category.toLowerCase().includes(q) ||
-            p.description.toLowerCase().includes(q)
-          )
-          .slice(0, 7)
+      const matched = allProducts.filter((p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q)
       );
-    }, 180);
+      setSearchTotal(matched.length);
+      setSearchResults(matched.slice(0, 12));
+    }, 150);
     return () => clearTimeout(t);
   }, [searchQ, allProducts]);
 
-  const closeSearch = () => { setSearchOpen(false); setSearchQ(""); setSearchResults([]); };
+  const closeSearch = () => {
+    setSearchOpen(false);
+    setSearchQ("");
+    setSearchResults([]);
+    setSearchTotal(0);
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -360,88 +368,19 @@ export function Navbar() {
           );
         })()}
 
-        {/* Inline search panel — attached to navbar, not full screen */}
-        <AnimatePresence>
-          {searchOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="overflow-hidden border-t border-black/10 bg-white z-[99]"
-            >
-              {/* Search input row */}
-              <form onSubmit={handleSearch} className="flex items-center gap-3 px-4 sm:px-8 lg:px-16 py-3 border-b border-black/10">
-                <MagnifyingGlass className="size-4 shrink-0 text-black/60" weight="regular" />
-                <input
-                  ref={inputRef}
-                  value={searchQ}
-                  onChange={(e) => setSearchQ(e.target.value)}
-                  placeholder="Search products…"
-                  className="flex-1 bg-transparent text-sm sm:text-base tracking-wide focus:outline-none placeholder:text-black/40 text-black font-medium"
-                />
-                <kbd className="hidden sm:inline-flex items-center rounded-full border border-black/10 bg-black/[0.03] px-2 py-0.5 text-[10px] font-mono text-black/45">
-                  ESC
-                </kbd>
-                {searchQ && (
-                  <button type="button" onClick={() => { setSearchQ(""); setSearchResults([]); inputRef.current?.focus(); }} className="text-black/60 hover:text-black transition-colors shrink-0">
-                    <X className="size-4" />
-                  </button>
-                )}
-              </form>
-
-              {/* Results list */}
-              <div data-lenis-prevent className="max-h-[min(55vh,420px)] overflow-y-auto overscroll-contain">
-                {!searchQ.trim() ? (
-                  <p className="px-4 sm:px-8 lg:px-16 py-4 text-mono text-xs tracking-widest text-black/60 font-bold">
-                    START TYPING TO SEARCH
-                  </p>
-                ) : searchResults.length === 0 ? (
-                  <p className="px-4 sm:px-8 lg:px-16 py-4 text-mono text-xs tracking-widest text-black/60 font-bold search-fade-in">
-                    NO RESULTS FOR "{searchQ.toUpperCase()}"
-                  </p>
-                ) : (
-                  <ul className="px-4 sm:px-8 lg:px-16 py-2">
-                    {searchResults.map((p, i) => (
-                      <li
-                        key={p.slug}
-                        className="search-result-in"
-                        style={{ "--search-i": i } as CSSProperties}
-                      >
-                        <Link
-                          to="/product/$slug"
-                          params={{ slug: p.slug }}
-                          onClick={closeSearch}
-                          className="flex items-center gap-4 py-2.5 hover:bg-black/[0.04] -mx-3 px-3 rounded-xl transition-colors group"
-                        >
-                          <div className="w-10 h-12 shrink-0 overflow-hidden rounded-lg bg-black/5">
-                            <img src={thumbImage(p.image, 120)} alt={p.name} width={40} height={48} loading="lazy" decoding="async" className="search-thumb-in w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-bold uppercase tracking-[0.1em] truncate text-black">{p.name}</p>
-                            <p className="text-mono text-xs tracking-widest text-black/60 font-bold">{p.category.toUpperCase()}</p>
-                          </div>
-                          <div className="text-mono text-sm shrink-0 text-black font-bold">{formatINR(p.price)}</div>
-                        </Link>
-                      </li>
-                    ))}
-                    <li
-                      className="border-t border-black/10 mt-1 pt-1 search-fade-in"
-                      style={{ animationDelay: `${searchResults.length * 45 + 80}ms` }}
-                    >
-                      <button
-                        onClick={handleSearch}
-                        className="w-full text-left py-2.5 text-mono text-xs tracking-widest text-black font-bold hover:underline"
-                      >
-                        VIEW ALL RESULTS FOR "{searchQ.toUpperCase()}"
-                      </button>
-                    </li>
-                  </ul>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Redesigned minimal search overlay */}
+        <SearchOverlay
+          open={searchOpen}
+          query={searchQ}
+          onQueryChange={setSearchQ}
+          onSubmit={handleSearch}
+          onClose={closeSearch}
+          inputRef={inputRef}
+          results={searchResults}
+          totalMatches={searchTotal}
+          allProducts={allProducts}
+          categories={megaMenu}
+        />
 
         {/* Mobile: full-screen tabbed mega menu */}
         <AnimatePresence>
