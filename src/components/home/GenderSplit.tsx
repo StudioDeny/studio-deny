@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { skeletonStyle } from "@/lib/skeleton";
 import { SiteLink } from "@/components/ui/SiteLink";
 import { useWebsiteSectionConfig } from "@/lib/websiteSections";
+import { useSectionHeading } from "@/lib/sectionHeadings";
+import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { responsiveImage } from "@/lib/image";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -30,6 +32,7 @@ const GRID_COLS: Record<number, string> = {
 
 export function GenderSplit() {
   const { config: cfg, isVisible: visible } = useWebsiteSectionConfig<GenderSplitConfig>("gender_split", DEFAULTS);
+  const heading = useSectionHeading("gender_split", "SHOP BY CATEGORY");
   const isMobile = useIsMobile();
   const initialIndex = cfg.cards.length >= 3 ? 1 : 0;
   const [emblaRef, emblaApi] = useEmblaCarousel({
@@ -101,7 +104,22 @@ export function GenderSplit() {
   };
 
   return (
-    <section className="bg-background py-6 sm:py-8 px-0 sm:px-5 lg:px-6">
+    <section className="bg-background py-7 sm:py-9 px-0 sm:px-5 lg:px-6 border-t border-black/8">
+      <div className="px-3 sm:px-0 mb-4 sm:mb-6 flex items-end justify-between gap-4">
+        <EditorialHeading
+          className="font-display text-xl sm:text-2xl lg:text-[28px] font-medium tracking-[-0.025em] leading-[1.1] text-zinc-950 text-left"
+          style={heading.color ? { color: heading.color } : undefined}
+        >
+          {heading.text}
+        </EditorialHeading>
+        <SiteLink
+          href="/shop"
+          className="text-xs font-medium tracking-[0.06em] text-zinc-700 hover:text-zinc-950 pb-0.5 border-b border-black/20 hover:border-zinc-950 transition-colors whitespace-nowrap"
+        >
+          Explore all
+        </SiteLink>
+      </div>
+
       {/* Mobile: infinite center-aligned Embla loop with active center card emphasis */}
       <div className="sm:hidden overflow-hidden py-1" ref={emblaRef}>
         <div className="flex items-center">

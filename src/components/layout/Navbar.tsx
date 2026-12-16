@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { motion, AnimatePresence, useReducedMotion, useScroll, useSpring } from "framer-motion";
-import { X, MagnifyingGlass, User, Heart, ShoppingBag } from "@phosphor-icons/react";
+import { X, MagnifyingGlass, User, Heart, ShoppingBag, House } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { listProducts, type Product } from "@/lib/productsStore";
 import { useCart } from "@/context/CartContext";
@@ -532,24 +532,19 @@ export function Navbar() {
           </button>
 
           <Link
-            to="/wishlist"
+            to="/"
             onClick={() => {
               setMobileNavOpen(false);
               closeSearch();
             }}
-            aria-label="Wishlist"
+            aria-label="Home"
             className="relative flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-full hover:bg-black/[0.04] text-zinc-700 transition-colors"
           >
             <span className="relative h-5 flex items-center justify-center">
-              <Heart className="size-4" weight="regular" />
-              {wishSlugs.length > 0 && (
-                <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-[3px] rounded-full bg-zinc-950 text-white text-[9px] leading-[14px] text-center font-semibold tabular-nums">
-                  {wishSlugs.length}
-                </span>
-              )}
+              <House className="size-4" weight="regular" />
             </span>
             <span className="text-[9.5px] font-medium tracking-[0.06em] uppercase">
-              Saved
+              Home
             </span>
           </Link>
 
