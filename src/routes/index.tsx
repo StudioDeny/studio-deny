@@ -82,6 +82,7 @@ function Index() {
       "/videos/studio-deny-1.mp4",
       "/videos/studio-deny-2.mp4",
       "/videos/studio-deny-3.mp4",
+      "/videos/studio-deny-4.mp4",
       "/videos/runclub-1.mp4",
     ];
     if (rawSlides.length === 0) {

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { SiteLink } from "@/components/ui/SiteLink";
-import { SlideDots } from "@/components/ui/SlideDots";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { responsiveImage } from "@/lib/image";
 
@@ -196,14 +195,6 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
           </div>
         </div>
       </div>
-
-      <SlideDots
-        count={data.length}
-        active={active}
-        onSelect={setActive}
-        durationMs={AUTOPLAY_MS}
-        className="absolute z-10 bottom-20 sm:bottom-8 left-1/2 -translate-x-1/2"
-      />
 
       {/* Minimal editorial hero framing: bottom-left scroll cue + bottom-right slide index */}
       <div
