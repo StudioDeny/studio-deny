@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CaretRight, House } from "@phosphor-icons/react";
+import { House } from "@phosphor-icons/react";
 
 export type BreadcrumbCrumb = {
   label: string;
@@ -33,7 +33,7 @@ export function PageBreadcrumb({
         const isLast = idx === items.length - 1;
         return (
           <span key={`${item.label}-${idx}`} className="inline-flex items-center gap-1.5 min-w-0">
-            <CaretRight className="size-3 text-zinc-300 shrink-0" weight="bold" />
+            <span aria-hidden className="text-[11px] text-zinc-300 shrink-0">/</span>
             {item.to && !isLast ? (
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
               <Link

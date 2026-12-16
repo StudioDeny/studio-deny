@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { skeletonStyle } from "@/lib/skeleton";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { SiteLink } from "@/components/ui/SiteLink";
 import { supabase } from "@/lib/supabase";
@@ -135,21 +134,16 @@ export function FabricTabsSection() {
                       </h3>
                     </div>
 
-                    {fabric.href ? (
+                    {fabric.href && (
                       <SiteLink
                         href={fabric.href}
                         onClick={(e) => e.stopPropagation()}
                         aria-label={`Shop ${fabric.name}`}
-                        className={`transition-all duration-300 p-2 text-foreground hover:text-primary ${isSelected ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-3 pointer-events-none"
+                        className={`transition-all duration-300 text-[11px] font-medium tracking-[0.14em] uppercase text-foreground hover:text-primary ${isSelected ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2 pointer-events-none"
                           }`}
                       >
-                        <ArrowRight className="size-6 sm:size-8" />
+                        Shop
                       </SiteLink>
-                    ) : (
-                      <ArrowRight
-                        className={`size-6 sm:size-8 transition-all duration-300 ${isSelected ? "opacity-100 translate-x-0 text-primary" : "opacity-0 -translate-x-3 text-muted-foreground"
-                          }`}
-                      />
                     )}
                   </div>
 

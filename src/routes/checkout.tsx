@@ -16,7 +16,7 @@ import { CouponSheet } from "@/components/checkout/CouponSheet";
 import { listAddresses, saveAddress, type SavedAddress } from "@/lib/addresses";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
-import { Lock, Sparkles, Truck, Tag, X, ChevronRight, Store } from "lucide-react";
+import { Lock, Sparkles, Truck, Tag, X, Store } from "lucide-react";
 import { thumbImage } from "@/lib/image";
 
 export const Route = createFileRoute("/checkout")({
@@ -538,7 +538,6 @@ function Checkout() {
                         : "Have a code? Enter it here"}
                   </span>
                 </span>
-                <ChevronRight className="size-4 shrink-0 text-zinc-400" />
               </button>
             )}
             {couponMsg && !couponSheet && <p className="text-xs text-zinc-700 mt-2">{couponMsg}</p>}

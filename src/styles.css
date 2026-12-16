@@ -30,20 +30,20 @@
 :root {
   color-scheme: light;
 
-  --background: #F8F8F8;
-  --foreground: #111111;
-  --surface: #EFEFF1;
+  --background: #E4E5E7;
+  --foreground: #0E0F10;
+  --surface: #D8DADC;
 
-  --primary: #111111;
-  --primary-foreground: #F8F8F8;
-  --secondary: #EFEFF1;
-  --secondary-foreground: #111111;
+  --primary: #0E0F10;
+  --primary-foreground: #F2F3F4;
+  --secondary: #D8DADC;
+  --secondary-foreground: #0E0F10;
 
-  --muted: #E4E4E7;
-  --muted-foreground: #52525B;
-  --border: rgba(17, 17, 17, 0.08);
+  --muted: #CCCFD2;
+  --muted-foreground: #56585E;
+  --border: rgba(14, 15, 16, 0.09);
 
-  --accent: #111111;
+  --accent: #0E0F10;
   --accent-foreground: #FFFFFF;
 
   --topbar-h: 132px;
@@ -901,7 +901,7 @@ body:has([data-overlay]) .hero-logo {
 }
 
 .media-shimmer {
-  background: linear-gradient(90deg, #EFEFF1 25%, #F7F7F9 50%, #EFEFF1 75%);
+  background: linear-gradient(90deg, #D8DADC 25%, #E4E5E7 50%, #D8DADC 75%);
   background-size: 200% 100%;
   animation: media-shimmer 1.8s ease-in-out infinite;
 }

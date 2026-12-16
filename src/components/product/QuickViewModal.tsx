@@ -202,7 +202,7 @@ export function QuickViewModal({ product, open, onClose }: Props) {
               onClick={onClose}
               className="mt-4 text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-500 hover:text-zinc-950 flex items-center gap-1.5 transition-colors self-start"
             >
-              View Full Details →
+              View Full Details
             </Link>
           </div>
         </div>

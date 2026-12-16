@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ArrowRight } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
 export function Newsletter() {
@@ -33,7 +32,6 @@ export function Newsletter() {
         className="inline-flex items-center gap-1 text-[10.5px] font-medium tracking-[0.14em] uppercase text-zinc-950 hover:text-zinc-500 disabled:opacity-40 transition-colors shrink-0 py-1"
       >
         <span>{busy ? "…" : "Join"}</span>
-        {!busy && <ArrowRight className="size-3" />}
       </button>
     </form>
   );

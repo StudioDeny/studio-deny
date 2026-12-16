@@ -10,7 +10,7 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { Reviews } from "@/components/product/Reviews";
 import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
-import { Heart, Truck, RotateCcw, ShieldCheck, Zap, Share2, Minus, Plus, ChevronRight } from "lucide-react";
+import { Heart, Truck, RotateCcw, ShieldCheck, Zap, Share2, Minus, Plus } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { singleItemVariant } from "@/lib/singleItem";
 import { sizeOrderFor, sortSizes } from "@/lib/sizes";
@@ -730,7 +730,6 @@ function PDP() {
                     <row.icon className="size-3.5 text-zinc-700 shrink-0" strokeWidth={1.6} />
                     <span>{row.label}</span>
                   </span>
-                  <ChevronRight className="size-3.5 text-zinc-300 shrink-0" />
                 </div>
               ))}
             </div>

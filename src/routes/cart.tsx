@@ -225,7 +225,7 @@ function CartPage() {
             to="/shop"
             className="block mt-5 text-center text-mono text-[11px] tracking-[0.18em] uppercase text-zinc-500 hover:text-zinc-950 transition-colors"
           >
-            ← Continue Shopping
+            Continue Shopping
           </Link>
         </aside>
       </div>

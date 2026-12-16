@@ -174,7 +174,7 @@ function Shop() {
                   onClick={() => goToPage(page - 1)}
                   className="text-mono text-xs tracking-[0.2em] uppercase disabled:opacity-20 hover:text-primary transition-colors"
                 >
-                  ← PREV
+                  PREV
                 </button>
                 <div className="flex gap-4">
                   {Array.from({ length: totalPages }).map((_, i) => (
@@ -193,7 +193,7 @@ function Shop() {
                   onClick={() => goToPage(page + 1)}
                   className="text-mono text-xs tracking-[0.2em] uppercase disabled:opacity-20 hover:text-primary transition-colors"
                 >
-                  NEXT →
+                  NEXT
                 </button>
               </div>
             )}

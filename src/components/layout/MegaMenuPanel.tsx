@@ -188,7 +188,6 @@ export function MegaMenuPanel({
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                 <Link to={l.href as any} onClick={onNavigate} className="group inline-flex items-center gap-2 py-2 text-sm tracking-wide font-semibold active:opacity-60 transition-opacity w-fit capitalize">
                   {l.label}
-                  <span aria-hidden className="text-black/30 transition-transform duration-300 group-active:translate-x-1">→</span>
                 </Link>
               </motion.div>
             ))}

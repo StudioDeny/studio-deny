@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight } from "@phosphor-icons/react";
 import { SiteLink } from "@/components/ui/SiteLink";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { responsiveImage } from "@/lib/image";
@@ -178,7 +177,6 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
                     className="group inline-flex items-center gap-1.5 rounded-full bg-white/90 hover:bg-white text-zinc-950 backdrop-blur-md px-4 h-8 sm:h-9 text-[10px] sm:text-[10.5px] font-medium tracking-[0.14em] uppercase shadow-sm transition-all duration-200 hover:scale-[1.02]"
                   >
                     <span>{slide.cta_label}</span>
-                    <ArrowUpRight className="size-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </SiteLink>
                 )}
                 {hasCta2 && (
@@ -187,7 +185,6 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
                     className="group inline-flex items-center gap-1.5 rounded-full bg-white/12 hover:bg-white/22 text-white border border-white/25 backdrop-blur-md px-4 h-8 sm:h-9 text-[10px] sm:text-[10.5px] font-medium tracking-[0.14em] uppercase transition-all duration-200"
                   >
                     <span>{slide.cta2_label}</span>
-                    <ArrowUpRight className="size-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </SiteLink>
                 )}
               </motion.div>

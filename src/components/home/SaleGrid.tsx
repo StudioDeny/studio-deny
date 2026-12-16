@@ -124,7 +124,7 @@ export function SaleGrid() {
             href={SALE_HREF}
             className="rounded-full bg-white border border-black/10 px-4 py-1.5 text-xs font-medium tracking-[0.02em] text-zinc-900 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-colors whitespace-nowrap"
           >
-            {ctaLabel} →
+            {ctaLabel}
           </SiteLink>
         </div>
       </div>

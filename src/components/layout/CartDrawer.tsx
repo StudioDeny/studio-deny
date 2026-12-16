@@ -1,6 +1,6 @@
 import { useCart, formatINR } from "@/context/CartContext";
 import { getLoyaltySettings, DEFAULT_LOYALTY_SETTINGS } from "@/lib/settings";
-import { X, Minus, Plus, Trash, ShoppingBag, ArrowRight } from "@phosphor-icons/react";
+import { X, Minus, Plus, Trash, ShoppingBag } from "@phosphor-icons/react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { thumbImage } from "@/lib/image";
@@ -190,7 +190,6 @@ export function CartDrawer() {
                           <span className="text-xs font-medium text-zinc-900 capitalize flex-1">
                             {cat.label}
                           </span>
-                          <ArrowRight className="size-3.5 text-zinc-400 opacity-0 group-hover:opacity-100 transition-opacity mr-1" />
                         </Link>
                       );
                     })}

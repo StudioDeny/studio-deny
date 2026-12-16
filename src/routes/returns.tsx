@@ -48,7 +48,7 @@ function Returns() {
 
         <div className="mt-14 pt-8 border-t border-border">
           <Link to="/contact" className="inline-flex items-center gap-2 text-mono text-xs tracking-widest hover:text-primary transition-colors">
-            ← STILL HAVE QUESTIONS? CONTACT US
+            STILL HAVE QUESTIONS? CONTACT US
           </Link>
         </div>
       </div>

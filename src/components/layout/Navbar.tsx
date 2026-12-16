@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { motion, AnimatePresence, useReducedMotion, useScroll, useSpring } from "framer-motion";
-import { X, MagnifyingGlass, ArrowRight, User, Heart, ShoppingBag, CaretDown } from "@phosphor-icons/react";
+import { X, MagnifyingGlass, User, Heart, ShoppingBag } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { listProducts, type Product } from "@/lib/productsStore";
 import { useCart, formatINR } from "@/context/CartContext";
@@ -206,12 +206,6 @@ export function Navbar() {
                     }`}
                   >
                     <span className="capitalize">{cat.label}</span>
-                    <CaretDown
-                      className={`size-3 transition-transform duration-300 ease-out ${
-                        isOpen ? "rotate-180 opacity-100" : "opacity-60"
-                      }`}
-                      weight="bold"
-                    />
                   </button>
                 );
               })}
@@ -428,7 +422,6 @@ export function Navbar() {
                             <p className="text-mono text-xs tracking-widest text-black/60 font-bold">{p.category.toUpperCase()}</p>
                           </div>
                           <div className="text-mono text-sm shrink-0 text-black font-bold">{formatINR(p.price)}</div>
-                          <ArrowRight className="size-3.5 text-black/60 group-hover:text-black transition-colors shrink-0" />
                         </Link>
                       </li>
                     ))}

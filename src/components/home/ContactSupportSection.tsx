@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { EnvelopeSimple as Mail, Clock, ArrowUpRight } from "@phosphor-icons/react";
+import { EnvelopeSimple as Mail, Clock } from "@phosphor-icons/react";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useSectionHeading } from "@/lib/sectionHeadings";
 import { getBrandSettings, whatsappHref } from "@/lib/brand";
@@ -77,10 +77,9 @@ export function ContactSupportSection() {
 
           <Link
             to="/contact"
-            className="group inline-flex items-center gap-2 rounded-full border border-black/12 bg-white/80 backdrop-blur-md px-5 h-10 text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-900 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-all duration-200"
+            className="inline-flex items-center rounded-full border border-black/12 bg-white/80 backdrop-blur-md px-5 h-10 text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-900 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-all duration-200"
           >
-            <span>{cfg.cta_label}</span>
-            <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            {cfg.cta_label}
           </Link>
         </motion.div>
 
@@ -113,17 +112,15 @@ export function ContactSupportSection() {
                   >
                     <WhatsAppIcon className="size-3.5" />
                     <span>Chat on WhatsApp</span>
-                    <ArrowUpRight className="size-3.5 opacity-80" />
                   </a>
                 ) : item.href ? (
                   <a
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group/link inline-flex items-center gap-1.5 text-base sm:text-lg font-medium tracking-[-0.015em] text-zinc-950 hover:text-zinc-600 transition-colors break-all"
+                    className="inline-flex items-center text-base sm:text-lg font-medium tracking-[-0.015em] text-zinc-950 hover:text-zinc-600 transition-colors break-all"
                   >
-                    <span>{item.value}</span>
-                    <ArrowUpRight className="size-4 shrink-0 text-zinc-400 group-hover/link:text-zinc-950 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-all" />
+                    {item.value}
                   </a>
                 ) : (
                   <p className="text-base sm:text-lg font-medium tracking-[-0.015em] text-zinc-950 tabular-nums">

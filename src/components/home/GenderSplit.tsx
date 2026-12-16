@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { motion } from "framer-motion";
-import { ArrowUpRight } from "@phosphor-icons/react";
 import { skeletonStyle } from "@/lib/skeleton";
 import { SiteLink } from "@/components/ui/SiteLink";
 import { useWebsiteSectionConfig } from "@/lib/websiteSections";
@@ -93,9 +92,8 @@ export function GenderSplit() {
           <h3 className="text-xs sm:text-sm font-medium tracking-[-0.01em] text-zinc-950 capitalize group-hover:text-zinc-600 transition-colors">
             {card.label}
           </h3>
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-500 group-hover:text-zinc-950 transition-colors">
-            <span>{cfg.explore_label ?? "Shop"}</span>
-            <ArrowUpRight className="size-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <span className="text-[11px] font-medium text-zinc-500 group-hover:text-zinc-950 transition-colors">
+            {cfg.explore_label ?? "Shop"}
           </span>
         </div>
       </SiteLink>
