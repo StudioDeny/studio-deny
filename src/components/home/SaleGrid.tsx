@@ -5,7 +5,7 @@ import { listProducts, type Product } from "@/lib/productsStore";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { useWebsiteSectionConfig } from "@/lib/websiteSections";
 import { useSectionHeading } from "@/lib/sectionHeadings";
-import { ProductTile } from "./ProductTile";
+import { ProductSetScroller } from "./ProductSetScroller";
 
 export type SaleCard = {
   id: string;
@@ -89,7 +89,7 @@ export function SaleGrid() {
   const ctaLabel = cfg.cta_label?.trim() || cfg.explore_label?.trim() || "EXPLORE SALE";
 
   return (
-    <section className="py-10 sm:py-14 border-t border-black/8 relative bg-background">
+    <section className="py-7 sm:py-9 border-t border-black/8 relative bg-background">
       <div className="px-3 sm:px-5 lg:px-6 mb-5 sm:mb-6 flex items-end justify-between gap-4">
         <div>
           <EditorialHeading
@@ -129,23 +129,12 @@ export function SaleGrid() {
         </div>
       </div>
 
-      <div className="px-3 sm:px-5 lg:px-6">
-        <div
-          ref={scrollerRef}
-          className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 no-scrollbar"
-        >
-          {!loaded
-            ? Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className={`shrink-0 ${TILE_SIZE_CLASS} snap-start`}>
-                <div className="h-[380px] sm:h-[440px] md:h-[480px] lg:h-[540px] rounded-2xl bg-[#EFEFF1] animate-pulse" />
-                <div className="pt-3 h-10" />
-              </div>
-            ))
-            : products.map((p) => (
-              <ProductTile key={p.slug} product={p} sizeClass={`${TILE_SIZE_CLASS} snap-start`} />
-            ))}
-        </div>
-      </div>
+      <ProductSetScroller
+        products={products}
+        loaded={loaded}
+        scrollerRef={scrollerRef}
+        tileSizeClass={TILE_SIZE_CLASS}
+      />
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { skeletonStyle } from "@/lib/skeleton";
+import { PageBreadcrumb } from "@/components/ui/PageBreadcrumb";
 import { buildMeta, buildLinks, SITE_URL, productJsonLd, breadcrumbJsonLd } from "@/lib/seo";
 import { useState, useEffect, useRef } from "react";
 import { QuoteLoader } from "@/components/ui/QuoteLoader";
@@ -471,14 +472,16 @@ function PDP() {
       <QuoteLoader active={!photosReady} />
 
       {/* Breadcrumbs */}
-      <div className="px-4 sm:px-8 lg:px-14 max-w-[1680px] mx-auto pt-6 pb-2">
-        <nav className="text-mono text-muted-foreground" style={{ fontSize: "10px", letterSpacing: "0.25em" }}>
-          <Link to="/" className="hover:text-primary transition-colors">HOME</Link>
-          <span className="mx-2 opacity-50">/</span>
-          <Link to="/shop" className="hover:text-primary transition-colors">SHOP</Link>
-          <span className="mx-2 opacity-50">/</span>
-          <span className="text-foreground">{product.name.toUpperCase()}</span>
-        </nav>
+      <div className="px-4 sm:px-8 lg:px-14 max-w-[1680px] mx-auto pt-5 pb-1">
+        <PageBreadcrumb
+          items={[
+            { label: "Shop", to: "/shop" },
+            ...(product.category
+              ? [{ label: product.category, to: `/collections/${product.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` }]
+              : []),
+            { label: product.name },
+          ]}
+        />
       </div>
 
       {/* grid-cols-1 (minmax(0,1fr)), not the implicit auto column: an auto column grows

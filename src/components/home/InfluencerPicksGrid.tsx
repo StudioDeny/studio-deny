@@ -330,8 +330,8 @@ export function InfluencerPicksGrid() {
   };
 
   return (
-    <section className="py-12 sm:py-16 overflow-hidden border-t border-black/8 bg-background">
-      <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-7 sm:mb-9 flex items-end justify-between gap-4">
+    <section className="py-7 sm:py-9 overflow-hidden border-t border-black/8 bg-background">
+      <div className="px-3 sm:px-5 lg:px-6 mb-7 sm:mb-9 flex items-end justify-between gap-4">
         <div>
           <EditorialHeading
             className="type-h2 text-left"
@@ -365,7 +365,7 @@ export function InfluencerPicksGrid() {
         >
           <ChevronRightIcon className="size-5" />
         </button>
-        <div ref={scrollerRef} className="flex items-stretch gap-3 overflow-x-auto scroll-smooth no-scrollbar px-3 sm:px-5 lg:px-8 py-2">
+        <div ref={scrollerRef} className="flex items-stretch gap-3 overflow-x-auto scroll-smooth no-scrollbar px-3 sm:px-5 lg:px-6 py-2">
           {picks.map((pick) => (
             <GridTile key={pick.id} pick={pick} onOpen={() => openLightboxFor(pick)} />
           ))}

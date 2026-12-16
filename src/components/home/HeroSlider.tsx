@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FillLink } from "@/components/ui/FillLink";
+import { ArrowUpRight } from "@phosphor-icons/react";
+import { SiteLink } from "@/components/ui/SiteLink";
 import { SlideDots } from "@/components/ui/SlideDots";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { responsiveImage } from "@/lib/image";
@@ -72,7 +73,7 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
 
   return (
     <section
-      className="dark-section relative w-full overflow-hidden min-h-[420px] h-screen"
+      className="dark-section relative w-full overflow-hidden min-h-[460px] h-[100dvh]"
     >
       {/* Media layers — no dark filter, grain or placeholder over the photos.
           The old slide stays fully visible until the new one has faded in on
@@ -109,6 +110,9 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
         </motion.div>
       </AnimatePresence>
       </div>
+
+      {/* Slight black overlay for crisp contrast on bright video frames */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-[1] bg-black/30" />
 
       {/* A soft, wide shading where the travelling logo rests (the hero's
           centre), so white type stays legible on bright campaign photos.
@@ -170,14 +174,22 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
                 className="flex flex-col items-center sm:flex-row gap-3 sm:gap-4 justify-center"
               >
                 {hasCta1 && (
-                  <FillLink link={slide.cta_href} tone="light">
-                    {slide.cta_label}
-                  </FillLink>
+                  <SiteLink
+                    href={slide.cta_href}
+                    className="group inline-flex items-center gap-1.5 rounded-full bg-white/90 hover:bg-white text-zinc-950 backdrop-blur-md px-4 h-8 sm:h-9 text-[10px] sm:text-[10.5px] font-medium tracking-[0.14em] uppercase shadow-sm transition-all duration-200 hover:scale-[1.02]"
+                  >
+                    <span>{slide.cta_label}</span>
+                    <ArrowUpRight className="size-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </SiteLink>
                 )}
                 {hasCta2 && (
-                  <FillLink link={slide.cta2_href!} tone="light">
-                    {slide.cta2_label}
-                  </FillLink>
+                  <SiteLink
+                    href={slide.cta2_href!}
+                    className="group inline-flex items-center gap-1.5 rounded-full bg-white/12 hover:bg-white/22 text-white border border-white/25 backdrop-blur-md px-4 h-8 sm:h-9 text-[10px] sm:text-[10.5px] font-medium tracking-[0.14em] uppercase transition-all duration-200"
+                  >
+                    <span>{slide.cta2_label}</span>
+                    <ArrowUpRight className="size-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </SiteLink>
                 )}
               </motion.div>
             )}

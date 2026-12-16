@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { buildMeta, buildLinks, SITE_URL } from "@/lib/seo";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PageBreadcrumb } from "@/components/ui/PageBreadcrumb";
 import { useScrollAnchor } from "@/hooks/useScrollAnchor";
 import { listProducts, type Product } from "@/lib/productsStore";
 import { listCategories, type Category } from "@/lib/catalog";
@@ -89,8 +90,13 @@ function Shop() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const pageLabel = filters.best ? "Best Sellers" : filters.arrivals ? "New Arrivals" : filters.onSale ? "Sale" : "Shop";
+
   return (
     <section ref={pageRef} className="px-4 sm:px-8 lg:px-14 pt-6 md:pt-10 pb-20 max-w-[1680px] mx-auto">
+      <div className="mb-5 flex justify-center md:justify-start">
+        <PageBreadcrumb items={[{ label: pageLabel }]} />
+      </div>
       <header className="mb-8 md:mb-10 max-w-2xl mx-auto text-center">
         <div className="text-mono text-[10px] tracking-[0.28em] text-zinc-500 uppercase mb-2">
           STUDIO DENY

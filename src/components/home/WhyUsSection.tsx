@@ -146,12 +146,15 @@ export function WhyUsSection() {
   const alignClass = cfg.text_align === "center" ? "text-center items-center" : "text-left items-start";
 
   const renderCard = (feature: Feature, idx: number) => {
-    const fallbackVideos = ["/videos/studio-deny-2.mp4", "/videos/studio-deny-3.mp4", "/videos/runclub-1.mp4"];
-    const mediaUrl = feature.video_url?.trim() || fallbackVideos[idx % fallbackVideos.length];
-    const isImage =
-      feature.video_url?.trim() &&
-      (feature.media_type === "image" ||
-        /\.(png|jpe?g|webp|avif|gif)(\?|$)/i.test(mediaUrl));
+    const localVideos = [
+      "/videos/studio-deny-1.mp4",
+      "/videos/studio-deny-2.mp4",
+      "/videos/studio-deny-3.mp4",
+      "/videos/runclub-1.mp4",
+    ];
+    const hasLocal = feature.video_url?.trim().startsWith("/videos/");
+    const mediaUrl = hasLocal ? feature.video_url!.trim() : localVideos[idx % localVideos.length];
+    const isImage = false;
 
     return (
       <article className="group/card relative w-full aspect-[9/16] flex flex-col justify-between overflow-hidden rounded-2xl bg-zinc-950 text-white border border-black/10 p-6 sm:p-7">
@@ -212,8 +215,8 @@ export function WhyUsSection() {
   const scrollable = snaps > 1;
 
   return (
-    <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-t border-black/8 bg-background overflow-hidden">
-      <div className="max-w-[1680px] mx-auto">
+    <section className="py-7 sm:py-9 px-3 sm:px-5 lg:px-6 border-t border-black/8 bg-background overflow-hidden">
+      <div className="w-full">
         <div className="mb-7 sm:mb-9">
           <h2
             className="type-h2 text-zinc-950 text-left"

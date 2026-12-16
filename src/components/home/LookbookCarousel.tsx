@@ -183,7 +183,7 @@ export function LookbookCarousel() {
     <section
       ref={containerRef}
       onWheel={handleWheel}
-      className="py-12 sm:py-16 bg-background overflow-hidden border-t border-black/8 select-none relative"
+      className="py-7 sm:py-9 bg-background overflow-hidden border-t border-black/8 select-none relative"
       onMouseEnter={() => setIsSectionHovered(true)}
       onMouseLeave={() => {
         setIsSectionHovered(false);
@@ -193,7 +193,7 @@ export function LookbookCarousel() {
 
 
       {/* FOREGROUND LAYER 7: Heading */}
-      <div className="relative z-10 max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-7 sm:mb-9">
+      <div className="relative z-10 px-3 sm:px-5 lg:px-6 mb-7 sm:mb-9">
         <EditorialHeading
           className="type-h2 text-left"
           style={heading.color ? { color: heading.color } : undefined}

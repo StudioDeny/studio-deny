@@ -24,8 +24,8 @@ export function FabricTabsSection() {
   if (!visible || !activeFabric) return null;
 
   return (
-    <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-14 border-y border-black/8 bg-background">
-      <div className="max-w-[1680px] mx-auto">
+    <section className="py-7 sm:py-9 px-3 sm:px-5 lg:px-6 border-y border-black/8 bg-background">
+      <div className="w-full">
         <div className="mb-8 sm:mb-10 flex flex-col">
           <EditorialHeading
             className="type-h2 mb-2"
@@ -37,7 +37,7 @@ export function FabricTabsSection() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
           {/* ════════ SILKY LUXURY IMAGE CROSSFADE STAGE (NO BLANK FLASHING) ════════ */}
-          <div className="dark-section order-1 lg:col-span-6 w-full relative h-[48vh] sm:h-[62vh] lg:h-[75vh] overflow-hidden border border-border bg-[#0D0D0D] shadow-2xl group rounded-2xl">
+          <div className="dark-section order-1 lg:col-span-6 w-full relative h-[46dvh] sm:h-[58dvh] lg:h-[68dvh] max-h-[680px] overflow-hidden border border-border bg-[#0D0D0D] shadow-2xl group rounded-2xl">
             {fabricTabs.map((fabric, idx) => {
               const isActive = fabric.id === activeFabric.id;
               return (

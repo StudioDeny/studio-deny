@@ -18,7 +18,7 @@ const BEST_SELLERS_HREF = "/shop";
 const TILE_SIZE_CLASS = "w-[260px] sm:w-[calc((100%-10px)/2)] md:w-[calc((100%-20px)/3)] lg:w-[calc((100%-30px)/4)]";
 
 import { useWebsiteSectionConfig } from "@/lib/websiteSections";
-import { ProductTile } from "./ProductTile";
+import { ProductSetScroller } from "./ProductSetScroller";
 
 export function PopularNowGrid() {
   const { config: cfg, isVisible: visible } = useWebsiteSectionConfig<PopularNowConfig>("popular_now", DEFAULTS);
@@ -51,7 +51,7 @@ export function PopularNowGrid() {
   if (!visible || (loaded && products.length === 0)) return null;
 
   return (
-    <section className="py-10 sm:py-14 border-t border-black/8 relative bg-background">
+    <section className="py-7 sm:py-9 border-t border-black/8 relative bg-background">
       <div className="px-3 sm:px-5 lg:px-6 mb-5 sm:mb-6 flex items-end justify-between gap-4">
         <div>
           <EditorialHeading
@@ -91,23 +91,12 @@ export function PopularNowGrid() {
         </div>
       </div>
 
-      <div className="px-3 sm:px-5 lg:px-6">
-        <div
-          ref={scrollerRef}
-          className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 no-scrollbar"
-        >
-          {!loaded
-            ? Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className={`shrink-0 ${TILE_SIZE_CLASS} snap-start`}>
-                <div className="h-[380px] sm:h-[440px] md:h-[480px] lg:h-[540px] rounded-2xl bg-[#EFEFF1] animate-pulse" />
-                <div className="pt-3 h-10" />
-              </div>
-            ))
-            : products.map((p) => (
-              <ProductTile key={p.slug} product={p} sizeClass={`${TILE_SIZE_CLASS} snap-start`} />
-            ))}
-        </div>
-      </div>
+      <ProductSetScroller
+        products={products}
+        loaded={loaded}
+        scrollerRef={scrollerRef}
+        tileSizeClass={TILE_SIZE_CLASS}
+      />
     </section>
   );
 }

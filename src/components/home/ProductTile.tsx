@@ -88,7 +88,7 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
     >
       {/* Photo area: sharp architectural 4px corners */}
       <div
-        className="relative h-[380px] sm:h-[440px] md:h-[480px] lg:h-[540px] shrink-0 overflow-hidden bg-[#EFEFF1] rounded-2xl"
+        className="relative aspect-[3/4] md:aspect-auto md:h-[480px] lg:h-[540px] shrink-0 overflow-hidden bg-[#EFEFF1] rounded-2xl"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PageBreadcrumb } from "@/components/ui/PageBreadcrumb";
 import { useScrollAnchor } from "@/hooks/useScrollAnchor";
 import { productsInCategory, listCategories } from "@/lib/catalog";
 import type { Category } from "@/lib/catalog";
@@ -135,6 +136,9 @@ function CollectionPage() {
 
   return (
     <section ref={pageRef} className="px-4 sm:px-8 lg:px-14 pt-6 md:pt-10 pb-20 max-w-[1680px] mx-auto">
+      <div className="mb-5 flex justify-center md:justify-start">
+        <PageBreadcrumb items={[{ label: "Shop", to: "/shop" }, { label: title }]} />
+      </div>
       {/* Minimal Editorial Collection Header */}
       <header className="mb-8 md:mb-10 max-w-2xl mx-auto text-center">
         <div className="text-mono text-[10px] tracking-[0.28em] text-zinc-500 uppercase mb-2">

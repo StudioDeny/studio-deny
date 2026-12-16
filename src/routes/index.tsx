@@ -78,7 +78,12 @@ function Index() {
   const { config: heroConfig, isVisible: heroVisible, loaded: heroLoaded } = useWebsiteSectionConfig<{ slides?: HeroSlide[] }>("hero", {});
   const heroSlides: HeroSlide[] = useMemo(() => {
     const rawSlides = (heroConfig.slides ?? []).filter((s) => s.src);
-    const localVideos = ["/videos/studio-deny-1.mp4", "/videos/studio-deny-2.mp4"];
+    const localVideos = [
+      "/videos/studio-deny-1.mp4",
+      "/videos/studio-deny-2.mp4",
+      "/videos/studio-deny-3.mp4",
+      "/videos/runclub-1.mp4",
+    ];
     if (rawSlides.length === 0) {
       return localVideos.map((src, idx) => ({
         id: `hero-video-${idx + 1}`,
@@ -90,28 +95,18 @@ function Index() {
         cta_href: "/shop",
       }));
     }
-    const mapped = rawSlides.map((slide, idx) => {
-      const videoSrc = localVideos[idx];
-      if (!videoSrc) return slide;
+    const baseTemplate = rawSlides[0];
+    return localVideos.map((videoSrc, idx) => {
+      const existing = rawSlides[idx] ?? baseTemplate;
       return {
-        ...slide,
+        ...existing,
+        id: rawSlides[idx]?.id ?? `${baseTemplate.id}-video-${idx + 1}`,
         media_type: "video" as const,
         src: videoSrc,
         mobile_media_type: "video" as const,
         mobile_src: videoSrc,
       };
     });
-    if (mapped.length === 1) {
-      mapped.push({
-        ...mapped[0],
-        id: `${mapped[0].id}-video-2`,
-        media_type: "video",
-        src: localVideos[1],
-        mobile_media_type: "video",
-        mobile_src: localVideos[1],
-      });
-    }
-    return mapped;
   }, [heroConfig.slides]);
   // Sections that load in above the visitor don't push them into another one.
   const pageRef = useRef<HTMLDivElement>(null);

@@ -49,7 +49,7 @@ export function CategoryCarousel() {
   const go = (dir: -1 | 1) => setActive((a) => (a + dir + cfg.slides.length) % cfg.slides.length);
 
   return (
-    <section className="dark-section relative w-full h-screen overflow-hidden bg-background">
+    <section className="dark-section relative w-full h-[60dvh] sm:h-[68dvh] min-h-[420px] max-h-[680px] overflow-hidden bg-background">
       <AnimatePresence mode="sync">
         <motion.div
           key={active}
@@ -95,11 +95,11 @@ export function CategoryCarousel() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE, delay: 0.25 } }}
           exit={{ opacity: 0, y: 10, transition: { duration: 0.3 } }}
-          className="absolute z-[3] bottom-28 sm:bottom-20 left-1/2 -translate-x-1/2 pointer-events-auto"
+          className="absolute z-[3] bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 pointer-events-auto"
         >
           <SiteLink
             href={slide.href}
-            className="cta cta-light rounded-full h-12 px-8 shadow-xl"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/90 hover:bg-white text-zinc-950 backdrop-blur-md px-5 h-8 sm:h-9 text-[10px] sm:text-[10.5px] font-medium tracking-[0.14em] uppercase shadow-sm transition-all duration-200 hover:scale-[1.02]"
           >
             {slide.cta_label || "SHOP COLLECTION"}
           </SiteLink>
@@ -130,7 +130,7 @@ export function CategoryCarousel() {
             active={active}
             onSelect={setActive}
             durationMs={AUTOPLAY_MS}
-            className="absolute z-[3] bottom-20 sm:bottom-8 left-1/2 -translate-x-1/2"
+            className="absolute z-[3] bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2"
           />
         </>
       )}

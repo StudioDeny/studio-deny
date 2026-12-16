@@ -44,10 +44,10 @@ export function CommunityBento() {
   const displayPhotos = photos.slice(0, displayCount);
 
   return (
-    <section className="py-12 sm:py-16 border-t border-black/8 relative bg-background overflow-hidden select-none">
+    <section className="py-7 sm:py-9 border-t border-black/8 relative bg-background overflow-hidden select-none">
       {/* Section Heading from Backend */}
       {showHeading && (
-        <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14 mb-7 sm:mb-9">
+        <div className="px-3 sm:px-5 lg:px-6 mb-7 sm:mb-9">
           <EditorialHeading
             className="type-h2 text-left"
             style={sectionHeading.color ? { color: sectionHeading.color } : undefined}

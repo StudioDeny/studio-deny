@@ -132,10 +132,10 @@ export function Footer() {
   ].filter((s): s is { href: string; label: string; Icon: typeof InstagramLogo } => !!s.href);
 
   return (
-    <footer className="border-t border-black/8 mt-12 rounded-none bg-white pb-20 sm:pb-0">
+    <footer className="border-t border-black/8 rounded-none bg-white pb-20 sm:pb-0">
       {/* Upper footer */}
       <div className="rounded-none bg-white">
-        <div className="relative z-[1] px-4 sm:px-8 lg:px-14 py-9 md:py-11 flex flex-col md:flex-row gap-8 md:gap-12 lg:gap-16 max-w-[1680px] mx-auto">
+        <div className="relative z-[1] px-4 sm:px-8 lg:px-14 py-7 md:py-9 flex flex-col md:flex-row gap-8 md:gap-12 lg:gap-16 max-w-[1680px] mx-auto">
           {/* Brand column */}
           <div className="md:w-[260px] lg:w-[300px] shrink-0">
             <MagneticFooterLogo />

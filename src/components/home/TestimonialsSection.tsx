@@ -32,8 +32,8 @@ export function TestimonialsSection() {
   if (!visible || testimonials.length === 0) return null;
 
   return (
-    <section className="py-12 sm:py-16 border-t border-black/8 overflow-hidden bg-background">
-      <div className="max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-14">
+    <section className="py-7 sm:py-9 border-t border-black/8 overflow-hidden bg-background">
+      <div className="px-3 sm:px-5 lg:px-6">
         <div className="mb-7 sm:mb-9">
           <EditorialHeading
             className="type-h2 text-left whitespace-pre-line"

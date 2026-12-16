@@ -178,8 +178,8 @@ export function DenySpace() {
   if (!visible) return null;
 
   const bg = cfg.bg_color ?? "#080808";
-  const bgMediaUrl = cfg.bg_media_url?.trim() || "/videos/runclub-1.mp4";
-  const bgMediaType = cfg.bg_media_url?.trim() ? cfg.bg_media_type : "video";
+  const bgMediaUrl = cfg.bg_media_url?.startsWith("/videos/") ? cfg.bg_media_url : "/videos/runclub-1.mp4";
+  const bgMediaType = "video" as const;
   const hasBgMedia = !!bgMediaUrl;
 
   return (
