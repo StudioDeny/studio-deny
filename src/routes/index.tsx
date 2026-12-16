@@ -76,7 +76,43 @@ function Index() {
   const allowedKeys = useMemo(() => Object.keys(SECTION_COMPONENTS), []);
   const orderedTypes = useWebsiteSectionsOrder(allowedKeys);
   const { config: heroConfig, isVisible: heroVisible, loaded: heroLoaded } = useWebsiteSectionConfig<{ slides?: HeroSlide[] }>("hero", {});
-  const heroSlides = (heroConfig.slides ?? []).filter((s) => s.src);
+  const heroSlides: HeroSlide[] = useMemo(() => {
+    const rawSlides = (heroConfig.slides ?? []).filter((s) => s.src);
+    const localVideos = ["/videos/studio-deny-1.mp4", "/videos/studio-deny-2.mp4"];
+    if (rawSlides.length === 0) {
+      return localVideos.map((src, idx) => ({
+        id: `hero-video-${idx + 1}`,
+        media_type: "video",
+        src,
+        title: "",
+        subtitle: "",
+        cta_label: "EXPLORE COLLECTION",
+        cta_href: "/shop",
+      }));
+    }
+    const mapped = rawSlides.map((slide, idx) => {
+      const videoSrc = localVideos[idx];
+      if (!videoSrc) return slide;
+      return {
+        ...slide,
+        media_type: "video" as const,
+        src: videoSrc,
+        mobile_media_type: "video" as const,
+        mobile_src: videoSrc,
+      };
+    });
+    if (mapped.length === 1) {
+      mapped.push({
+        ...mapped[0],
+        id: `${mapped[0].id}-video-2`,
+        media_type: "video",
+        src: localVideos[1],
+        mobile_media_type: "video",
+        mobile_src: localVideos[1],
+      });
+    }
+    return mapped;
+  }, [heroConfig.slides]);
   // Sections that load in above the visitor don't push them into another one.
   const pageRef = useRef<HTMLDivElement>(null);
   useScrollAnchor(pageRef);

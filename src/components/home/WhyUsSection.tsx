@@ -146,10 +146,12 @@ export function WhyUsSection() {
   const alignClass = cfg.text_align === "center" ? "text-center items-center" : "text-left items-start";
 
   const renderCard = (feature: Feature, idx: number) => {
-    const mediaUrl = feature.video_url?.trim();
+    const fallbackVideos = ["/videos/studio-deny-2.mp4", "/videos/studio-deny-3.mp4", "/videos/runclub-1.mp4"];
+    const mediaUrl = feature.video_url?.trim() || fallbackVideos[idx % fallbackVideos.length];
     const isImage =
-      feature.media_type === "image" ||
-      (mediaUrl ? /\.(png|jpe?g|webp|avif|gif)(\?|$)/i.test(mediaUrl) : false);
+      feature.video_url?.trim() &&
+      (feature.media_type === "image" ||
+        /\.(png|jpe?g|webp|avif|gif)(\?|$)/i.test(mediaUrl));
 
     return (
       <article className="group/card relative w-full aspect-[9/16] flex flex-col justify-between overflow-hidden rounded-2xl bg-zinc-950 text-white border border-black/10 p-6 sm:p-7">

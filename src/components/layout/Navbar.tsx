@@ -171,7 +171,7 @@ export function Navbar() {
       >
         {/* Main bar — left: category dropdowns, center: logo, right: icons — ALWAYS z-[100] ON TOP */}
         <div
-          className={`relative z-[100] transition-all duration-300 flex sm:grid sm:grid-cols-[1fr_auto_1fr] items-center justify-between px-4 sm:px-8 lg:px-14 py-2.5 sm:py-3 border-b ${
+          className={`relative z-[100] transition-all duration-300 flex justify-center sm:grid sm:grid-cols-[1fr_auto_1fr] items-center sm:justify-between px-4 sm:px-8 lg:px-14 py-2.5 sm:py-3 border-b ${
             transparent
               ? "bg-transparent border-transparent"
               : "bg-white/92 backdrop-blur-md border-black/[0.08] shadow-xs"
@@ -241,7 +241,7 @@ export function Navbar() {
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }
             }}
-            className="hover:opacity-80 transition-opacity justify-self-start sm:justify-self-center"
+            className="hover:opacity-80 transition-opacity justify-self-center"
             // HeroLogo flies into this slot on the home page and measures it.
             data-nav-logo
           >
@@ -310,54 +310,7 @@ export function Navbar() {
             </motion.div>
           </div>
 
-          {/* Mobile: Search + Hamburger */}
-          <div className="flex items-center gap-2 sm:hidden">
-            <button
-              type="button"
-              onClick={() => { setSearchOpen((v) => !v); setMobileNavOpen(false); }}
-              aria-label={searchOpen ? "Close search" : "Search"}
-              className={`flex items-center gap-2 h-10 px-3.5 rounded-full border transition-colors ${
-                transparent
-                  ? "border-white/35 text-white hover:border-white"
-                  : searchOpen
-                    ? "border-black text-black"
-                    : "border-black/20 text-black hover:border-black"
-              }`}
-            >
-              {searchOpen ? <X className="size-4" weight="regular" /> : <MagnifyingGlass className="size-4" weight="regular" />}
-              <span className="text-xs tracking-wide text-mono font-bold">{searchOpen ? "Close" : "Search"}</span>
-            </button>
-            <Link to="/wishlist" aria-label="Wishlist" className="relative flex items-center justify-center size-9 hover:opacity-60 transition-opacity">
-              <Heart className="size-4" weight="regular" />
-              {wishSlugs.length > 0 && (
-                <span className={`absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full text-xs leading-[15px] text-center font-bold ${transparent ? "bg-white text-black" : "bg-black text-white"}`}>
-                  {wishSlugs.length}
-                </span>
-              )}
-            </Link>
-            <button
-              type="button"
-              onClick={() => { playTap(); setMobileNavOpen(false); closeSearch(); openCart(); }}
-              aria-label="Open bag"
-              className="relative flex items-center justify-center size-9 hover:opacity-60 transition-opacity"
-            >
-              <ShoppingBag className="size-4" weight="regular" />
-              {cartCount > 0 && (
-                <span className={`absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full text-xs leading-[15px] text-center font-bold ${transparent ? "bg-white text-black" : "bg-black text-white"}`}>
-                  {cartCount}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileNavOpen}
-              className="flex h-11 w-11 items-center justify-center rounded-sm -mr-1.5 hover:opacity-60 transition-opacity shrink-0"
-              onClick={() => { setMobileNavOpen((o) => !o); closeSearch(); }}
-            >
-              <MenuMorphIcon open={mobileNavOpen} />
-            </button>
-          </div>
+          {/* Mobile controls moved to the fixed bottom footer dock (sm:hidden) */}
         </div>
 
         {/* Mega Menu Dropdown Panel — anchored immediately below navbar at top-full (z-[90]) */}
@@ -600,6 +553,122 @@ export function Navbar() {
           )}
         </AnimatePresence>
       </motion.nav>
+
+      {/* Mobile Bottom Footer Bar — Menu, Search, Wishlist, Account, Bag */}
+      <nav
+        aria-label="Mobile navigation"
+        className="sm:hidden fixed bottom-3 inset-x-3 z-[98] pointer-events-auto"
+      >
+        <div className="mx-auto max-w-md rounded-full bg-white/88 backdrop-blur-2xl border border-black/[0.08] shadow-[0_12px_32px_rgba(0,0,0,0.14)] px-2 py-1.5 flex items-center justify-around text-zinc-950">
+          <button
+            type="button"
+            onClick={() => {
+              playTap();
+              setMobileNavOpen((o) => !o);
+              closeSearch();
+            }}
+            aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileNavOpen}
+            className="flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-full hover:bg-black/[0.04] transition-colors"
+          >
+            <span className="h-5 flex items-center justify-center scale-90">
+              <MenuMorphIcon open={mobileNavOpen} />
+            </span>
+            <span className="text-[9.5px] font-medium tracking-[0.06em] uppercase text-zinc-700">
+              Menu
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              playTap();
+              setSearchOpen((v) => !v);
+              setMobileNavOpen(false);
+            }}
+            aria-label={searchOpen ? "Close search" : "Search"}
+            className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-full transition-colors ${
+              searchOpen ? "bg-black/[0.06] text-zinc-950" : "hover:bg-black/[0.04] text-zinc-700"
+            }`}
+          >
+            <span className="h-5 flex items-center justify-center">
+              {searchOpen ? <X className="size-4" weight="regular" /> : <MagnifyingGlass className="size-4" weight="regular" />}
+            </span>
+            <span className="text-[9.5px] font-medium tracking-[0.06em] uppercase">
+              Search
+            </span>
+          </button>
+
+          <Link
+            to="/wishlist"
+            onClick={() => {
+              setMobileNavOpen(false);
+              closeSearch();
+            }}
+            aria-label="Wishlist"
+            className="relative flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-full hover:bg-black/[0.04] text-zinc-700 transition-colors"
+          >
+            <span className="relative h-5 flex items-center justify-center">
+              <Heart className="size-4" weight="regular" />
+              {wishSlugs.length > 0 && (
+                <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-[3px] rounded-full bg-zinc-950 text-white text-[9px] leading-[14px] text-center font-semibold tabular-nums">
+                  {wishSlugs.length}
+                </span>
+              )}
+            </span>
+            <span className="text-[9.5px] font-medium tracking-[0.06em] uppercase">
+              Saved
+            </span>
+          </Link>
+
+          <Link
+            to={user ? "/account" : "/login"}
+            onClick={() => {
+              setMobileNavOpen(false);
+              closeSearch();
+            }}
+            aria-label="Account"
+            className="relative flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-full hover:bg-black/[0.04] text-zinc-700 transition-colors"
+          >
+            <span className="relative h-5 flex items-center justify-center">
+              <User className="size-4" weight="regular" />
+              {user && (
+                <span
+                  aria-label="Signed in"
+                  className="absolute -top-0.5 -right-1 size-1.5 rounded-full bg-emerald-500 ring-2 ring-white"
+                />
+              )}
+            </span>
+            <span className="text-[9.5px] font-medium tracking-[0.06em] uppercase">
+              {user ? "Account" : "Login"}
+            </span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => {
+              playTap();
+              setMobileNavOpen(false);
+              closeSearch();
+              openCart();
+            }}
+            aria-label="Open bag"
+            className="relative flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-full hover:bg-black/[0.04] text-zinc-700 transition-colors"
+          >
+            <span className="relative h-5 flex items-center justify-center">
+              <ShoppingBag className="size-4" weight="regular" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-[3px] rounded-full bg-zinc-950 text-white text-[9px] leading-[14px] text-center font-semibold tabular-nums">
+                  {cartCount}
+                </span>
+              )}
+            </span>
+            <span className="text-[9.5px] font-medium tracking-[0.06em] uppercase">
+              Bag
+            </span>
+          </button>
+        </div>
+      </nav>
     </>
   );
 }

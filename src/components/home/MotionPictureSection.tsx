@@ -17,15 +17,15 @@ import { useWebsiteSectionConfig } from "@/lib/websiteSections";
 import { responsiveImage } from "@/lib/image";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-const DEFAULTS: MotionPictureConfig = { video_url: "", media_type: "video", subtext: "" };
+const DEFAULTS: MotionPictureConfig = { video_url: "/videos/studio-deny-3.mp4", media_type: "video", subtext: "" };
 
 export function MotionPictureSection() {
   const { config: cfg, isVisible: visible } = useWebsiteSectionConfig<MotionPictureConfig>("motion_picture", DEFAULTS);
   const heading = useSectionHeading("motion_picture", "MOTION\nPICTURE");
   const isMobile = useIsMobile();
   const onPhone = isMobile && !!cfg.mobile_url;
-  const src = onPhone ? cfg.mobile_url! : cfg.video_url;
-  const mediaType = onPhone ? (cfg.mobile_media_type ?? "image") : cfg.media_type;
+  const src = onPhone ? cfg.mobile_url! : (cfg.video_url?.trim() || "/videos/studio-deny-3.mp4");
+  const mediaType = onPhone ? (cfg.mobile_media_type ?? "image") : (cfg.video_url?.trim() ? cfg.media_type : "video");
 
   if (!visible || !src) return null;
 

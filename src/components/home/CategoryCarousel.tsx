@@ -95,7 +95,7 @@ export function CategoryCarousel() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE, delay: 0.25 } }}
           exit={{ opacity: 0, y: 10, transition: { duration: 0.3 } }}
-          className="absolute z-[3] bottom-16 sm:bottom-20 left-1/2 -translate-x-1/2 pointer-events-auto"
+          className="absolute z-[3] bottom-28 sm:bottom-20 left-1/2 -translate-x-1/2 pointer-events-auto"
         >
           <SiteLink
             href={slide.href}
@@ -130,7 +130,7 @@ export function CategoryCarousel() {
             active={active}
             onSelect={setActive}
             durationMs={AUTOPLAY_MS}
-            className="absolute z-[3] bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2"
+            className="absolute z-[3] bottom-20 sm:bottom-8 left-1/2 -translate-x-1/2"
           />
         </>
       )}

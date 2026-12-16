@@ -123,7 +123,7 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
       {/* Text content is bottom-anchored (not vertically centered) — this keeps it
           clear of the fixed marquee+navbar stack regardless of exact bar height,
           and matches the reference layout. */}
-      <div className="relative z-10 h-full flex flex-col justify-end px-4 sm:px-8 lg:px-16 pb-12 sm:pb-16">
+      <div className="relative z-10 h-full flex flex-col justify-end px-4 sm:px-8 lg:px-16 pb-28 sm:pb-16">
         <div className="max-w-[1320px] mx-auto w-full">
           {/* Bottom centre on every screen. At the bottom rather than the
               middle: the travelling logo (HeroLogo) rests at the hero's centre. */}
@@ -190,7 +190,7 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
         active={active}
         onSelect={setActive}
         durationMs={AUTOPLAY_MS}
-        className="absolute z-10 bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2"
+        className="absolute z-10 bottom-20 sm:bottom-8 left-1/2 -translate-x-1/2"
       />
 
       {/* Minimal editorial hero framing: bottom-left scroll cue + bottom-right slide index */}

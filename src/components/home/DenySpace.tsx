@@ -178,7 +178,9 @@ export function DenySpace() {
   if (!visible) return null;
 
   const bg = cfg.bg_color ?? "#080808";
-  const hasBgMedia = !!cfg.bg_media_url;
+  const bgMediaUrl = cfg.bg_media_url?.trim() || "/videos/runclub-1.mp4";
+  const bgMediaType = cfg.bg_media_url?.trim() ? cfg.bg_media_type : "video";
+  const hasBgMedia = !!bgMediaUrl;
 
   return (
     <section
@@ -201,10 +203,10 @@ export function DenySpace() {
       />
       {/* BACKGROUND MEDIA IF CONFIGURED */}
       {hasBgMedia && (
-        cfg.bg_media_type === "video" ? (
-          <video src={cfg.bg_media_url} autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover" />
+        bgMediaType === "video" ? (
+          <video src={bgMediaUrl} autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover" />
         ) : (
-          <img {...responsiveImage(cfg.bg_media_url, { maxWidth: 3200, sizes: "100vw" })} style={skeletonStyle} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+          <img {...responsiveImage(bgMediaUrl, { maxWidth: 3200, sizes: "100vw" })} style={skeletonStyle} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
         )
       )}
 
