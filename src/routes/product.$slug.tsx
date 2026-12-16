@@ -3,7 +3,6 @@ import { skeletonStyle } from "@/lib/skeleton";
 import { PageBreadcrumb } from "@/components/ui/PageBreadcrumb";
 import { buildMeta, buildLinks, SITE_URL, productJsonLd, breadcrumbJsonLd } from "@/lib/seo";
 import { useState, useEffect, useRef } from "react";
-import { QuoteLoader } from "@/components/ui/QuoteLoader";
 import { preloadResponsive } from "@/lib/preload";
 import { listProducts, getStoredProduct as getProduct, getMatchingProductSlugs, type Product, type GalleryItem, type Color } from "@/lib/productsStore";
 import { useCart, formatINR } from "@/context/CartContext";
@@ -57,8 +56,6 @@ export const Route = createFileRoute("/product/$slug")({
     };
   },
   component: PDP,
-  pendingComponent: () => <QuoteLoader delayMs={150} />,
-  pendingMs: 150,
   notFoundComponent: () => (
     <div className="px-4 py-32 text-center min-h-[70vh] flex flex-col items-center justify-center">
       <h1 className="text-display text-muted-foreground/30 leading-none" style={{ fontSize: "clamp(60px, 12vw, 160px)" }}>NOT FOUND</h1>
@@ -257,7 +254,7 @@ function PDP() {
   // so the page is revealed complete rather than filling in after. Keyed on
   // the product, not the gallery: picking another colour swaps the photos
   // too, and that should not throw a full-screen loader over the page.
-  const [photosReady, setPhotosReady] = useState(false);
+  const [, setPhotosReady] = useState(false);
   useEffect(() => {
     let cancelled = false;
     setPhotosReady(false);
@@ -467,10 +464,6 @@ function PDP() {
 
   return (
     <div className="pb-24">
-      {/* Continues the pending screen's quote without a seam, and fades out
-          once the photos are in (see QuoteLoader). */}
-      <QuoteLoader active={!photosReady} />
-
       {/* Breadcrumbs */}
       <div className="px-4 sm:px-8 lg:px-14 max-w-[1680px] mx-auto pt-5 pb-1">
         <PageBreadcrumb

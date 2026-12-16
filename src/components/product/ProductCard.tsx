@@ -287,7 +287,7 @@ export function ProductCard({
             <div className="flex items-baseline gap-1.5 shrink-0 tabular-nums">
               <span className="font-normal text-xs sm:text-[13px] text-zinc-700">{formatINR(product.price)}</span>
               {hasDiscount && (
-                <span className="text-zinc-400 line-through text-[11px]">
+                <span className="hidden sm:inline text-zinc-400 line-through text-[11px]">
                   {formatINR(product.compareAt!)}
                 </span>
               )}
@@ -295,7 +295,7 @@ export function ProductCard({
           </div>
 
           <div className="flex items-center justify-between gap-2 min-h-[14px]">
-            <span className="text-[10px] tracking-[0.14em] uppercase text-zinc-400 truncate">
+            <span className="hidden sm:inline text-[10px] tracking-[0.14em] uppercase text-zinc-400 truncate">
               {product.category}
             </span>
             {product.colors && product.colors.length > 0 && (

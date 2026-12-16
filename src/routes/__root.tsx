@@ -5,7 +5,6 @@ import { WishlistProvider } from "@/context/WishlistContext";
 import { QuickAddProvider } from "@/context/QuickAddContext";
 import { Toaster } from "@/components/ui/sonner";
 import { Navbar } from "@/components/layout/Navbar";
-import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { motion, AnimatePresence } from "framer-motion";
@@ -88,7 +87,6 @@ function RootContent() {
             {!isAdmin && <div aria-hidden="true" className="film-grain-overlay" />}
             {!isAdmin && (
               <div ref={topBarRef} className="fixed top-0 left-0 right-0 z-[100] flex flex-col">
-                <AnnouncementBar />
                 <Navbar />
               </div>
             )}

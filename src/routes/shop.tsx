@@ -17,7 +17,6 @@ import {
 } from "@/lib/productFilters";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductFilterBar, ProductFilterSidebar, useFilterFacts, useSidebarOpen } from "@/components/product/ProductFilterBar";
-import { QuoteLoader } from "@/components/ui/QuoteLoader";
 import { preloadResponsive } from "@/lib/preload";
 import { responsiveImage } from "@/lib/image";
 
@@ -135,15 +134,15 @@ function Shop() {
       />
 
       <div className="mt-7">
-        {/* Stays mounted and is told when to leave, so it can hold for its
-            minimum time and fade out over the finished grid. */}
-        <QuoteLoader active={!loaded} />
         {!loaded ? (
-          // The loader is fixed and portalled, so it adds no height. With the
-          // grid empty the document collapses to header + filters + footer,
-          // and the scroll position carried over from the last page lands the
-          // visitor at the bottom of it. This holds the page at normal height.
-          <div className="min-h-screen" aria-hidden />
+          <div className="grid gap-x-2.5 gap-y-7 sm:gap-x-3.5 sm:gap-y-10 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i}>
+                <div className="aspect-[3/4] rounded-2xl media-shimmer" />
+                <div className="mt-2.5 h-8 rounded bg-black/[0.04]" />
+              </div>
+            ))}
+          </div>
         ) : items.length === 0 ? (
           <div className="py-32 text-center">
             <div className="text-display text-muted-foreground/30" style={{ fontSize: "clamp(48px, 8vw, 96px)" }}>

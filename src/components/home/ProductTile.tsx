@@ -194,13 +194,13 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
           <div className="flex items-baseline gap-1.5 shrink-0 tabular-nums">
             <span className="text-xs sm:text-[13px] font-normal text-zinc-700">{formatINR(product.price)}</span>
             {product.compareAt && product.compareAt > product.price && (
-              <span className="text-[11px] text-zinc-400 line-through">{formatINR(product.compareAt)}</span>
+              <span className="hidden sm:inline text-[11px] text-zinc-400 line-through">{formatINR(product.compareAt)}</span>
             )}
           </div>
         </div>
 
         <div className="flex items-center justify-between gap-2 min-h-[14px]">
-          <span className="text-[10px] tracking-[0.14em] uppercase text-zinc-400 truncate">
+          <span className="hidden sm:inline text-[10px] tracking-[0.14em] uppercase text-zinc-400 truncate">
             {product.category}
           </span>
           {product.colors && product.colors.length > 0 && (

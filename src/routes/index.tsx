@@ -3,7 +3,6 @@ import { supabase } from "@/lib/supabase";
 import { buildMeta, buildLinks, SITE_URL, orgJsonLd, websiteJsonLd, storeJsonLd } from "@/lib/seo";
 import { useState, useEffect, useRef } from "react";
 import { useScrollAnchor } from "@/hooks/useScrollAnchor";
-import { LoyaltyModal } from "@/components/home/LoyaltyModal";
 import { HeroSlider, type HeroSlide } from "@/components/home/HeroSlider";
 import { MarqueeTicker } from "@/components/home/MarqueeTicker";
 import { NewArrivalsGrid } from "@/components/home/NewArrivalsGrid";
@@ -11,7 +10,6 @@ import { SaleGrid } from "@/components/home/SaleGrid";
 import { LookbookCarousel } from "@/components/home/LookbookCarousel";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { WhyUsSection } from "@/components/home/WhyUsSection";
-import { NewsletterSection } from "@/components/home/NewsletterSection";
 import { FaqSection } from "@/components/home/FaqSection";
 import { GenderSplit } from "@/components/home/GenderSplit";
 import { CategoryCarousel } from "@/components/home/CategoryCarousel";
@@ -62,7 +60,6 @@ const SECTION_COMPONENTS: Record<string, React.ComponentType> = {
   community: CommunityBento,
   contact_support: ContactSupportSection,
   testimonials: TestimonialsSection,
-  newsletter: NewsletterSection,
   faq: FaqSection,
 };
 
@@ -126,8 +123,6 @@ function Index() {
 
   return (
     <div ref={pageRef} className="bg-background text-foreground overflow-x-hidden min-h-screen font-body">
-      <LoyaltyModal />
-
       {/* Carries the preloader's logo to the hero centre, then into the
           navbar on scroll. Undefined until we know whether there is a hero. */}
       <HeroLogo hasHero={heroLoaded ? heroVisible && heroSlides.length > 0 : undefined} />
