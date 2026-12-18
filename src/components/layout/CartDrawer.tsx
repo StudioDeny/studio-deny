@@ -57,7 +57,7 @@ export function CartDrawer() {
         role="dialog"
         aria-label="Shopping cart"
         data-overlay={isOpen ? "" : undefined}
-        className={`fixed top-0 right-0 z-[110] h-full w-full sm:w-[420px] bg-white/85 backdrop-blur-2xl flex flex-col transition-transform duration-300 ease-out border-l border-white/60 shadow-2xl ${
+        className={`fixed top-0 right-0 z-[110] h-full w-full sm:w-[420px] bg-white/85 backdrop-blur-2xl flex flex-col transition-transform duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] border-l border-white/60 shadow-2xl ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >

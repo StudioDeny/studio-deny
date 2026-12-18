@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { SiteLink } from "@/components/ui/SiteLink";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -43,11 +44,17 @@ export function Footer() {
   ].filter((s): s is { href: string; label: string; Icon: typeof InstagramLogo } => !!s.href);
 
   return (
-    <footer className="border-t border-black/8 rounded-none bg-[#DEDFE2] pb-20 sm:pb-0">
+    <footer className="rounded-none bg-[#DEDFE2] pb-20 sm:pb-0">
       {/* Upper minimal editorial grid */}
       <div className="px-3 sm:px-5 lg:px-6 py-8 md:py-10 flex flex-col lg:flex-row justify-between gap-10 lg:gap-16">
         {/* Brand + Newsletter */}
-        <div className="lg:w-[300px] shrink-0 flex flex-col justify-between gap-5">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:w-[300px] shrink-0 flex flex-col justify-between gap-5"
+        >
           <div>
             <Link to="/" className="inline-block hover:opacity-75 transition-opacity">
               <BrandLogo className="text-zinc-950 text-xl" />
@@ -79,12 +86,18 @@ export function Footer() {
               ))}
             </div>
           )}
-        </div>
+        </motion.div>
 
         {/* Link columns */}
         <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-8 md:gap-12 lg:max-w-3xl">
-          {cols.map((c) => (
-            <div key={c.h}>
+          {cols.map((c, idx) => (
+            <motion.div
+              key={c.h}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: 0.05 * (idx + 1) }}
+            >
               <div className="text-[10px] font-medium tracking-[0.18em] uppercase text-zinc-400 mb-3">
                 {c.h}
               </div>
@@ -100,7 +113,7 @@ export function Footer() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

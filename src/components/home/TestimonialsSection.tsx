@@ -32,7 +32,7 @@ export function TestimonialsSection() {
   if (!visible || testimonials.length === 0) return null;
 
   return (
-    <section className="py-7 sm:py-9 border-t border-black/8 overflow-hidden bg-background">
+    <section className="py-5 sm:py-6 overflow-hidden bg-background">
       <div className="px-3 sm:px-5 lg:px-6">
         <div className="mb-7 sm:mb-9">
           <EditorialHeading

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { skeletonStyle } from "@/lib/skeleton";
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
@@ -53,9 +54,17 @@ export function QuickViewModal({ product, open, onClose }: Props) {
       className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-6"
       onClick={onClose}
     >
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-md animate-in fade-in duration-200" />
-      <div
-        className="relative z-10 w-full sm:max-w-[680px] bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl overflow-hidden rounded-2xl animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-300"
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.22 }}
+        className="absolute inset-0 bg-black/50 backdrop-blur-md"
+      />
+      <motion.div
+        initial={{ y: 32, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 w-full sm:max-w-[680px] bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl overflow-hidden rounded-t-2xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -206,7 +215,7 @@ export function QuickViewModal({ product, open, onClose }: Props) {
             </Link>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>,
     document.body
   );

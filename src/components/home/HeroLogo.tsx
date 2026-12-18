@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useReducedMotion } from "framer-motion";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { usePreloaderDone } from "@/lib/preloaderStore";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 /** Glide from the preloader's logo position to the hero centre. */
 const INTRO_MS = 950;
@@ -55,6 +56,7 @@ function poseOf(el: Element | null): Pose | null {
  */
 export function HeroLogo({ hasHero }: { hasHero: boolean | undefined }) {
   const reduceMotion = useReducedMotion();
+  const isMobile = useIsMobile();
   const preloaderDone = usePreloaderDone();
   const logoRef = useRef<HTMLDivElement>(null);
 
@@ -67,13 +69,13 @@ export function HeroLogo({ hasHero }: { hasHero: boolean | undefined }) {
 
   // Hide the real navbar logo before first paint, so there are never two.
   useLayoutEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || isMobile) return;
     const navLogo = document.querySelector<HTMLElement>("[data-nav-logo] .brand-logo");
     if (navLogo) navLogo.style.opacity = "0";
     return () => {
       if (navLogo) navLogo.style.opacity = "";
     };
-  }, [reduceMotion]);
+  }, [reduceMotion, isMobile]);
 
   useEffect(() => {
     if (preloaderDone && hasHero !== undefined && introStartedAt.current === null) {
@@ -82,7 +84,7 @@ export function HeroLogo({ hasHero }: { hasHero: boolean | undefined }) {
   }, [preloaderDone, hasHero]);
 
   useEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || isMobile) return;
     const el = logoRef.current;
     if (!el) return;
     // Once only. This effect re-runs while the preloader is still up —
@@ -206,9 +208,9 @@ export function HeroLogo({ hasHero }: { hasHero: boolean | undefined }) {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", onResize);
     };
-  }, [reduceMotion, hasHero, preloaderDone]);
+  }, [reduceMotion, isMobile, hasHero, preloaderDone]);
 
-  if (reduceMotion || typeof document === "undefined") return null;
+  if (reduceMotion || isMobile || typeof document === "undefined") return null;
 
   // Portalled to <body>: it has to sit above the preloader (z 99999), and the
   // home page renders inside a page-transition wrapper whose opacity

@@ -70,7 +70,12 @@
 
   body {
     background-color: var(--background);
-    background: var(--background);
+    background-image:
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.06  0 0 0 0 0.06  0 0 0 0 0.07  0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.35), transparent 65%),
+      radial-gradient(circle at 50% 100%, rgba(0, 0, 0, 0.03), transparent 60%);
+    background-repeat: repeat, no-repeat, no-repeat;
+    background-size: 240px 240px, 100% 100%, 100% 100%;
     color: var(--foreground);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
@@ -185,10 +190,10 @@
   /* The one heading style for every storefront section title and page title. */
   .type-h2 {
     font-family: var(--font-display);
-    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    font-size: clamp(1rem, 1.35vw, 1.25rem);
     font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -0.025em;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
     text-wrap: balance;
     padding-block: 0.05em;
   }
@@ -879,15 +884,12 @@ body:has([data-overlay]) .hero-logo {
   transform: translateX(120%);
 }
 
-/* Subtle editorial film-grain overlay */
-.film-grain-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 140;
-  pointer-events: none;
-  opacity: 0.024;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Apply tactile grey texture exclusively to grey background surfaces (not photos/videos) */
+.bg-background {
+  background-color: var(--background);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.06  0 0 0 0 0.06  0 0 0 0 0.07  0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
+  background-size: 240px 240px;
 }
 
 /* Subtle shimmer for loading product media */

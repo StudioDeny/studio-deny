@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { X, Copy, Check, Loader2 } from "lucide-react";
 import type { SignupPopupConfig } from "@/lib/signupPopup";
 import { fillTokens } from "@/lib/signupPopup";
@@ -7,6 +8,7 @@ import { responsiveImage, thumbImage } from "@/lib/image";
 export type SignupValues = { name: string; email: string; phone: string; password: string };
 
 type Props = {
+  open?: boolean;
   cfg: SignupPopupConfig;
   stage: "form" | "success";
   code: string | null;
@@ -62,24 +64,29 @@ export function SignupPopupView(p: Props) {
       type={type}
       inputMode={key === "phone" ? "numeric" : undefined}
       autoComplete={key === "password" ? "new-password" : key === "phone" ? "tel" : key}
-      className="w-full h-11 px-3.5 rounded-xl border bg-transparent outline-none text-sm transition-colors focus:border-current"
+      className="w-full h-10 px-0.5 md:px-3.5 rounded-none md:rounded-xl border-0 border-b md:border bg-transparent outline-none text-[13px] md:text-sm transition-colors focus:border-current placeholder:opacity-50"
       style={{ borderColor: `${cfg.form_text_color}26`, color: cfg.form_text_color }}
     />
   );
 
   const card = (
-    <div
-      className={`relative w-full ${isMobile ? "max-w-[380px]" : "max-w-[860px]"} max-h-[92vh] overflow-y-auto rounded-3xl shadow-2xl border border-black/10 ${rowClass}`}
+    <motion.div
+      initial={p.preview ? false : { y: "100%", opacity: 0.6 }}
+      animate={{ y: 0, opacity: 1 }}
+      exit={{ y: "100%", opacity: 0.6 }}
+      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+      className={`relative w-full ${isMobile ? "max-w-[380px] rounded-t-2xl rounded-b-none" : "max-w-full md:max-w-[840px] rounded-t-2xl rounded-b-none md:rounded-2xl"} max-h-[90dvh] overflow-y-auto shadow-2xl border border-black/10 ${rowClass}`}
       style={{ background: cfg.form_bg_color }}
       role="dialog"
       aria-modal="true"
       aria-label={cfg.form_title}
+      onClick={(e) => e.stopPropagation()}
     >
       <button
         type="button"
         onClick={p.onClose}
         aria-label="Close"
-        className="absolute top-3.5 right-3.5 z-10 size-8 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center transition-colors"
+        className="absolute top-3.5 right-3.5 z-10 size-8 rounded-full bg-black/[0.05] hover:bg-black/10 flex items-center justify-center transition-colors"
         style={{ color: cfg.form_text_color }}
       >
         <X className="size-4" />
@@ -98,12 +105,15 @@ export function SignupPopupView(p: Props) {
       </div>
 
       {/* Form / success panel */}
-      <div className={`${showMedia && !isMobile ? "md:w-1/2" : "w-full"} p-6 sm:p-8 md:p-10 flex flex-col justify-center`} style={{ color: cfg.form_text_color }}>
+      <div className={`${showMedia && !isMobile ? "md:w-1/2" : "w-full"} px-5 pt-3 pb-7 sm:p-8 md:p-10 flex flex-col justify-center`} style={{ color: cfg.form_text_color }}>
+        {/* Mobile bottom-sheet grab handle */}
+        <div aria-hidden="true" className="w-9 h-1 rounded-full bg-black/15 mx-auto mb-4 md:hidden" />
+
         {p.stage === "form" ? (
           <form onSubmit={submit} className="space-y-3" noValidate>
-            <div className="text-center mb-4">
-              <div className="font-sans text-xl font-semibold tracking-[-0.015em]">{cfg.form_title}</div>
-              <p className="text-xs sm:text-sm opacity-65 mt-1">{cfg.form_subtitle}</p>
+            <div className="text-left md:text-center mb-3 md:mb-4">
+              <div className="font-sans text-lg md:text-xl font-medium tracking-[-0.02em]">{cfg.form_title}</div>
+              <p className="text-xs opacity-60 mt-0.5">{cfg.form_subtitle}</p>
             </div>
             {field("name", cfg.name_placeholder)}
             {field("email", cfg.email_placeholder, "email")}
@@ -113,13 +123,17 @@ export function SignupPopupView(p: Props) {
             <button
               type="submit"
               disabled={p.submitting}
-              className="w-full h-11 rounded-full font-mono font-medium text-xs tracking-[0.18em] uppercase inline-flex items-center justify-center gap-2 disabled:opacity-60 hover:opacity-90 transition-opacity mt-1"
+              className="w-full h-11 rounded-xl font-sans font-medium text-[11px] tracking-[0.14em] uppercase inline-flex items-center justify-center gap-2 disabled:opacity-60 hover:opacity-90 transition-opacity mt-2"
               style={{ background: cfg.submit_bg_color, color: cfg.submit_text_color }}
             >
               {p.submitting && <Loader2 className="size-4 animate-spin" />} {cfg.submit_text}
             </button>
-            <button type="button" onClick={p.onLogin} className="w-full text-xs underline underline-offset-4 opacity-75 hover:opacity-100 pt-1 transition-opacity">{cfg.login_link_text}</button>
-            <p className="text-[11px] opacity-55 text-center leading-relaxed">{cfg.terms_text}</p>
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <button type="button" onClick={p.onLogin} className="text-[11px] font-medium border-b border-current/30 pb-0.5 opacity-75 hover:opacity-100 transition-opacity">
+                {cfg.login_link_text}
+              </button>
+            </div>
+            <p className="text-[10.5px] opacity-50 text-left md:text-center leading-relaxed pt-1">{cfg.terms_text}</p>
           </form>
         ) : (
           <div className="text-center space-y-4">
@@ -140,13 +154,26 @@ export function SignupPopupView(p: Props) {
           </div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 
   if (p.preview) return <div className="flex justify-center p-4 bg-black/60">{card}</div>;
   return (
-    <div data-overlay className="fixed inset-0 z-[200] flex items-center justify-center p-3 md:p-6 bg-black/55 backdrop-blur-xs" onClick={(e) => { if (e.target === e.currentTarget) p.onClose(); }}>
-      {card}
-    </div>
+    <AnimatePresence>
+      {(p.open ?? true) && (
+        <motion.div
+          key="signup-popup-overlay"
+          data-overlay
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.24 }}
+          className="fixed inset-0 z-[200] flex items-end md:items-center justify-center p-0 md:p-6 bg-black/50 backdrop-blur-xs"
+          onClick={(e) => { if (e.target === e.currentTarget) p.onClose(); }}
+        >
+          {card}
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

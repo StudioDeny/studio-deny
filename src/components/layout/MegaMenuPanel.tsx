@@ -181,18 +181,50 @@ export function MegaMenuPanel({
           </div>
         </motion.div>
       ) : (
-        category.links.length > 0 && (
-          <motion.div variants={mobileList} initial="hidden" animate="show" className="flex flex-col gap-1 px-4 pt-4">
-            {category.links.map((l) => (
-              <motion.div key={l.id} variants={mobileLink}>
-                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                <Link to={l.href as any} onClick={onNavigate} className="group inline-flex items-center gap-2 py-2 text-sm tracking-wide font-semibold active:opacity-60 transition-opacity w-fit capitalize">
-                  {l.label}
-                </Link>
-              </motion.div>
+        <motion.div variants={mobileList} initial="hidden" animate="show" className="px-4 pt-4 space-y-5">
+          {/* Quick Highlights Strip */}
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            {[
+              { label: "New Arrivals", to: "/shop?arrivals=1" },
+              { label: "Best Sellers", to: "/shop?best=1" },
+              { label: "Archive Sale", to: "/shop?onsale=1" },
+              { label: `All ${category.label}`, to: `/collections/${category.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` },
+            ].map((item) => (
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              <Link
+                key={item.label}
+                to={item.to as any}
+                onClick={onNavigate}
+                className="shrink-0 rounded-full bg-black/[0.05] hover:bg-zinc-950 hover:text-white px-3.5 py-1.5 text-xs font-medium tracking-[0.01em] text-zinc-800 transition-colors"
+              >
+                {item.label}
+              </Link>
             ))}
-          </motion.div>
-        )
+          </div>
+
+          {/* Editorial Category Rows */}
+          {category.links.length > 0 && (
+            <div>
+              <p className="text-[10px] font-medium tracking-[0.16em] uppercase text-zinc-400 mb-1.5">
+                Shop {category.label}
+              </p>
+              <div className="divide-y divide-black/[0.06] border-y border-black/[0.06]">
+                {category.links.map((l) => (
+                  <motion.div key={l.id} variants={mobileLink}>
+                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                    <Link
+                      to={l.href as any}
+                      onClick={onNavigate}
+                      className="flex items-center justify-between py-3 text-[15px] font-medium tracking-[-0.01em] text-zinc-900 active:opacity-60 transition-opacity capitalize"
+                    >
+                      <span>{l.label}</span>
+                    </Link>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          )}
+        </motion.div>
       )}
 
       {/* Editorial Image & Video Cards */}
@@ -259,18 +291,36 @@ export function MegaMenuPanel({
         )
       ) : (
         (category.products.length > 0 || promoMedia.length > 0) && (
-          <motion.div variants={mobileCards} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 px-4 pb-4">
-            {category.products.map((p) => (
-              <motion.div key={p.id} variants={mobileCard}>
-                <MobileProductCard product={p} onNavigate={onNavigate} />
-              </motion.div>
-            ))}
-            {promoMedia.map((item) => (
-              <motion.div key={item.id} variants={mobileCard}>
-                <PromoMediaCard item={item} fallbackAlt={category.label} onNavigate={onNavigate} />
-              </motion.div>
-            ))}
-          </motion.div>
+          <div className="px-4 pb-2 space-y-2.5">
+            <p className="text-[10px] font-medium tracking-[0.16em] uppercase text-zinc-400">
+              Featured in {category.label}
+            </p>
+            <motion.div
+              variants={mobileCards}
+              initial="hidden"
+              animate="show"
+              className={
+                category.products.length + promoMedia.length === 1
+                  ? "grid grid-cols-1"
+                  : "grid grid-cols-2 gap-3"
+              }
+            >
+              {category.products.map((p) => (
+                <motion.div key={p.id} variants={mobileCard}>
+                  <MobileProductCard
+                    product={p}
+                    onNavigate={onNavigate}
+                    single={category.products.length + promoMedia.length === 1}
+                  />
+                </motion.div>
+              ))}
+              {promoMedia.map((item) => (
+                <motion.div key={item.id} variants={mobileCard}>
+                  <PromoMediaCard item={item} fallbackAlt={category.label} onNavigate={onNavigate} />
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
         )
       )}
 
@@ -282,33 +332,78 @@ export function MegaMenuPanel({
   );
 }
 
-function MobileProductCard({ product, onNavigate }: { product: MegaMenuProduct; onNavigate: () => void }) {
+function MobileProductCard({
+  product,
+  onNavigate,
+  single = false,
+}: {
+  product: MegaMenuProduct;
+  onNavigate: () => void;
+  single?: boolean;
+}) {
   const discountPct = product.compareAt && product.compareAt > product.price
     ? Math.round(((product.compareAt - product.price) / product.compareAt) * 100)
     : null;
 
+  if (single) {
+    return (
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      <Link
+        to={product.href as any}
+        onClick={onNavigate}
+        className="group flex items-center gap-3.5 rounded-2xl bg-white/75 border border-black/[0.06] p-2.5 shadow-2xs"
+      >
+        <div className="relative w-24 aspect-[3/4] shrink-0 overflow-hidden rounded-xl bg-black/[0.04]">
+          <img
+            {...responsiveImage(product.imageUrl, { maxWidth: 640, sizes: "120px" })}
+            alt={product.label}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-active:scale-[1.03]"
+          />
+        </div>
+        <div className="min-w-0 flex-1 space-y-1">
+          {discountPct !== null && (
+            <span className="inline-block rounded-full bg-zinc-950 text-white px-2 py-0.5 text-[9.5px] font-medium tracking-[0.04em]">
+              -{discountPct}%
+            </span>
+          )}
+          <p className="text-sm font-medium tracking-[-0.01em] text-zinc-950 line-clamp-2">
+            {product.label}
+          </p>
+          <div className="flex items-center gap-2 pt-0.5">
+            <span className="text-xs font-medium text-zinc-900 tabular-nums">{formatINR(product.price)}</span>
+            {discountPct !== null && (
+              <span className="text-xs text-zinc-400 line-through tabular-nums">{formatINR(product.compareAt!)}</span>
+            )}
+          </div>
+        </div>
+      </Link>
+    );
+  }
+
   return (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     <Link to={product.href as any} onClick={onNavigate} className="group block">
-      <div className="relative w-full overflow-hidden bg-surface rounded-xs" style={{ aspectRatio: "4/5" }}>
+      <div className="relative w-full overflow-hidden bg-black/[0.04] rounded-xl aspect-[3/4] ring-1 ring-inset ring-black/[0.05]">
         <img
-          {...responsiveImage(product.imageUrl, { maxWidth: 1280, sizes: "50vw" })}
+          {...responsiveImage(product.imageUrl, { maxWidth: 828, sizes: "50vw" })}
           alt={product.label}
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 w-full h-full object-contain transition-transform duration-500 group-active:scale-[1.03]"
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-active:scale-[1.03]"
         />
         {discountPct !== null && (
-          <span className="absolute top-2 left-2 bg-black text-white font-bold px-1.5 py-0.5 rounded-xs" style={{ fontSize: "10px" }}>
+          <span className="absolute top-2 left-2 rounded-full bg-white/90 backdrop-blur-sm text-zinc-950 font-medium px-2 py-0.5 text-[9.5px] tracking-[0.04em]">
             -{discountPct}%
           </span>
         )}
       </div>
-      <p className="mt-2 text-xs tracking-wide truncate font-semibold">{product.label}</p>
-      <div className="flex items-center gap-1.5">
-        <span className="text-sm font-semibold">{formatINR(product.price)}</span>
+      <p className="mt-2 text-xs font-medium tracking-[-0.01em] text-zinc-950 truncate">{product.label}</p>
+      <div className="flex items-center gap-1.5 mt-0.5">
+        <span className="text-xs font-normal text-zinc-800 tabular-nums">{formatINR(product.price)}</span>
         {discountPct !== null && (
-          <span className="text-xs text-muted-foreground line-through">{formatINR(product.compareAt!)}</span>
+          <span className="text-[11px] text-zinc-400 line-through tabular-nums">{formatINR(product.compareAt!)}</span>
         )}
       </div>
     </Link>

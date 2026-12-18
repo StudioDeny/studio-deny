@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { motion } from "framer-motion";
 import type { Product } from "@/lib/productsStore";
 import { ProductTile } from "./ProductTile";
 
@@ -30,7 +31,7 @@ export function ProductSetScroller({
           <div className="w-full shrink-0 snap-start grid grid-cols-2 gap-2.5">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="w-full">
-                <div className="aspect-[3/4] rounded-2xl bg-[#EFEFF1] animate-pulse" />
+                <div className="aspect-[2/3] rounded-md bg-[#EFEFF1] animate-pulse" />
                 <div className="pt-3 h-10" />
               </div>
             ))}
@@ -38,8 +39,16 @@ export function ProductSetScroller({
         ) : (
           mobileSets.map((set, setIdx) => (
             <div key={setIdx} className="w-full shrink-0 snap-start grid grid-cols-2 gap-2.5">
-              {set.map((p) => (
-                <ProductTile key={p.slug} product={p} sizeClass="w-full" />
+              {set.map((p, idx) => (
+                <motion.div
+                  key={p.slug}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1], delay: idx * 0.04 }}
+                >
+                  <ProductTile product={p} sizeClass="w-full" />
+                </motion.div>
               ))}
             </div>
           ))
@@ -53,14 +62,23 @@ export function ProductSetScroller({
       >
         {!loaded
           ? Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className={`shrink-0 ${tileSizeClass} snap-start`}>
-                <div className="md:h-[480px] lg:h-[540px] rounded-2xl bg-[#EFEFF1] animate-pulse" />
-                <div className="pt-3 h-10" />
-              </div>
-            ))
-          : products.map((p) => (
-              <ProductTile key={p.slug} product={p} sizeClass={`${tileSizeClass} snap-start`} />
-            ))}
+            <div key={i} className={`shrink-0 ${tileSizeClass} snap-start`}>
+              <div className="md:h-[540px] lg:h-[600px] rounded-md bg-[#EFEFF1] animate-pulse" />
+              <div className="pt-3 h-10" />
+            </div>
+          ))
+          : products.map((p, idx) => (
+            <motion.div
+              key={p.slug}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: Math.min(idx % 4, 3) * 0.045 }}
+              className={`shrink-0 ${tileSizeClass} snap-start`}
+            >
+              <ProductTile product={p} sizeClass="w-full" />
+            </motion.div>
+          ))}
       </div>
     </div>
   );

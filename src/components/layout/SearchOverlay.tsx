@@ -237,7 +237,7 @@ function SearchProductCard({ product, onSelect }: { product: Product; onSelect: 
           alt={product.name}
           loading="lazy"
           decoding="async"
-          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />
       </div>
       <div className="mt-2 px-0.5 flex items-baseline justify-between gap-2">

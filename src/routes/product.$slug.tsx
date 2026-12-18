@@ -3,6 +3,7 @@ import { skeletonStyle } from "@/lib/skeleton";
 import { PageBreadcrumb } from "@/components/ui/PageBreadcrumb";
 import { buildMeta, buildLinks, SITE_URL, productJsonLd, breadcrumbJsonLd } from "@/lib/seo";
 import { useState, useEffect, useRef } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { preloadResponsive } from "@/lib/preload";
 import { listProducts, getStoredProduct as getProduct, getMatchingProductSlugs, type Product, type GalleryItem, type Color } from "@/lib/productsStore";
 import { useCart, formatINR } from "@/context/CartContext";
@@ -633,15 +634,20 @@ function PDP() {
                         type="button"
                         onClick={() => { playTap(); setSelectedColor(c.key); }}
                         aria-pressed={isSelected}
-                        className={`size-9 shrink-0 rounded-full transition-all duration-200 flex items-center justify-center p-0.5 border-2 ${
-                          isSelected
-                            ? "border-zinc-950 scale-105"
-                            : "border-black/15 hover:border-zinc-500"
-                        }`}
+                        className="relative size-9 shrink-0 rounded-full flex items-center justify-center p-1"
                         aria-label={`Select color ${c.name}`}
                       >
+                        {isSelected ? (
+                          <motion.span
+                            layoutId="pdp-color-ring"
+                            transition={{ type: "spring", stiffness: 520, damping: 38 }}
+                            className="absolute inset-0 rounded-full border-2 border-zinc-950"
+                          />
+                        ) : (
+                          <span className="absolute inset-0 rounded-full border border-black/15 hover:border-zinc-500 transition-colors" />
+                        )}
                         <span
-                          className="w-full h-full block rounded-full border border-black/10"
+                          className="relative z-10 w-full h-full block rounded-full border border-black/10"
                           style={{ backgroundColor: c.hex }}
                         />
                       </button>
@@ -673,15 +679,22 @@ function PDP() {
                           key={opt.variantId ?? opt.size}
                           onClick={() => { playTap(); handleSizeSelect(opt); }}
                           disabled={!opt.inStock}
-                          className={`h-10 rounded-xl border text-xs font-medium transition-all duration-200 flex items-center justify-center ${
+                          className={`relative h-10 rounded-xl text-xs font-medium transition-colors duration-200 flex items-center justify-center ${
                             isSelected
-                              ? "bg-zinc-950 text-white border-zinc-950"
+                              ? "text-white"
                               : opt.inStock
-                                ? "border-black/10 bg-white/70 text-zinc-800 hover:border-zinc-950 hover:bg-white"
-                                : "border-black/5 text-zinc-400/50 bg-black/[0.02] cursor-not-allowed line-through"
+                                ? "border border-black/10 bg-white/70 text-zinc-800 hover:border-zinc-950 hover:bg-white"
+                                : "border border-black/5 text-zinc-400/50 bg-black/[0.02] cursor-not-allowed line-through"
                           }`}
                         >
-                          {opt.size}
+                          {isSelected && (
+                            <motion.span
+                              layoutId="pdp-size-pill"
+                              transition={{ type: "spring", stiffness: 520, damping: 38 }}
+                              className="absolute inset-0 rounded-xl bg-zinc-950"
+                            />
+                          )}
+                          <span className="relative z-10">{opt.size}</span>
                         </button>
                       );
                     })}
@@ -798,13 +811,20 @@ function PDP() {
                       key={t.id}
                       type="button"
                       onClick={() => { playTap(); setTab(t.id); }}
-                      className={`py-2 px-3 rounded-full text-center text-[11px] sm:text-xs font-medium transition-all ${
+                      className={`relative py-2 px-3 rounded-full text-center text-[11px] sm:text-xs font-medium transition-colors ${
                         active
-                          ? "bg-white text-zinc-950 font-semibold shadow-xs"
+                          ? "text-zinc-950 font-semibold"
                           : "text-zinc-500 hover:text-zinc-800"
                       }`}
                     >
-                      {t.label}
+                      {active && (
+                        <motion.span
+                          layoutId="pdp-desc-tab"
+                          transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                          className="absolute inset-0 rounded-full bg-white shadow-xs"
+                        />
+                      )}
+                      <span className="relative z-10">{t.label}</span>
                     </button>
                   );
                 })}
@@ -812,7 +832,15 @@ function PDP() {
             </div>
 
             {/* Tab Body */}
-            <div className="p-5 sm:p-6 text-zinc-700">
+            <div className="p-5 sm:p-6 text-zinc-700 overflow-hidden">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={tab}
+                  initial={{ opacity: 0, x: 16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -16 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                >
               {tab === "desc" && (() => {
                 const rawMat: string = (product.material ?? "").trim();
                 const specLines: string[] = rawMat
@@ -962,6 +990,8 @@ function PDP() {
                   </div>
                 </div>
               )}
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </div>

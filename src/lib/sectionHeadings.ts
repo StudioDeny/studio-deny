@@ -27,6 +27,15 @@ export async function loadSectionHeadings(): Promise<Record<string, HeadingRow> 
   return inflight;
 }
 
+function formatMinimalHeading(raw: string): string {
+  // Convert legacy ALL-CAPS CMS/fallback strings to clean sentence case while
+  // preserving intentional mixed-case headings.
+  if (raw === raw.toUpperCase() && raw !== raw.toLowerCase()) {
+    return raw.toLowerCase().replace(/(^\s*[a-z])/, (m) => m.toUpperCase());
+  }
+  return raw;
+}
+
 /** Looks up an admin-editable heading (+ optional eyebrow/subtitle/color) by
  * its stable key, falling back to `fallbackText` (and any fallback
  * eyebrow/subtitle passed in) if no row exists yet. */
@@ -36,9 +45,10 @@ export function useSectionHeading(
   fallbacks?: { eyebrow?: string; subtitle?: string }
 ): SectionHeadingValue {
   const resolve = (row: HeadingRow | undefined): SectionHeadingValue => {
-    if (!row) return { text: fallbackText, eyebrow: fallbacks?.eyebrow, subtitle: fallbacks?.subtitle };
+    if (!row) return { text: formatMinimalHeading(fallbackText), eyebrow: fallbacks?.eyebrow, subtitle: fallbacks?.subtitle };
+    const rawText = row.heading_text && row.heading_text.trim() !== "" ? row.heading_text : fallbackText;
     return {
-      text: row.heading_text && row.heading_text.trim() !== "" ? row.heading_text : fallbackText,
+      text: formatMinimalHeading(rawText),
       color: row.text_color ?? undefined,
       eyebrow: row.eyebrow_text && row.eyebrow_text.trim() !== "" ? row.eyebrow_text : fallbacks?.eyebrow,
       subtitle: row.subtitle_text && row.subtitle_text.trim() !== "" ? row.subtitle_text : fallbacks?.subtitle,

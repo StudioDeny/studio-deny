@@ -88,13 +88,13 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
     >
       {/* Photo area: sharp architectural 4px corners */}
       <div
-        className="relative aspect-[3/4] md:aspect-auto md:h-[480px] lg:h-[540px] shrink-0 overflow-hidden bg-[#EFEFF1] rounded-2xl"
+        className="relative aspect-[2/3] md:aspect-auto md:h-[540px] lg:h-[600px] shrink-0 overflow-hidden bg-[#EFEFF1] rounded-md"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
         {/* Product Photos Stack with Crossfade */}
         <div aria-hidden="true" className="absolute inset-0 media-shimmer" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-xl ring-1 ring-inset ring-black/[0.06]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-md ring-1 ring-inset ring-black/[0.06]" />
         {photos.map((src, i) => (
           <img
             key={src + i}
@@ -103,7 +103,7 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
             alt={i === 0 ? product.name : ""}
             loading="lazy"
             decoding="async"
-            className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-out ${i === activePhotoIndex ? "opacity-100 scale-100 group-hover:scale-[1.03]" : "opacity-0 scale-105 pointer-events-none"
+            className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-500 ease-out ${i === activePhotoIndex ? "opacity-100 scale-100 group-hover:scale-[1.03]" : "opacity-0 scale-105 pointer-events-none"
               }`}
           />
         ))}
@@ -138,9 +138,8 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
               {photos.map((_, idx) => (
                 <span
                   key={idx}
-                  className={`h-[2px] rounded-full transition-all duration-200 ${
-                    idx === activePhotoIndex ? "w-4 bg-white" : "w-2 bg-white/45"
-                  }`}
+                  className={`h-[2px] rounded-full transition-all duration-200 ${idx === activePhotoIndex ? "w-4 bg-white" : "w-2 bg-white/45"
+                    }`}
                 />
               ))}
             </div>
@@ -152,9 +151,8 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
           type="button"
           aria-label="Quick add to cart"
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); openQuickAdd(product); }}
-          className={`absolute bottom-2.5 right-2.5 z-20 h-8 px-2.5 md:px-3 rounded-full flex items-center justify-center gap-1.5 bg-white/85 backdrop-blur-md border border-black/10 text-zinc-950 hover:bg-zinc-950 hover:text-white transition-all duration-300 ${
-            hover ? "md:opacity-100 md:translate-y-0" : "md:opacity-0 md:translate-y-1 opacity-100"
-          }`}
+          className={`absolute bottom-2.5 right-2.5 z-20 h-8 px-2.5 md:px-3 rounded-full flex items-center justify-center gap-1.5 bg-white/85 backdrop-blur-md border border-black/10 text-zinc-950 hover:bg-zinc-950 hover:text-white transition-all duration-300 ${hover ? "md:opacity-100 md:translate-y-0" : "md:opacity-0 md:translate-y-1 opacity-100"
+            }`}
         >
           <ShoppingBag className="size-3.5" weight="regular" />
           <span className="hidden md:inline text-[10px] font-medium tracking-[0.14em] uppercase">Quick Add</span>
@@ -171,8 +169,8 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
                 disabled={!opt.inStock}
                 onClick={(e) => { e.preventDefault(); handleQuickAdd(opt); }}
                 className={`rounded-full px-2.5 py-1 text-[10px] font-semibold border transition-colors ${opt.inStock
-                    ? "border-foreground/30 hover:bg-foreground hover:text-background"
-                    : "border-border opacity-30 line-through cursor-not-allowed"
+                  ? "border-foreground/30 hover:bg-foreground hover:text-background"
+                  : "border-border opacity-30 line-through cursor-not-allowed"
                   }`}
               >
                 {opt.size}

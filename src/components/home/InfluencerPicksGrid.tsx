@@ -330,7 +330,7 @@ export function InfluencerPicksGrid() {
   };
 
   return (
-    <section className="py-7 sm:py-9 overflow-hidden border-t border-black/8 bg-background">
+    <section className="py-5 sm:py-6 overflow-hidden bg-background">
       <div className="px-3 sm:px-5 lg:px-6 mb-7 sm:mb-9 flex items-end justify-between gap-4">
         <div>
           <EditorialHeading

@@ -27,7 +27,7 @@ export function MotionPictureSection() {
   if (!visible || !src) return null;
 
   return (
-    <section className="relative h-[60dvh] sm:h-[68dvh] min-h-[420px] max-h-[680px] w-full overflow-hidden flex items-center justify-center border-y border-border bg-[#0A0A0A]">
+    <section className="relative h-[60dvh] sm:h-[68dvh] min-h-[420px] max-h-[680px] w-full overflow-hidden flex items-center justify-center bg-[#0A0A0A]">
       {mediaType === "video" ? (
         <video key={src} autoPlay loop muted playsInline preload="metadata"
           className="absolute inset-0 w-full h-full object-cover">

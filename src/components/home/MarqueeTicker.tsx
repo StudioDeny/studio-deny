@@ -18,7 +18,7 @@ export function MarqueeTicker() {
   const trackItems = Array.from({ length: repeatCount }, () => items).flat();
 
   return (
-    <section className="relative bg-[#F2F2F4] text-zinc-700 overflow-hidden py-2.5 sm:py-3 select-none border-y border-black/[0.07] group">
+    <section className="relative bg-[#F2F2F4] text-zinc-700 overflow-hidden py-2.5 sm:py-3 select-none group">
       <div className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 z-10 bg-gradient-to-r from-[#F2F2F4] to-transparent" />
       <div className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-16 z-10 bg-gradient-to-l from-[#F2F2F4] to-transparent" />
       <div

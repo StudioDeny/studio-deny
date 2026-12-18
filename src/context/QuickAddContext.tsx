@@ -105,7 +105,7 @@ function SizeGrid({
     return (
       <div className="flex gap-2 flex-wrap animate-pulse">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-10 w-12 bg-black/8 rounded-xl" />
+          <div key={i} className="size-9 bg-black/8 rounded-full" />
         ))}
       </div>
     );
@@ -120,15 +120,22 @@ function SizeGrid({
             disabled={!opt.inStock}
             type="button"
             onClick={() => onSelect(opt.size)}
-            className={`h-10 min-w-[44px] px-3 rounded-xl font-mono text-xs tracking-wider transition-all duration-150 flex items-center justify-center ${
+            className={`relative h-9 min-w-9 px-2 rounded-full font-mono text-[11px] tracking-wider transition-colors duration-150 flex items-center justify-center ${
               !opt.inStock
                 ? "text-black/30 line-through cursor-not-allowed border border-black/8 bg-neutral-50"
                 : isSel
-                ? "bg-zinc-950 text-white border border-zinc-950 font-semibold shadow-2xs"
+                ? "text-white font-semibold"
                 : "border border-black/12 bg-white text-zinc-800 hover:border-zinc-950 font-medium"
             }`}
           >
-            {opt.size}
+            {isSel && opt.inStock && (
+              <motion.span
+                layoutId="quickadd-size-pill"
+                transition={{ type: "spring", stiffness: 520, damping: 38 }}
+                className="absolute inset-0 rounded-full bg-zinc-950 shadow-2xs"
+              />
+            )}
+            <span className="relative z-10">{opt.size}</span>
           </button>
         );
       })}
@@ -167,7 +174,7 @@ function MobileFloatingCard({
 
   return (
     <div
-      className="fixed inset-0 z-[130] flex items-center justify-center px-4"
+      className="fixed inset-0 z-[130] flex items-end justify-center p-0"
       role="dialog"
       aria-modal="true"
       aria-label={`Quick add ${product.name}`}
@@ -182,172 +189,168 @@ function MobileFloatingCard({
         onClick={onClose}
       />
 
-      {/* Floating card */}
+      {/* Editorial split bottom sheet: full-height portrait left + details right */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 8 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.96, y: 8 }}
-        transition={{ duration: 0.28, ease: CARD_EASE }}
-        className="relative z-10 w-full rounded-3xl bg-white text-black border border-black/10 flex flex-col overflow-hidden"
+        initial={{ y: "100%", opacity: 0.7 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: "100%", opacity: 0.7 }}
+        transition={{ duration: 0.34, ease: CARD_EASE }}
+        className="relative z-10 w-full max-w-[460px] rounded-t-2xl rounded-b-none bg-white/95 backdrop-blur-2xl text-black border-t border-black/10 flex flex-row items-stretch overflow-hidden"
         style={{
-          width: "min(90vw, 360px)",
-          maxHeight: "84dvh",
-          boxShadow: "0 24px 60px rgba(0,0,0,0.25), 0 6px 18px rgba(0,0,0,0.12)",
+          maxHeight: "82dvh",
+          minHeight: 330,
+          boxShadow: "0 -18px 50px rgba(0,0,0,0.22)",
           willChange: "transform, opacity",
         }}
       >
-        {/* ── Product Image ── */}
-        <div
-          className="relative w-full bg-surface shrink-0 overflow-hidden flex items-center justify-center"
-          style={{ height: 210 }}
-        >
+        {/* ── Left: Full-Height Product Image ── */}
+        <div className="relative w-[42%] shrink-0 bg-[#EFEFF2] overflow-hidden">
           <img
             src={thumbImage(product.image, 800)}
             alt={product.name}
             decoding="async"
-            className="h-full w-full block object-cover"
+            className="absolute inset-0 h-full w-full block object-cover object-top"
           />
-          {/* Category chip */}
-          <span
-            className="absolute top-3 left-3 rounded-full font-mono text-zinc-900 uppercase tracking-[0.18em] bg-white/80 backdrop-blur-md border border-black/10 px-2.5 py-1"
-            style={{ fontSize: 8 }}
-          >
-            {product.category}
-          </span>
         </div>
 
-        {/* ── Close Button ── */}
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute top-3 right-3 z-50 size-8 rounded-full flex items-center justify-center bg-white/80 backdrop-blur-md border border-black/10 text-zinc-900 hover:bg-zinc-950 hover:text-white transition-colors"
-        >
-          <X className="size-3.5" strokeWidth={2} />
-        </button>
-
-        {/* ── Scrollable body ── */}
+        {/* ── Right: Details, Selectors & CTA ── */}
         <div
-          className="flex-1 overflow-y-auto overscroll-contain no-scrollbar"
+          className="flex-1 min-w-0 flex flex-col justify-between p-3.5 overflow-y-auto overscroll-contain no-scrollbar"
           data-lenis-prevent
-          /* bottom padding reserves space for the sticky CTA */
-          style={{ paddingBottom: 68 }}
         >
-          {/* Name + Price */}
-          <div className="px-4 pt-3 pb-1">
-            <h2
-              className="font-body font-semibold text-black leading-tight mb-1 truncate"
-              style={{ fontSize: 15, letterSpacing: "0.01em" }}
-            >
-              {product.name}
-            </h2>
-            <div className="flex items-baseline gap-2">
-              <span className="font-mono text-black tracking-widest" style={{ fontSize: 13 }}>
-                {formatINR(product.price)}
+          <div className="space-y-3">
+            {/* Category + Close */}
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[9.5px] font-medium uppercase tracking-[0.14em] text-zinc-400 truncate">
+                {product.category}
               </span>
-              {product.compareAt && product.compareAt > product.price && (
-                <span className="font-mono text-black/38 line-through" style={{ fontSize: 11 }}>
-                  {formatINR(product.compareAt)}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="size-7 shrink-0 rounded-full flex items-center justify-center bg-black/[0.05] text-zinc-700 hover:bg-zinc-950 hover:text-white transition-colors"
+              >
+                <X className="size-3.5" strokeWidth={2} />
+              </button>
+            </div>
+
+            {/* Name + Price */}
+            <div>
+              <h2 className="font-sans text-[13.5px] font-medium tracking-[-0.01em] text-zinc-950 leading-snug line-clamp-2 mb-1">
+                {product.name}
+              </h2>
+              <div className="flex items-baseline gap-2 tabular-nums">
+                <span className="text-[13px] font-medium text-zinc-950">
+                  {formatINR(product.price)}
                 </span>
+                {product.compareAt && product.compareAt > product.price && (
+                  <span className="text-[11px] text-zinc-400 line-through">
+                    {formatINR(product.compareAt)}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="border-t border-black/8" />
+
+            {/* Color swatches */}
+            {product.colors && product.colors.length > 0 && (
+              <div>
+                <span
+                  className="font-mono text-black/50 uppercase tracking-widest block mb-1.5"
+                  style={{ fontSize: 9 }}
+                >
+                  COLOR · {selectedColor ? (product.colors.find((c) => c.name === selectedColor)?.name ?? product.colors[0].name) : product.colors[0].name}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {product.colors.map((c) => {
+                    const isSel = selectedColor ? selectedColor === c.name : c.name === product.colors[0].name;
+                    return (
+                      <button
+                        type="button"
+                        key={c.name}
+                        title={c.name}
+                        onClick={() => onSelectColor?.(c.name)}
+                        className="relative size-9 shrink-0 rounded-full flex items-center justify-center p-1"
+                      >
+                        {isSel ? (
+                          <motion.span
+                            layoutId="quickadd-color-ring"
+                            transition={{ type: "spring", stiffness: 520, damping: 38 }}
+                            className="absolute inset-0 rounded-full border-2 border-zinc-950 shadow-2xs"
+                          />
+                        ) : (
+                          <span className="absolute inset-0 rounded-full border border-black/15 hover:border-zinc-500 transition-colors" />
+                        )}
+                        <span
+                          className="relative z-10 w-full h-full block rounded-full border border-black/10"
+                          style={{ backgroundColor: c.hex }}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Size selector */}
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <span
+                  className="font-mono text-black/55 uppercase tracking-widest"
+                  style={{ fontSize: 9 }}
+                >
+                  SELECT SIZE
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowSizeGuide(true)}
+                  className="font-mono text-black/45 hover:text-black underline underline-offset-4 transition-colors"
+                  style={{ fontSize: 9.5 }}
+                >
+                  Size Guide
+                </button>
+              </div>
+
+              <SizeGrid
+                options={sizeOptions}
+                selected={selectedSize}
+                loading={loadingSizes}
+                onSelect={onSelectSize}
+              />
+
+              {activeOpt?.inStock && activeOpt.stock > 0 && activeOpt.stock <= 3 && (
+                <p
+                  className="mt-2 font-mono tracking-widest text-amber-700 uppercase"
+                  style={{ fontSize: 9 }}
+                >
+                  ONLY {activeOpt.stock} LEFT IN STOCK
+                </p>
               )}
             </div>
           </div>
 
-          <div className="mx-4 border-t border-black/8 my-3" />
-
-          {/* Color swatches */}
-          {product.colors && product.colors.length > 0 && (
-            <div className="px-4 mb-3">
-              <span
-                className="font-mono text-black/50 uppercase tracking-widest block mb-1.5"
-                style={{ fontSize: 9 }}
-              >
-                COLOR · {selectedColor ? (product.colors.find((c) => c.name === selectedColor)?.name ?? product.colors[0].name) : product.colors[0].name}
-              </span>
-              <div className="flex gap-1.5">
-                {product.colors.map((c) => {
-                  const isSel = selectedColor ? selectedColor === c.name : c.name === product.colors[0].name;
-                  return (
-                    <button
-                      type="button"
-                      key={c.name}
-                      title={c.name}
-                      onClick={() => onSelectColor?.(c.name)}
-                      className={`size-7 shrink-0 rounded-full transition-all flex items-center justify-center p-0.5 border-2 ${
-                        isSel ? "border-zinc-950 scale-105 shadow-2xs" : "border-black/15 hover:border-zinc-500"
-                      }`}
-                    >
-                      <span
-                        className="w-full h-full block rounded-full border border-black/10"
-                        style={{ backgroundColor: c.hex }}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Size selector */}
-          <div className="px-4 mb-4">
-            <div className="flex items-center justify-between mb-2">
-              <span
-                className="font-mono text-black/55 uppercase tracking-widest"
-                style={{ fontSize: 9 }}
-              >
-                SELECT SIZE
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowSizeGuide(true)}
-                className="font-mono text-black/45 hover:text-black underline underline-offset-4 transition-colors min-h-[36px] flex items-center"
-                style={{ fontSize: 10 }}
-              >
-                Size Guide
-              </button>
-            </div>
-
-            <SizeGrid
-              options={sizeOptions}
-              selected={selectedSize}
-              loading={loadingSizes}
-              onSelect={onSelectSize}
-            />
-
-            {activeOpt?.inStock && activeOpt.stock > 0 && activeOpt.stock <= 3 && (
-              <p
-                className="mt-2 font-mono tracking-widest text-amber-700 uppercase"
-                style={{ fontSize: 9 }}
-              >
-                ONLY {activeOpt.stock} LEFT IN STOCK
-              </p>
-            )}
+          {/* ── Bottom CTA ── */}
+          <div className="pt-3.5 mt-3 border-t border-black/8 shrink-0">
+            <button
+              type="button"
+              disabled={!selectedSize || (activeOpt && !activeOpt.inStock) || addedSuccess}
+              onClick={onAddToCart}
+              className={`cta w-full h-10 rounded-xl ${addedSuccess ? "cta-success" : "cta-primary"}`}
+            >
+              {addedSuccess ? (
+                <>
+                  <Check className="size-4" />
+                  <span>ADDED TO BAG</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="size-4" />
+                  <span>{selectedSize ? "ADD TO BAG" : "SELECT A SIZE"}</span>
+                </>
+              )}
+            </button>
           </div>
-        </div>
-
-        {/* ── Sticky CTA — anchored to card bottom, outside scroll area ── */}
-        <div
-          className="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm px-4 pt-2.5 pb-3.5 shrink-0"
-          style={{ borderTop: "1px solid rgba(0,0,0,0.07)" }}
-        >
-          <button
-            type="button"
-            disabled={!selectedSize || (activeOpt && !activeOpt.inStock) || addedSuccess}
-            onClick={onAddToCart}
-            className={`cta w-full h-[46px] ${addedSuccess ? "cta-success" : "cta-primary"}`}
-          >
-            {addedSuccess ? (
-              <>
-                <Check className="size-4" />
-                <span>ADDED TO BAG</span>
-              </>
-            ) : (
-              <>
-                <ShoppingBag className="size-4" />
-                <span>{selectedSize ? "ADD TO BAG" : "SELECT A SIZE"}</span>
-              </>
-            )}
-          </button>
         </div>
 
         {/* ── Size guide overlay ── */}
@@ -486,12 +489,19 @@ function DesktopModal({
                         key={c.name}
                         title={c.name}
                         onClick={() => onSelectColor?.(c.name)}
-                        className={`size-8 shrink-0 rounded-full transition-all flex items-center justify-center p-0.5 border-2 ${
-                          isSel ? "border-zinc-950 scale-105 shadow-2xs" : "border-black/15 hover:border-zinc-500"
-                        }`}
+                        className="relative size-9 shrink-0 rounded-full flex items-center justify-center p-1"
                       >
+                        {isSel ? (
+                          <motion.span
+                            layoutId="quickadd-color-ring"
+                            transition={{ type: "spring", stiffness: 520, damping: 38 }}
+                            className="absolute inset-0 rounded-full border-2 border-zinc-950 shadow-2xs"
+                          />
+                        ) : (
+                          <span className="absolute inset-0 rounded-full border border-black/15 hover:border-zinc-500 transition-colors" />
+                        )}
                         <span
-                          className="w-full h-full block rounded-full border border-black/10"
+                          className="relative z-10 w-full h-full block rounded-full border border-black/10"
                           style={{ backgroundColor: c.hex }}
                         />
                       </button>

@@ -69,9 +69,9 @@ export function SignupPopup() {
     }
   };
 
-  if (!open) return null;
   return (
     <SignupPopupView
+      open={open}
       cfg={cfg}
       stage={stage}
       code={code}

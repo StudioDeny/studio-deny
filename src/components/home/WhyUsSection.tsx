@@ -216,7 +216,7 @@ export function WhyUsSection() {
   const scrollable = snaps > 1;
 
   return (
-    <section className="py-7 sm:py-9 px-3 sm:px-5 lg:px-6 border-t border-black/8 bg-background overflow-hidden">
+    <section className="py-5 sm:py-6 px-3 sm:px-5 lg:px-6 bg-background overflow-hidden">
       <div className="w-full">
         <div className="mb-7 sm:mb-9">
           <h2

@@ -82,7 +82,6 @@ function RootContent() {
       <WishlistProvider>
         <CartProvider>
           <QuickAddProvider>
-            {!isAdmin && <div aria-hidden="true" className="film-grain-overlay" />}
             {!isAdmin && (
               <div ref={topBarRef} className="fixed top-0 left-0 right-0 z-[100] flex flex-col">
                 <Navbar />

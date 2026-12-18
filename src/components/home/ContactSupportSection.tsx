@@ -59,7 +59,7 @@ export function ContactSupportSection() {
         : "md:grid-cols-1";
 
   return (
-    <section className="py-7 sm:py-9 px-3 sm:px-5 lg:px-6 border-t border-black/8 bg-background">
+    <section className="py-5 sm:py-6 px-3 sm:px-5 lg:px-6 bg-background">
       <div className="w-full">
         <motion.div
           initial={{ opacity: 0, y: 16 }}

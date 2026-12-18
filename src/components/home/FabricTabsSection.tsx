@@ -23,7 +23,7 @@ export function FabricTabsSection() {
   if (!visible || !activeFabric) return null;
 
   return (
-    <section className="py-7 sm:py-9 px-3 sm:px-5 lg:px-6 border-y border-black/8 bg-background">
+    <section className="py-5 sm:py-6 px-3 sm:px-5 lg:px-6 bg-background">
       <div className="w-full">
         <div className="mb-8 sm:mb-10 flex flex-col">
           <EditorialHeading

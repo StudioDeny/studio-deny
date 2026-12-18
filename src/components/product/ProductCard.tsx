@@ -109,8 +109,8 @@ export function ProductCard({
       >
         {/* Image container */}
         <div
-          className="relative overflow-hidden rounded-2xl media-shimmer ring-1 ring-inset ring-black/[0.06]"
-          style={{ aspectRatio: "3/4" }}
+          className="relative overflow-hidden rounded-md media-shimmer ring-1 ring-inset ring-black/[0.06]"
+          style={{ aspectRatio: "2/3" }}
         >
           {/* Desktop: crossfade between product photos with hover arrows */}
           <div className="hidden md:block absolute inset-0">
@@ -122,7 +122,7 @@ export function ProductCard({
                 alt={i === 0 ? product.name : ""}
                 loading={i === 0 && priority ? "eager" : "lazy"}
                 decoding="async"
-                className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-out ${i === activeDesktopIndex ? "opacity-100 scale-100 group-hover:scale-[1.03]" : "opacity-0 scale-[1.03] pointer-events-none"
+                className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-500 ease-out ${i === activeDesktopIndex ? "opacity-100 scale-100 group-hover:scale-[1.03]" : "opacity-0 scale-[1.03] pointer-events-none"
                   }`}
               />
             ))}
@@ -148,9 +148,8 @@ export function ProductCard({
                   {allPhotos.map((_, idx) => (
                     <span
                       key={idx}
-                      className={`h-1 rounded-full transition-all duration-200 ${
-                        idx === activeDesktopIndex ? "w-3 bg-white" : "w-1 bg-white/55"
-                      }`}
+                      className={`h-1 rounded-full transition-all duration-200 ${idx === activeDesktopIndex ? "w-3 bg-white" : "w-1 bg-white/55"
+                        }`}
                     />
                   ))}
                 </div>
@@ -211,11 +210,10 @@ export function ProductCard({
               )}
               {topLeftBadge && (
                 <span
-                  className={`font-medium px-2 py-[3px] leading-none rounded-full backdrop-blur-sm uppercase text-[8px] tracking-[0.12em] ${
-                    topLeftBadge === "SOLD OUT"
-                      ? "bg-zinc-950/75 text-white/90 border border-white/10"
-                      : "bg-white/80 border border-black/[0.06] text-zinc-900"
-                  }`}
+                  className={`font-medium px-2 py-[3px] leading-none rounded-full backdrop-blur-sm uppercase text-[8px] tracking-[0.12em] ${topLeftBadge === "SOLD OUT"
+                    ? "bg-zinc-950/75 text-white/90 border border-white/10"
+                    : "bg-white/80 border border-black/[0.06] text-zinc-900"
+                    }`}
                 >
                   {shortBadgeLabel(topLeftBadge)}
                 </span>

@@ -183,7 +183,7 @@ export function LookbookCarousel() {
     <section
       ref={containerRef}
       onWheel={handleWheel}
-      className="py-7 sm:py-9 bg-background overflow-hidden border-t border-black/8 select-none relative"
+      className="py-5 sm:py-6 bg-background overflow-hidden select-none relative"
       onMouseEnter={() => setIsSectionHovered(true)}
       onMouseLeave={() => {
         setIsSectionHovered(false);
