@@ -61,12 +61,12 @@ export function GenderSplit() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.12 }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: idx * 0.06 }}
-              className={idx === 0 ? "col-span-2 aspect-[4/5]" : "col-span-1 aspect-[3/4]"}
+              className={idx === 0 ? "col-span-2 aspect-[4/3]" : "col-span-1 aspect-[4/5]"}
             >
               <SiteLink
                 href={card.cta_href}
                 aria-label={card.label}
-                className="group relative block w-full h-full overflow-hidden rounded-md bg-[#EFEFF1] ring-1 ring-inset ring-black/[0.06]"
+                className="group relative block w-full h-full overflow-hidden rounded-xl bg-[#EFEFF1] ring-1 ring-inset ring-black/[0.06]"
               >
                 {mediaType === "video" ? (
                   <video
@@ -116,7 +116,7 @@ export function GenderSplit() {
             <div
               key={`d-${card.label}-${idx}`}
               onMouseEnter={() => setActiveDesktopIdx(idx)}
-              className="relative overflow-hidden rounded-md bg-[#EFEFF1] ring-1 ring-inset ring-black/[0.06] transition-[flex-grow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="relative overflow-hidden rounded-xl bg-[#EFEFF1] ring-1 ring-inset ring-black/[0.06] transition-[flex-grow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{ flexGrow: isExpanded ? 1.85 : 1, flexBasis: 0 }}
             >
               <SiteLink href={card.cta_href} aria-label={card.label} className="group relative block w-full h-full">

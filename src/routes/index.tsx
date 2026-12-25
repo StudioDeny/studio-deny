@@ -122,7 +122,7 @@ function Index() {
   }, [hash, orderedTypes.length]);
 
   return (
-    <div ref={pageRef} className="bg-background text-foreground overflow-x-hidden min-h-screen font-body">
+    <div ref={pageRef} className="bg-background text-foreground overflow-x-clip min-h-screen font-body">
       {/* Carries the preloader's logo to the hero centre, then into the
           navbar on scroll. Undefined until we know whether there is a hero. */}
       <HeroLogo hasHero={heroLoaded ? heroVisible && heroSlides.length > 0 : undefined} />

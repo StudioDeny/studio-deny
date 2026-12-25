@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState, useRef } from "react";
+import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { SiteLink } from "@/components/ui/SiteLink";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -15,6 +15,30 @@ export function Footer() {
   // Only what's set in Admin → Navigation (footer) and Admin → Settings.
   const [cols, setCols] = useState<FooterColumn[]>([]);
   const [brand, setBrand] = useState<Partial<BrandSettings>>({});
+  const logoRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const magX = useMotionValue(0);
+  const magY = useMotionValue(0);
+  const magR = useMotionValue(0);
+  const springX = useSpring(magX, { stiffness: 260, damping: 14, mass: 0.4 });
+  const springY = useSpring(magY, { stiffness: 260, damping: 14, mass: 0.4 });
+  const springR = useSpring(magR, { stiffness: 220, damping: 12, mass: 0.4 });
+
+  const onLogoMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduceMotion || e.pointerType !== "mouse" || !logoRef.current) return;
+    const r = logoRef.current.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2);
+    const dy = e.clientY - (r.top + r.height / 2);
+    magX.set(dx * 0.35);
+    magY.set(dy * 0.45);
+    magR.set((dx / Math.max(r.width, 1)) * 10);
+  };
+
+  const onLogoLeave = () => {
+    magX.set(0);
+    magY.set(0);
+    magR.set(0);
+  };
 
   useEffect(() => {
     supabase
@@ -56,9 +80,22 @@ export function Footer() {
           className="lg:w-[300px] shrink-0 flex flex-col justify-between gap-5"
         >
           <div>
-            <Link to="/" className="inline-block hover:opacity-75 transition-opacity">
-              <BrandLogo className="text-zinc-950 text-xl" />
-            </Link>
+            <div
+              ref={logoRef}
+              onPointerMove={onLogoMove}
+              onPointerLeave={onLogoLeave}
+              className="inline-block -m-4 p-4"
+            >
+              <motion.div
+                style={{ x: springX, y: springY, rotate: springR }}
+                whileTap={{ scale: 0.94 }}
+                className="inline-block will-change-transform"
+              >
+                <Link to="/" className="inline-block">
+                  <BrandLogo className="text-zinc-950 text-xl" />
+                </Link>
+              </motion.div>
+            </div>
             {tagline && (
               <p className="mt-2 font-normal text-zinc-500 leading-relaxed whitespace-pre-line text-xs max-w-[240px]">
                 {tagline}

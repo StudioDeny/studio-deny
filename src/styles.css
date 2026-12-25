@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
 
 @import "tailwindcss";
 @source "../src";
@@ -6,7 +6,7 @@
 
 @theme inline {
   --font-logo: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  --font-display: 'Archivo', -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
   --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif;
   --font-mono: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif;
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif;
@@ -71,11 +71,11 @@
   body {
     background-color: var(--background);
     background-image:
-      url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.06  0 0 0 0 0.06  0 0 0 0 0.07  0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.06  0 0 0 0 0.06  0 0 0 0 0.07  0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
       radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.35), transparent 65%),
       radial-gradient(circle at 50% 100%, rgba(0, 0, 0, 0.03), transparent 60%);
     background-repeat: repeat, no-repeat, no-repeat;
-    background-size: 240px 240px, 100% 100%, 100% 100%;
+    background-size: 128px 128px, 100% 100%, 100% 100%;
     color: var(--foreground);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
@@ -89,7 +89,7 @@
   h5,
   h6 {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: -0.02em;
   }
 
@@ -182,7 +182,7 @@
   .type-h1 {
     font-family: var(--font-display);
     font-size: clamp(2rem, 4.5vw, 3.25rem);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.08;
     letter-spacing: -0.025em;
   }
@@ -190,10 +190,10 @@
   /* The one heading style for every storefront section title and page title. */
   .type-h2 {
     font-family: var(--font-display);
-    font-size: clamp(1rem, 1.35vw, 1.25rem);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.015em;
+    font-size: clamp(1.25rem, 2vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
     text-wrap: balance;
     padding-block: 0.05em;
   }
@@ -201,14 +201,14 @@
   .type-h3 {
     font-family: var(--font-display);
     font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.02em;
   }
 
   .text-display {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: -0.02em;
   }
 
@@ -884,12 +884,12 @@ body:has([data-overlay]) .hero-logo {
   transform: translateX(120%);
 }
 
-/* Apply tactile grey texture exclusively to grey background surfaces (not photos/videos) */
+/* Keep tactile grey texture lightweight so scrolling stays smooth */
 .bg-background {
   background-color: var(--background);
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.06  0 0 0 0 0.06  0 0 0 0 0.07  0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.06  0 0 0 0 0.06  0 0 0 0 0.07  0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
-  background-size: 240px 240px;
+  background-size: 128px 128px;
 }
 
 /* Subtle shimmer for loading product media */

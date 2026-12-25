@@ -109,30 +109,23 @@ export function Reviews({ slug }: { slug: string }) {
   return (
     <section className="px-4 sm:px-8 lg:px-14 max-w-[1680px] mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
-          <div className="flex flex-wrap items-center gap-4">
-            <h2
-              className="font-medium tracking-[-0.02em] text-zinc-950 uppercase"
-              style={{ fontSize: "clamp(1.35rem, 2.2vw, 1.9rem)" }}
-            >
-              REVIEWS
-            </h2>
-            {count > 0 && (
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/80 border border-black/8 px-3.5 py-1.5 tabular-nums">
-                <Stars value={avg} />
-                <span className="text-xs font-medium text-zinc-900">{avg.toFixed(1)}</span>
-                <span className="text-[11px] text-zinc-400">· {count}</span>
-              </div>
-            )}
-          </div>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div className="space-y-1.5">
+          <h2 className="type-h2 text-zinc-950">Reviews</h2>
+          {count > 0 && (
+            <div className="flex items-center gap-2.5 tabular-nums">
+              <Stars value={avg} />
+              <span className="text-sm font-medium text-zinc-950">{avg.toFixed(1)}</span>
+              <span className="text-xs text-zinc-500">Based on {count} {count === 1 ? "review" : "reviews"}</span>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-3">
           {!user ? (
             <Link
               to="/account"
-              className="cta cta-secondary rounded-full border border-black/15 bg-white/80 px-5 h-10 inline-flex items-center text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors"
+              className="rounded-full bg-zinc-950 text-white px-5 h-10 inline-flex items-center text-[11px] font-medium tracking-[0.12em] uppercase hover:bg-zinc-800 transition-colors"
             >
               Sign in to review
             </Link>
@@ -140,16 +133,16 @@ export function Reviews({ slug }: { slug: string }) {
             <button
               type="button"
               onClick={() => { playTap(); setFormOpen((o) => !o); }}
-              className={`rounded-full px-5 h-10 text-[11px] font-medium tracking-[0.14em] uppercase transition-all ${
+              className={`rounded-full px-5 h-10 text-[11px] font-medium tracking-[0.12em] uppercase transition-all ${
                 formOpen
-                  ? "border border-black/15 bg-white text-zinc-700 hover:border-zinc-950"
-                  : "bg-zinc-950 text-white hover:bg-zinc-800 shadow-xs"
+                  ? "ring-1 ring-inset ring-black/15 bg-white text-zinc-700 hover:ring-zinc-950"
+                  : "bg-zinc-950 text-white hover:bg-zinc-800"
               }`}
             >
-              {formOpen ? "Cancel" : "Write a Review"}
+              {formOpen ? "Cancel" : "Write a review"}
             </button>
           ) : (
-            <span className="rounded-full bg-black/[0.04] border border-black/8 px-4 py-2 text-[10px] tracking-[0.14em] uppercase text-zinc-500">
+            <span className="text-[11px] text-zinc-500">
               Verified buyers can review
             </span>
           )}
@@ -181,9 +174,8 @@ export function Reviews({ slug }: { slug: string }) {
                     className="p-1 transition-transform hover:scale-110"
                   >
                     <Star
-                      className={`size-5 ${
-                        active ? "fill-zinc-950 text-zinc-950" : "fill-transparent text-zinc-300"
-                      }`}
+                      weight={active ? "fill" : "regular"}
+                      className={`size-5 ${active ? "text-zinc-950" : "text-zinc-300"}`}
                     />
                   </button>
                 );
@@ -271,27 +263,31 @@ export function Reviews({ slug }: { slug: string }) {
         </form>
       )}
 
-      {/* Reviews Grid */}
-      <ul className="flex md:grid md:grid-cols-3 gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 pb-1">
+      {/* Reviews Grid — 2 columns when 2 or 4 items so there's never an orphan card */}
+      <ul
+        className={`flex md:grid gap-3.5 overflow-x-auto md:overflow-visible overflow-y-hidden snap-x snap-mandatory overscroll-y-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 pb-1 ${
+          reviews.length === 2 || reviews.length === 4 ? "md:grid-cols-2" : "md:grid-cols-3"
+        }`}
+      >
         {reviews.map((r, i) => (
           <li
             key={r.id ?? i}
-            className="shrink-0 w-[84%] sm:w-[65%] md:w-auto snap-center rounded-2xl bg-white/85 backdrop-blur-sm border border-black/8 p-5 sm:p-6 shadow-2xs flex flex-col justify-between"
+            className="shrink-0 w-[84%] sm:w-[65%] md:w-auto snap-center rounded-2xl bg-[#F3F4F6]/85 backdrop-blur-sm ring-1 ring-inset ring-black/[0.06] p-6 flex flex-col justify-between gap-5"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
                 <Stars value={r.rating} />
                 {r.verified && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-700 px-2.5 py-0.5 text-[10px] font-medium">
-                    <CheckCircle2 className="size-3" /> Verified
+                  <span className="inline-flex items-center gap-1 text-[10px] font-medium tracking-[0.06em] uppercase text-zinc-500">
+                    <CheckCircle2 className="size-3 text-zinc-800" weight="fill" /> Verified
                   </span>
                 )}
               </div>
 
-              <h3 className="font-medium text-sm sm:text-[15px] text-zinc-950 mt-3.5 leading-snug">
+              <h3 className="font-display font-medium text-[15px] tracking-[-0.01em] text-zinc-950 mt-3.5 leading-snug">
                 {r.title}
               </h3>
-              <p className="text-xs sm:text-[13px] text-zinc-600 mt-2 leading-relaxed">
+              <p className="text-[13px] text-zinc-600 mt-1.5 leading-relaxed">
                 {r.body}
               </p>
 
@@ -302,7 +298,7 @@ export function Reviews({ slug }: { slug: string }) {
                       key={url + idx}
                       type="button"
                       onClick={() => setLightboxUrl(url)}
-                      className="size-14 rounded-xl overflow-hidden border border-black/10 hover:opacity-90 transition-opacity"
+                      className="size-14 rounded-xl overflow-hidden ring-1 ring-black/10 hover:opacity-90 transition-opacity"
                     >
                       <img src={url} alt="" className="w-full h-full object-cover" />
                     </button>
@@ -311,9 +307,9 @@ export function Reviews({ slug }: { slug: string }) {
               )}
             </div>
 
-            <div className="flex items-center justify-between text-[10px] tracking-[0.14em] uppercase text-zinc-400 mt-5 pt-3.5 border-t border-black/6">
-              <span className="text-zinc-600 font-medium">{r.author}</span>
-              <span>{r.date}</span>
+            <div className="flex items-center justify-between text-[10.5px] tracking-[0.08em] uppercase text-zinc-400">
+              <span className="text-zinc-700 font-medium">{r.author}</span>
+              <span className="tabular-nums">{r.date}</span>
             </div>
           </li>
         ))}
@@ -348,16 +344,16 @@ export function Reviews({ slug }: { slug: string }) {
 function Stars({ value }: { value: number }) {
   return (
     <div className="inline-flex gap-0.5">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <Star
-          key={i}
-          className={`size-3.5 ${
-            i <= Math.round(value)
-              ? "fill-zinc-950 text-zinc-950"
-              : "fill-transparent text-zinc-300 stroke-[1.5]"
-          }`}
-        />
-      ))}
+      {[1, 2, 3, 4, 5].map((i) => {
+        const filled = i <= Math.round(value);
+        return (
+          <Star
+            key={i}
+            weight={filled ? "fill" : "regular"}
+            className={`size-3.5 ${filled ? "text-zinc-950" : "text-zinc-300"}`}
+          />
+        );
+      })}
     </div>
   );
 }

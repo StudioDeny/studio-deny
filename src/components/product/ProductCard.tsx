@@ -238,15 +238,15 @@ export function ProductCard({
             <Heart className="size-4 drop-shadow" weight={wished ? "fill" : "regular"} />
           </button>
 
-          {/* Quick add button */}
+          {/* Quick add — minimal icon-only circle */}
           <button
+            type="button"
             aria-label="Quick add to cart"
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); openQuickAdd(product); }}
-            className={`absolute bottom-2.5 right-2.5 h-8 px-2.5 md:px-3 rounded-full flex items-center justify-center gap-1.5 transition-all duration-300 ease-out ${hover ? "md:opacity-100 md:translate-y-0" : "md:opacity-0 md:translate-y-1 opacity-100"
-              } bg-white/85 backdrop-blur-md border border-black/10 text-zinc-950 hover:bg-zinc-950 hover:text-white`}
+            className={`absolute bottom-2.5 right-2.5 size-8 rounded-full flex items-center justify-center bg-white/80 backdrop-blur-md border border-black/[0.08] text-zinc-950 shadow-sm hover:bg-zinc-950 hover:text-white hover:border-zinc-950 hover:scale-105 active:scale-95 transition-all duration-250 ease-out ${hover ? "md:opacity-100 md:translate-y-0" : "md:opacity-0 md:translate-y-1 opacity-100"
+              }`}
           >
             <ShoppingBag className="size-3.5" weight="regular" />
-            <span className="hidden md:inline text-[10px] font-medium tracking-[0.14em] uppercase">Quick Add</span>
           </button>
 
           <div

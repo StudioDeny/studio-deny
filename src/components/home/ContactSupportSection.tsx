@@ -59,81 +59,90 @@ export function ContactSupportSection() {
         : "md:grid-cols-1";
 
   return (
-    <section className="py-5 sm:py-6 px-3 sm:px-5 lg:px-6 bg-background">
-      <div className="w-full">
+    <section className="py-10 sm:py-14 px-3 sm:px-5 lg:px-6 bg-background">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] gap-8 lg:gap-12 items-start">
+        {/* Left: Editorial intro */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           viewport={{ once: true }}
-          className="flex flex-wrap items-end justify-between gap-4 mb-7 sm:mb-9"
+          className="space-y-4 lg:sticky lg:top-[calc(var(--topbar-h)+24px)]"
         >
+          <p className="text-[10.5px] font-medium uppercase tracking-[0.2em] text-zinc-400">
+            Support
+          </p>
           <h2
             className="type-h2 text-zinc-950 text-left"
             style={heading.color ? { color: heading.color } : undefined}
           >
             {heading.text}
           </h2>
-
+          <p className="text-sm text-zinc-500 leading-relaxed max-w-sm">
+            Questions about sizing, orders, or returns? Reach out directly and we&apos;ll get back to you quickly.
+          </p>
           <Link
             to="/contact"
-            className="text-[11px] font-medium tracking-[0.16em] uppercase text-zinc-800 hover:text-zinc-950 pb-0.5 border-b border-black/25 hover:border-zinc-950 transition-colors"
+            className="inline-flex items-center justify-center rounded-full bg-zinc-950 text-white h-10 px-6 text-[11px] font-medium tracking-[0.12em] uppercase hover:bg-zinc-800 transition-colors"
           >
-            {cfg.cta_label}
+            {cfg.cta_label || "Visit support page"}
           </Link>
         </motion.div>
 
-        <div className={`grid grid-cols-1 ${gridCols} gap-px bg-black/8 rounded-2xl overflow-hidden border border-black/8 shadow-2xs`}>
-          {cards.map((item, idx) => (
-            <motion.div
-              key={item.kind}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: idx * 0.06 }}
-              viewport={{ once: true }}
-              className="group relative bg-[#FAFAFB] hover:bg-white transition-colors duration-300 p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-8 min-h-[180px]"
-            >
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-[10.5px] font-medium tracking-[0.18em] uppercase text-zinc-400">
-                  {item.label}
-                </span>
-                <span className="size-9 rounded-full bg-black/[0.04] border border-black/[0.06] flex items-center justify-center text-zinc-700 group-hover:bg-zinc-950 group-hover:text-white group-hover:border-zinc-950 transition-colors duration-300">
-                  <item.icon className="size-4" />
-                </span>
+        {/* Right: Clean stacked contact cards */}
+        <div className="flex flex-col gap-3">
+          {cards.map((item, idx) => {
+            const inner = (
+              <div className="flex items-center justify-between gap-4 w-full">
+                <div className="flex items-center gap-4 min-w-0">
+                  <span className="size-10 rounded-full bg-white ring-1 ring-inset ring-black/[0.06] flex items-center justify-center text-zinc-800 shrink-0 group-hover:bg-zinc-950 group-hover:text-white group-hover:ring-zinc-950 transition-colors duration-250">
+                    <item.icon className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-400">
+                      {item.label}
+                    </div>
+                    <div className="font-display font-medium text-sm sm:text-base tracking-[-0.01em] text-zinc-950 truncate mt-0.5 tabular-nums">
+                      {item.kind === "whatsapp" ? "Chat on WhatsApp" : item.value}
+                    </div>
+                    <p className="text-xs text-zinc-500 mt-0.5 leading-snug">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+                {item.href && (
+                  <span className="hidden sm:inline-flex text-[10.5px] font-medium uppercase tracking-[0.12em] text-zinc-400 group-hover:text-zinc-950 transition-colors shrink-0">
+                    Open
+                  </span>
+                )}
               </div>
+            );
 
-              <div className="space-y-2">
-                {item.kind === "whatsapp" && item.href ? (
+            return (
+              <motion.div
+                key={item.kind}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: idx * 0.05 }}
+                viewport={{ once: true }}
+              >
+                {item.href ? (
                   <a
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.04em] text-[#15803d] hover:text-[#166534] pb-0.5 border-b border-[#16a34a]/35 hover:border-[#15803d] transition-colors"
+                    className="group block rounded-2xl bg-[#F3F4F6]/85 hover:bg-white ring-1 ring-inset ring-black/[0.06] p-5 sm:p-6 transition-colors duration-250"
                   >
-                    <WhatsAppIcon className="size-3.5" />
-                    <span>Chat on WhatsApp</span>
-                  </a>
-                ) : item.href ? (
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center text-base sm:text-lg font-medium tracking-[-0.015em] text-zinc-950 hover:text-zinc-600 transition-colors break-all"
-                  >
-                    {item.value}
+                    {inner}
                   </a>
                 ) : (
-                  <p className="text-base sm:text-lg font-medium tracking-[-0.015em] text-zinc-950 tabular-nums">
-                    {item.value}
-                  </p>
+                  <div className="group rounded-2xl bg-[#F3F4F6]/85 ring-1 ring-inset ring-black/[0.06] p-5 sm:p-6">
+                    {inner}
+                  </div>
                 )}
-
-                <p className="text-xs sm:text-[13px] text-zinc-500 leading-relaxed max-w-xs">
-                  {item.desc}
-                </p>
-              </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>
