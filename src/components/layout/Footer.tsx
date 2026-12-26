@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { SiteLink } from "@/components/ui/SiteLink";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Newsletter } from "./Newsletter";
+import { FooterCD } from "./FooterCD";
 import { useVenomTheme } from "@/context/VenomThemeContext";
 import { InstagramLogo, YoutubeLogo, ChatCircle } from "@phosphor-icons/react";
 import { supabase } from "@/lib/supabase";
@@ -158,6 +159,10 @@ export function Footer() {
               ))}
             </div>
           )}
+
+          <div className="pt-1">
+            <FooterCD isDarkSurface={isDarkSurface} />
+          </div>
         </motion.div>
 
         {/* Link columns */}

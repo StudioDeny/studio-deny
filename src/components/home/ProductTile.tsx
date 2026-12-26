@@ -111,7 +111,7 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
 
         {product.tag && (
           <span
-            className="absolute top-2.5 left-2.5 z-10 font-medium uppercase text-zinc-900 bg-white/80 backdrop-blur-sm border border-black/[0.06] px-2 py-[3px] leading-none rounded-full text-[8px] tracking-[0.12em]"
+            className="card-badge-text pointer-events-none absolute top-3 left-3 z-10 uppercase text-[13px] sm:text-sm"
           >
             {shortBadgeLabel(product.tag)}
           </span>

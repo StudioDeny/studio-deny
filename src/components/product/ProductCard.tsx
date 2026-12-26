@@ -196,35 +196,30 @@ export function ProductCard({
             </div>
           )}
 
-          {/* Badges / Tags */}
+          {/* Badges / Tags — white heading-font text with crisp black outline */}
           {(topLeftBadge || product.isBestSeller || tag) && (
-            <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1">
+            <div className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1">
               {tag && (
-                <span className="font-medium px-2 py-[3px] bg-white/80 backdrop-blur-sm border border-black/[0.06] text-zinc-900 uppercase leading-none rounded-full text-[8px] tracking-[0.12em]">
+                <span className="card-badge-text uppercase text-[13px] sm:text-sm">
                   {shortBadgeLabel(tag)}
                 </span>
               )}
               {product.isBestSeller && (
-                <span className="font-medium px-2 py-[3px] bg-white/80 backdrop-blur-sm border border-black/[0.06] text-zinc-900 uppercase leading-none rounded-full text-[8px] tracking-[0.12em]">
+                <span className="card-badge-text uppercase text-[13px] sm:text-sm">
                   TOP
                 </span>
               )}
               {topLeftBadge && (
-                <span
-                  className={`font-medium px-2 py-[3px] leading-none rounded-full backdrop-blur-sm uppercase text-[8px] tracking-[0.12em] ${topLeftBadge === "SOLD OUT"
-                    ? "bg-zinc-950/75 text-white/90 border border-white/10"
-                    : "bg-white/80 border border-black/[0.06] text-zinc-900"
-                    }`}
-                >
+                <span className="card-badge-text uppercase text-[13px] sm:text-sm">
                   {shortBadgeLabel(topLeftBadge)}
                 </span>
               )}
             </div>
           )}
 
-          {/* Dynamic discount badge — replaces the SALE badge, bottom-left */}
+          {/* Dynamic discount badge — bottom-left */}
           {showPctBadge && (
-            <span className="absolute bottom-2.5 left-2.5 bg-zinc-950/75 backdrop-blur-sm border border-white/15 text-white font-medium px-2 py-[3px] leading-none rounded-full text-[8px] tracking-[0.08em]">
+            <span className="card-badge-text pointer-events-none absolute bottom-3 left-3 text-[13px] sm:text-sm">
               -{discountPct}%
             </span>
           )}

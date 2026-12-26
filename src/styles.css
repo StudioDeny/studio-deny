@@ -350,6 +350,15 @@
     display: inline-block;
   }
 
+  .card-badge-text {
+    font-family: var(--font-display);
+    color: #ffffff;
+    -webkit-text-stroke: 1.5px #000000;
+    paint-order: stroke fill;
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+
   /* .btn-fill-trigger: put it on a parent to play a button's fill from
      hovering (or focusing into) the parent — for buttons that sit under a
      whole-card link and so can never be hovered themselves. */
@@ -939,8 +948,13 @@ body,
   --muted: #1F1F24;
   --muted-foreground: #9A9AA3;
   --border: rgba(255, 255, 255, 0.1);
-  --accent: #F5F5F7;
-  --accent-foreground: #070708;
+  --accent: #DC2626;
+  --accent-foreground: #FFFFFF;
+}
+
+:root[data-theme="venom"] ::selection {
+  background: #DC2626;
+  color: #FFFFFF;
 }
 
 :root[data-theme="venom"] .type-h2 {
@@ -1120,20 +1134,20 @@ body,
 }
 
 :root[data-theme="venom"] .cta-primary {
-  --cta-bg: #F4F4F6;
-  --cta-fg: #16171A;
-  --cta-border: #F4F4F6;
-  --cta-sweep: #D6D8DE;
-  --cta-sweep-fg: #16171A;
-  --cta-glow: rgba(255, 255, 255, 0.16);
+  --cta-bg: #F5F5F7;
+  --cta-fg: #070708;
+  --cta-border: #F5F5F7;
+  --cta-sweep: #DC2626;
+  --cta-sweep-fg: #FFFFFF;
+  --cta-glow: rgba(220, 38, 38, 0.35);
 }
 
 :root[data-theme="venom"] .cta-secondary {
   --cta-bg: transparent;
-  --cta-fg: #F4F4F6;
-  --cta-border: rgba(255, 255, 255, 0.32);
-  --cta-sweep: #F4F4F6;
-  --cta-sweep-fg: #16171A;
+  --cta-fg: #F5F5F7;
+  --cta-border: rgba(220, 38, 38, 0.45);
+  --cta-sweep: #DC2626;
+  --cta-sweep-fg: #FFFFFF;
 }
 
 :root[data-theme="venom"] footer,
@@ -1142,7 +1156,9 @@ body,
   border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
-:root[data-theme="venom"] footer[data-hovered="true"] .text-zinc-950 {
+:root[data-theme="venom"] footer[data-hovered="true"] .text-zinc-950,
+:root[data-theme="venom"] footer[data-hovered="true"] .text-zinc-900,
+:root[data-theme="venom"] footer[data-hovered="true"] .text-zinc-200 {
   color: #09090B !important;
 }
 :root[data-theme="venom"] footer[data-hovered="true"] .text-zinc-700,

@@ -200,22 +200,19 @@ export function Navbar() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.2 }}
-        className={`relative z-[100] flex flex-col transition-colors duration-300 ${
-          transparent ? "text-white" : "text-zinc-950"
-        }`}
+        className={`relative z-[100] flex flex-col transition-colors duration-300 ${transparent ? "text-white" : "text-zinc-950"
+          }`}
       >
         {/* Main bar — left: category dropdowns (desktop) / spacer (mobile), center: logo, right: icons — ALWAYS z-[100] ON TOP */}
         <div
           ref={navBarRef}
-          className={`relative z-[100] transition-all duration-300 grid grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-8 lg:px-14 py-2.5 sm:py-3 border-b ${
-            mobileHidden && !searchOpen && !mobileNavOpen
-              ? "-translate-y-full opacity-0 pointer-events-none sm:translate-y-0 sm:opacity-100 sm:pointer-events-auto"
-              : "translate-y-0 opacity-100"
-          } ${
-            transparent && !searchOpen
+          className={`relative z-[100] transition-all duration-300 grid grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-8 lg:px-14 py-2.5 sm:py-3 border-b ${mobileHidden && !searchOpen && !mobileNavOpen
+            ? "-translate-y-full opacity-0 pointer-events-none sm:translate-y-0 sm:opacity-100 sm:pointer-events-auto"
+            : "translate-y-0 opacity-100"
+            } ${transparent && !searchOpen
               ? "bg-transparent border-transparent"
               : "bg-white/92 backdrop-blur-md border-black/[0.08] shadow-xs"
-          }`}
+            }`}
           onMouseLeave={handleMouseLeaveNav}
         >
           {/* Hairline scroll progress bar */}
@@ -231,19 +228,39 @@ export function Navbar() {
             <VenomToggle />
           </div>
 
-          {/* Left — category nav (desktop only) */}
+          {/* Left — Men, Women, Accessories (desktop only) */}
           <div className="hidden sm:flex items-center gap-2 lg:gap-3 font-body">
             <div className="relative z-[102] flex items-center gap-1 lg:gap-2 py-0.5">
-              <Link
-                to="/shop"
-                className={`px-3.5 py-1.5 rounded-full text-[13px] tracking-[-0.01em] font-normal transition-all duration-200 inline-flex ${
-                  transparent
-                    ? "text-white/95 hover:bg-white/15 hover:text-white"
-                    : "text-zinc-600 hover:bg-black/[0.04] hover:text-zinc-950"
-                }`}
-              >
-                Shop All
-              </Link>
+              {(megaMenu.length > 0
+                ? megaMenu
+                : [
+                    { id: "men", label: "Men", links: [], products: [] },
+                    { id: "women", label: "Women", links: [], products: [] },
+                    { id: "accessories", label: "Accessories", links: [], products: [] },
+                  ]
+              ).map((cat) => {
+                const isOpen = openDropdown === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onMouseEnter={() => handleMouseEnterTab(cat.id)}
+                    onClick={() => {
+                      playTap();
+                      setOpenDropdown((d) => (d === cat.id ? null : cat.id));
+                    }}
+                    className={`nav-tab-btn group relative px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-[13px] tracking-[-0.01em] transition-all duration-200 ${
+                      transparent
+                        ? "text-white/95 hover:bg-white/15 hover:text-white font-normal"
+                        : isOpen
+                          ? "bg-black/[0.06] text-zinc-950 font-medium"
+                          : "text-zinc-600 hover:bg-black/[0.04] hover:text-zinc-950 font-normal"
+                    }`}
+                  >
+                    <span className="capitalize">{cat.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -298,11 +315,10 @@ export function Navbar() {
               <Heart className="size-[19px]" weight="regular" />
               {wishSlugs.length > 0 && (
                 <span
-                  className={`absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-[3px] rounded-full text-[9.5px] leading-[16px] text-center font-semibold tabular-nums ${
-                    transparent && !searchOpen
-                      ? "bg-white text-zinc-950"
-                      : "bg-zinc-950 text-white"
-                  }`}
+                  className={`absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-[3px] rounded-full text-[9.5px] leading-[16px] text-center font-semibold tabular-nums ${transparent && !searchOpen
+                    ? "bg-white text-zinc-950"
+                    : "bg-zinc-950 text-white"
+                    }`}
                 >
                   {wishSlugs.length}
                 </span>
@@ -341,9 +357,8 @@ export function Navbar() {
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className={`absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full text-xs leading-[15px] text-center font-bold ${
-                      transparent ? "bg-white text-black" : "bg-black text-white"
-                    }`}
+                    className={`absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full text-xs leading-[15px] text-center font-bold ${transparent ? "bg-white text-black" : "bg-black text-white"
+                      }`}
                   >
                     {wishSlugs.length}
                   </motion.span>
@@ -362,9 +377,8 @@ export function Navbar() {
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className={`absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full text-xs leading-[15px] text-center font-bold ${
-                      transparent ? "bg-white text-black" : "bg-black text-white"
-                    }`}
+                    className={`absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full text-xs leading-[15px] text-center font-bold ${transparent ? "bg-white text-black" : "bg-black text-white"
+                      }`}
                   >
                     {cartCount}
                   </motion.span>
@@ -381,9 +395,9 @@ export function Navbar() {
           const activeCat = megaMenu.find((c) => c.id === openDropdown);
           const showMega = Boolean(
             activeCat &&
-              (activeCat.links.length > 0 ||
-                activeCat.products.length > 0 ||
-                (activeCat.promoMedia?.length ?? 0) > 0)
+            (activeCat.links.length > 0 ||
+              activeCat.products.length > 0 ||
+              (activeCat.promoMedia?.length ?? 0) > 0)
           );
           return (
             <AnimatePresence>
@@ -480,9 +494,8 @@ export function Navbar() {
                           setMobileActiveTab(cat.id);
                         }}
                         aria-pressed={active}
-                        className={`relative shrink-0 text-[13px] tracking-[-0.01em] capitalize pb-1 transition-colors duration-300 ${
-                          active ? "text-zinc-950 font-medium" : "text-zinc-400 font-normal"
-                        }`}
+                        className={`relative shrink-0 text-[13px] tracking-[-0.01em] capitalize pb-1 transition-colors duration-300 ${active ? "text-zinc-950 font-medium" : "text-zinc-400 font-normal"
+                          }`}
                       >
                         {cat.label}
                         {/* One underline that slides between tabs. */}
@@ -625,9 +638,8 @@ export function Navbar() {
               setMobileNavOpen(false);
             }}
             aria-label={searchOpen ? "Close search" : "Search"}
-            className={`relative flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-full transition-colors ${
-              searchOpen ? "bg-black/[0.06] text-zinc-950" : "hover:bg-black/[0.04] text-zinc-700"
-            }`}
+            className={`relative flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-full transition-colors ${searchOpen ? "bg-black/[0.06] text-zinc-950" : "hover:bg-black/[0.04] text-zinc-700"
+              }`}
           >
             <span className="h-5 flex items-center justify-center">
               {searchOpen ? <X className="size-4" weight="regular" /> : <MagnifyingGlass className="size-4" weight="regular" />}

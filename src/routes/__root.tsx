@@ -50,6 +50,7 @@ import { SmoothScroll } from "@/components/common/SmoothScroll";
 import { SignupPopup } from "@/components/signup/SignupPopup";
 import { VenomThemeProvider } from "@/context/VenomThemeContext";
 import { VenomGrabOverlay } from "@/components/layout/VenomGrabOverlay";
+import { VenomSpotifyPlayer } from "@/components/layout/VenomSpotifyPlayer";
 
 function RootContent() {
   const topBarRef = useRef<HTMLDivElement>(null);
@@ -98,6 +99,7 @@ function RootContent() {
                 <CartDrawer />
                 <SignupPopup />
                 <VenomGrabOverlay />
+                <VenomSpotifyPlayer />
               </>
             )}
           </QuickAddProvider>
