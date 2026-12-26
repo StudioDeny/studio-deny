@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { EnvelopeSimple as Mail, Clock } from "@phosphor-icons/react";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useSectionHeading } from "@/lib/sectionHeadings";
 import { getBrandSettings, whatsappHref } from "@/lib/brand";
 import { useWebsiteSectionConfig } from "@/lib/websiteSections";
+import { useVenomTheme } from "@/context/VenomThemeContext";
+import { SymbioteButton } from "@/components/ui/SymbioteButton";
 
 // Admin → Settings (contact email, WhatsApp, support hours).
 type ContactSupport = { enabled: boolean; email: string; whatsapp: string | null; hours: string };
@@ -19,6 +21,8 @@ const DEFAULT_CARDS: ContactCard[] = [
 type ContactSupportCfg = { cards: ContactCard[]; cta_label: string };
 
 export function ContactSupportSection() {
+  const { isVenom } = useVenomTheme();
+  const navigate = useNavigate();
   const [contact, setContact] = useState<ContactSupport | null>(null);
   const { config: cfg, isVisible: visible } = useWebsiteSectionConfig<ContactSupportCfg>("contact_support", {
     cards: DEFAULT_CARDS,
@@ -81,12 +85,23 @@ export function ContactSupportSection() {
           <p className="text-sm text-zinc-500 leading-relaxed max-w-sm">
             Questions about sizing, orders, or returns? Reach out directly and we&apos;ll get back to you quickly.
           </p>
-          <Link
-            to="/contact"
-            className="inline-flex items-center justify-center rounded-full bg-zinc-950 text-white h-10 px-6 text-[11px] font-medium tracking-[0.12em] uppercase hover:bg-zinc-800 transition-colors"
-          >
-            {cfg.cta_label || "Visit support page"}
-          </Link>
+          {isVenom ? (
+            <div className="inline-block min-w-[200px]">
+              <SymbioteButton
+                onClick={() => navigate({ to: "/contact" })}
+                className="w-full h-10 px-6 text-[11px] font-medium tracking-[0.12em] uppercase"
+              >
+                {cfg.cta_label || "Visit support page"}
+              </SymbioteButton>
+            </div>
+          ) : (
+            <Link
+              to="/contact"
+              className="inline-flex items-center justify-center rounded-full bg-zinc-950 text-white h-10 px-6 text-[11px] font-medium tracking-[0.12em] uppercase hover:bg-zinc-800 transition-colors"
+            >
+              {cfg.cta_label || "Visit support page"}
+            </Link>
+          )}
         </motion.div>
 
         {/* Right: Clean stacked contact cards */}

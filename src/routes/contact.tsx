@@ -7,6 +7,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { getBrandSettings, whatsappHref } from "@/lib/brand";
+import { useVenomTheme } from "@/context/VenomThemeContext";
+import { SymbioteButton } from "@/components/ui/SymbioteButton";
 import type { BrandSettings } from "@/types/database";
 
 export const Route = createFileRoute("/contact")({
@@ -30,6 +32,7 @@ const schema = z.object({
 type V = z.infer<typeof schema>;
 
 function Contact() {
+  const { isVenom } = useVenomTheme();
   const [sent, setSent] = useState(false);
   const { register, handleSubmit, reset, formState: { errors } } = useForm<V>({ resolver: zodResolver(schema) });
   // Contact details from Admin → Settings.
@@ -103,7 +106,16 @@ function Contact() {
             <textarea {...register("message")} rows={5} className="mt-1 w-full bg-surface border border-border p-3 focus:border-primary outline-none" />
             {errors.message && <p className="text-xs text-primary mt-1">{errors.message.message}</p>}
           </div>
-          <button className="cta cta-primary rounded-full w-full bg-primary text-primary-foreground font-bold tracking-[0.2em] text-mono text-xs h-12 hover:glow-primary">SEND</button>
+          {isVenom ? (
+            <SymbioteButton
+              type="submit"
+              className="w-full h-12 font-bold tracking-[0.2em] text-mono text-xs"
+            >
+              SEND
+            </SymbioteButton>
+          ) : (
+            <button className="cta cta-primary rounded-full w-full bg-primary text-primary-foreground font-bold tracking-[0.2em] text-mono text-xs h-12 hover:glow-primary">SEND</button>
+          )}
           {sent && <p className="text-secondary text-mono text-xs tracking-widest">✓ MESSAGE SENT</p>}
         </form>
       </div>

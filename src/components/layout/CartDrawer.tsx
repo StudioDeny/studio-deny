@@ -7,63 +7,13 @@ import { motion, useReducedMotion } from "framer-motion";
 import { thumbImage } from "@/lib/image";
 import { listProducts, type Product } from "@/lib/productsStore";
 import { getMegaMenu, type MegaMenuCategory } from "@/lib/megaMenu";
+import { useVenomTheme } from "@/context/VenomThemeContext";
+import { SymbioteButton } from "@/components/ui/SymbioteButton";
 import {
   playCartCloseRetract,
   playCartOpenBreath,
   playCartQtyGrowl,
 } from "@/lib/venomAudio";
-
-/** Subtle edge symbiote strands & glossy reflections inside the CartDrawer (never obscures images/text). */
-function VenomDrawerEdges({ isOpen, pulseKey }: { isOpen: boolean; pulseKey: number }) {
-  const reduceMotion = useReducedMotion();
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      {/* Subtle glossy corner texture */}
-      <div
-        className="absolute inset-0 opacity-20"
-        style={{
-          background:
-            "radial-gradient(circle at 100% 0%, rgba(5,5,8,0.22), transparent 42%), radial-gradient(circle at 0% 100%, rgba(5,5,8,0.25), transparent 45%)",
-        }}
-      />
-      <svg viewBox="0 0 420 900" preserveAspectRatio="none" className="w-full h-full">
-        {/* Top-right crawling edge strands */}
-        <motion.path
-          d="M420,0 C385,38 355,62 325,112 C308,140 315,175 292,208"
-          fill="none"
-          stroke="rgba(5,5,8,0.34)"
-          strokeWidth="4"
-          strokeLinecap="round"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: isOpen ? 1 : 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
-        />
-        <motion.path
-          d="M420,32 C398,74 390,115 372,164"
-          fill="none"
-          stroke="rgba(240,244,252,0.16)"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: isOpen ? 1 : 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.85, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-        />
-        {/* Bottom-left creeping edge tendrils */}
-        <motion.path
-          key={pulseKey}
-          d="M0,900 C32,852 62,825 88,772 C104,742 98,712 122,684"
-          fill="none"
-          stroke="rgba(5,5,8,0.36)"
-          strokeWidth="4.5"
-          strokeLinecap="round"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: isOpen ? 1 : 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] }}
-        />
-      </svg>
-    </div>
-  );
-}
 
 /** Watching Venom eyes & crawling tendrils inside the empty cart void. */
 function VenomWatchingEyes({ count }: { count: number }) {
@@ -139,6 +89,7 @@ function VenomWatchingEyes({ count }: { count: number }) {
 }
 
 export function CartDrawer() {
+  const { isVenom } = useVenomTheme();
   const { isOpen, close, items, remove, setQty, subtotal } = useCart();
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
@@ -208,8 +159,6 @@ export function CartDrawer() {
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        <VenomDrawerEdges isOpen={isOpen} pulseKey={totalCount} />
-
         {/* Header */}
         <div className="relative z-10 flex items-center justify-between px-5 border-b border-black/8" style={{ height: "60px" }}>
           <div className="flex items-center gap-2.5">
@@ -445,21 +394,35 @@ export function CartDrawer() {
             </div>
 
             {/* CTA with instant symbiote wrap pulse (zero checkout delay) */}
-            <motion.button
-              id="cart-checkout-btn"
-              disabled={items.length === 0}
-              animate={checkoutGrab && !reduceMotion ? { scale: [1, 0.96, 1.02, 1] } : undefined}
-              transition={{ duration: 0.2 }}
-              onClick={() => {
-                setCheckoutGrab(true);
-                close();
-                navigate({ to: "/cart" });
-              }}
-              className="relative cta cta-primary w-full h-12 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 font-medium text-mono flex items-center justify-center gap-2 group disabled:opacity-40 disabled:cursor-not-allowed transition-colors overflow-hidden"
-              style={{ fontSize: "11px", letterSpacing: "0.2em" }}
-            >
-              CHECKOUT
-            </motion.button>
+            {isVenom && items.length > 0 ? (
+              <SymbioteButton
+                id="cart-checkout-btn"
+                onClick={() => {
+                  setCheckoutGrab(true);
+                  close();
+                  navigate({ to: "/cart" });
+                }}
+                className="w-full h-12 font-medium text-mono text-[11px] tracking-[0.2em]"
+              >
+                CHECKOUT
+              </SymbioteButton>
+            ) : (
+              <motion.button
+                id="cart-checkout-btn"
+                disabled={items.length === 0}
+                animate={checkoutGrab && !reduceMotion ? { scale: [1, 0.96, 1.02, 1] } : undefined}
+                transition={{ duration: 0.2 }}
+                onClick={() => {
+                  setCheckoutGrab(true);
+                  close();
+                  navigate({ to: "/cart" });
+                }}
+                className="relative cta cta-primary w-full h-12 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 font-medium text-mono flex items-center justify-center gap-2 group disabled:opacity-40 disabled:cursor-not-allowed transition-colors overflow-hidden"
+                style={{ fontSize: "11px", letterSpacing: "0.2em" }}
+              >
+                CHECKOUT
+              </motion.button>
+            )}
             <p className="text-mono text-muted-foreground text-center" style={{ fontSize: "10px", letterSpacing: "0.2em" }}>
               TAX & SHIPPING CALCULATED AT CHECKOUT
             </p>

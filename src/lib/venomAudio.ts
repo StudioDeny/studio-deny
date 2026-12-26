@@ -334,51 +334,105 @@ export function playVenomRetreat() {
   }
 }
 
-/** Quick tendril emergence + wet wrap + stretch when grabbing a product (~0.45s). */
+/** Creepy symbiote snarl + wet tendril stretch + eerie tension hiss spanning the 1.25s pull. */
 export function playVenomGrab(aggressive = true) {
   const c = getCtx();
   if (!c) return;
   try {
     const t0 = c.currentTime;
     const master = c.createGain();
-    master.gain.setValueAtTime(aggressive ? 0.2 : 0.12, t0);
+    master.gain.setValueAtTime(aggressive ? 0.28 : 0.16, t0);
     master.connect(c.destination);
 
     const buf = getNoiseBuffer(c);
-    const src = c.createBufferSource();
-    src.buffer = buf;
 
-    const bp = c.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.Q.setValueAtTime(7.5, t0);
-    bp.frequency.setValueAtTime(420, t0);
-    bp.frequency.exponentialRampToValueAtTime(1650, t0 + 0.16);
-    bp.frequency.exponentialRampToValueAtTime(520, t0 + 0.42);
+    // 1. Guttural FM creature snarl across the pull (0..1.25s)
+    const osc1 = c.createOscillator();
+    const osc2 = c.createOscillator();
+    const lfo = c.createOscillator();
+    const lfoGain = c.createGain();
+    const growlFilter = c.createBiquadFilter();
+    const growlGain = c.createGain();
 
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.001, t0);
-    g.gain.linearRampToValueAtTime(0.28, t0 + 0.04);
-    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.44);
+    osc1.type = "sawtooth";
+    osc1.frequency.setValueAtTime(64, t0);
+    osc1.frequency.exponentialRampToValueAtTime(44, t0 + 0.55);
+    osc1.frequency.exponentialRampToValueAtTime(78, t0 + 1.15);
 
-    src.connect(bp);
-    bp.connect(g);
-    g.connect(master);
-    src.start(t0);
-    src.stop(t0 + 0.46);
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(96, t0);
+    osc2.frequency.exponentialRampToValueAtTime(58, t0 + 1.15);
 
-    // Subtle organic stretch growl
-    const osc = c.createOscillator();
-    const og = c.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(78, t0);
-    osc.frequency.exponentialRampToValueAtTime(124, t0 + 0.35);
-    og.gain.setValueAtTime(0.001, t0);
-    og.gain.linearRampToValueAtTime(0.18, t0 + 0.04);
-    og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.38);
-    osc.connect(og);
-    og.connect(master);
-    osc.start(t0);
-    osc.stop(t0 + 0.4);
+    lfo.type = "sine";
+    lfo.frequency.setValueAtTime(29, t0);
+    lfoGain.gain.setValueAtTime(22, t0);
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc1.frequency);
+
+    growlFilter.type = "lowpass";
+    growlFilter.Q.setValueAtTime(5.8, t0);
+    growlFilter.frequency.setValueAtTime(140, t0);
+    growlFilter.frequency.exponentialRampToValueAtTime(440, t0 + 0.5);
+    growlFilter.frequency.exponentialRampToValueAtTime(110, t0 + 1.22);
+
+    growlGain.gain.setValueAtTime(0.001, t0);
+    growlGain.gain.linearRampToValueAtTime(0.36, t0 + 0.12);
+    growlGain.gain.exponentialRampToValueAtTime(0.001, t0 + 1.25);
+
+    osc1.connect(growlFilter);
+    osc2.connect(growlFilter);
+    growlFilter.connect(growlGain);
+    growlGain.connect(master);
+
+    osc1.start(t0);
+    osc2.start(t0);
+    lfo.start(t0);
+    osc1.stop(t0 + 1.28);
+    osc2.stop(t0 + 1.28);
+    lfo.stop(t0 + 1.28);
+
+    // 2. Staggered wet tendril wrap & stretching sweeps synced to the pull
+    [0, 0.34, 0.72].forEach((offset, idx) => {
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const bp = c.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.Q.setValueAtTime(8.5, t0 + offset);
+      const startF = 380 + idx * 180;
+      bp.frequency.setValueAtTime(startF, t0 + offset);
+      bp.frequency.exponentialRampToValueAtTime(startF * 2.4, t0 + offset + 0.16);
+      bp.frequency.exponentialRampToValueAtTime(280, t0 + offset + 0.42);
+
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.001, t0 + offset);
+      g.gain.linearRampToValueAtTime(0.24, t0 + offset + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + offset + 0.44);
+
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(master);
+      src.start(t0 + offset);
+      src.stop(t0 + offset + 0.46);
+    });
+
+    // 3. Eerie high symbiote tension hiss building toward bag swallow
+    const hiss = c.createBufferSource();
+    hiss.buffer = buf;
+    const hissBp = c.createBiquadFilter();
+    hissBp.type = "bandpass";
+    hissBp.Q.setValueAtTime(4.2, t0 + 0.45);
+    hissBp.frequency.setValueAtTime(1150, t0 + 0.45);
+    hissBp.frequency.exponentialRampToValueAtTime(2550, t0 + 1.18);
+    const hissGain = c.createGain();
+    hissGain.gain.setValueAtTime(0.001, t0 + 0.45);
+    hissGain.gain.linearRampToValueAtTime(0.14, t0 + 0.95);
+    hissGain.gain.exponentialRampToValueAtTime(0.001, t0 + 1.24);
+
+    hiss.connect(hissBp);
+    hissBp.connect(hissGain);
+    hissGain.connect(master);
+    hiss.start(t0 + 0.45);
+    hiss.stop(t0 + 1.26);
   } catch {
     // Ignore audio errors
   }

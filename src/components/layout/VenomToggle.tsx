@@ -1,8 +1,11 @@
 import { useId, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { SpeakerHigh, SpeakerSlash } from "@phosphor-icons/react";
 import { useVenomTheme } from "@/context/VenomThemeContext";
 import { isVenomMuted, setVenomMuted } from "@/lib/venomAudio";
+import { playTap } from "@/lib/sfx";
+import { SymbioteButton } from "@/components/ui/SymbioteButton";
 
 /** Solid Venom mask silhouette with cut-out jagged eyes & double-row teeth matching reference. */
 function SymbioteIcon({ active }: { active: boolean }) {
@@ -65,6 +68,7 @@ function SymbioteIcon({ active }: { active: boolean }) {
 export function VenomToggle({ className = "" }: { className?: string }) {
   const { isVenom, toggleVenom } = useVenomTheme();
   const [muted, setMuted] = useState(() => isVenomMuted());
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
 
   const toggleMute = () => {
@@ -73,32 +77,102 @@ export function VenomToggle({ className = "" }: { className?: string }) {
     setMuted(next);
   };
 
-  return (
-    <div className={`inline-flex items-center gap-0.5 ${className}`}>
-      <motion.button
-        ref={btnRef}
-        type="button"
-        onClick={() => toggleVenom(btnRef.current)}
-        whileHover={{ scale: 1.14, rotate: isVenom ? -12 : 12 }}
-        whileTap={{ scale: 0.88 }}
-        aria-label={isVenom ? "Peel away Venom symbiote" : "Unleash Venom symbiote"}
-        title={isVenom ? "Peel away Venom" : "Venom takeover"}
-        className="relative flex items-center justify-center size-8 hover:opacity-75 transition-opacity"
-      >
-        <SymbioteIcon active={isVenom} />
-      </motion.button>
+  const handleIconClick = () => {
+    playTap();
+    if (isVenom) {
+      toggleVenom(btnRef.current);
+    } else {
+      setConfirmOpen(true);
+    }
+  };
 
-      {isVenom && (
-        <button
+  const handleConfirm = () => {
+    setConfirmOpen(false);
+    toggleVenom(btnRef.current);
+  };
+
+  return (
+    <>
+      <div className={`inline-flex items-center gap-0.5 ${className}`}>
+        <motion.button
+          ref={btnRef}
           type="button"
-          onClick={toggleMute}
-          aria-label={muted ? "Unmute Venom sound" : "Mute Venom sound"}
-          title={muted ? "Unmute sound" : "Mute sound"}
-          className="flex items-center justify-center size-7 opacity-60 hover:opacity-100 transition-opacity"
+          onClick={handleIconClick}
+          whileHover={{ scale: 1.14, rotate: isVenom ? -12 : 12 }}
+          whileTap={{ scale: 0.88 }}
+          aria-label={isVenom ? "Peel away Venom symbiote" : "Unleash Venom symbiote"}
+          title={isVenom ? "Peel away Venom" : "Venom takeover"}
+          className="relative flex items-center justify-center size-8 hover:opacity-75 transition-opacity"
         >
-          {muted ? <SpeakerSlash className="size-3.5" /> : <SpeakerHigh className="size-3.5" />}
-        </button>
-      )}
-    </div>
+          <SymbioteIcon active={isVenom} />
+        </motion.button>
+
+        {isVenom && (
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={muted ? "Unmute Venom sound" : "Mute Venom sound"}
+            title={muted ? "Unmute sound" : "Mute sound"}
+            className="flex items-center justify-center size-7 opacity-60 hover:opacity-100 transition-opacity"
+          >
+            {muted ? <SpeakerSlash className="size-3.5" /> : <SpeakerHigh className="size-3.5" />}
+          </button>
+        )}
+      </div>
+
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {confirmOpen && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                data-overlay
+                className="fixed inset-0 z-[100002] flex items-center justify-center p-4 bg-black/55 backdrop-blur-md"
+                onClick={() => setConfirmOpen(false)}
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.94, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full max-w-sm rounded-2xl bg-[#0A0A0D] border border-white/15 p-6 text-center text-white shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)]"
+                >
+                  <div className="mx-auto mb-3.5 flex size-12 items-center justify-center rounded-full bg-white/10 text-white">
+                    <SymbioteIcon active />
+                  </div>
+                  <h3 className="font-display text-xl tracking-[0.04em] uppercase text-white">
+                    Venom Mode Activating
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                    Are you sure you want to unleash the symbiote? This will transform the site into dark Venom mode with animations and sound.
+                  </p>
+                  <div className="mt-5 flex items-center justify-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmOpen(false)}
+                      className="rounded-full border border-white/20 px-5 py-2 text-[11px] font-medium tracking-[0.12em] uppercase text-zinc-300 hover:bg-white/10 hover:text-white transition-colors"
+                    >
+                      Cancel
+                    </button>
+                    <div className="min-w-[148px]">
+                      <SymbioteButton
+                        onClick={handleConfirm}
+                        className="w-full px-5 py-2.5 text-[11px] font-semibold tracking-[0.12em] uppercase"
+                      >
+                        Yes, Activate
+                      </SymbioteButton>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
+    </>
   );
 }

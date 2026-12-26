@@ -234,10 +234,10 @@ export function Navbar() {
               {(megaMenu.length > 0
                 ? megaMenu
                 : [
-                    { id: "men", label: "Men", links: [], products: [] },
-                    { id: "women", label: "Women", links: [], products: [] },
-                    { id: "accessories", label: "Accessories", links: [], products: [] },
-                  ]
+                  { id: "men", label: "Men", links: [], products: [] },
+                  { id: "women", label: "Women", links: [], products: [] },
+                  { id: "accessories", label: "Accessories", links: [], products: [] },
+                ]
               ).map((cat) => {
                 const isOpen = openDropdown === cat.id;
                 return (
@@ -249,13 +249,12 @@ export function Navbar() {
                       playTap();
                       setOpenDropdown((d) => (d === cat.id ? null : cat.id));
                     }}
-                    className={`nav-tab-btn group relative px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-[13px] tracking-[-0.01em] transition-all duration-200 ${
-                      transparent
-                        ? "text-white/95 hover:bg-white/15 hover:text-white font-normal"
-                        : isOpen
-                          ? "bg-black/[0.06] text-zinc-950 font-medium"
-                          : "text-zinc-600 hover:bg-black/[0.04] hover:text-zinc-950 font-normal"
-                    }`}
+                    className={`nav-tab-btn group relative px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-[13px] tracking-[-0.01em] transition-all duration-200 ${transparent
+                      ? "text-white/95 hover:bg-white/15 hover:text-white font-normal"
+                      : isOpen
+                        ? "bg-black/[0.06] text-zinc-950 font-medium"
+                        : "text-zinc-600 hover:bg-black/[0.04] hover:text-zinc-950 font-normal"
+                      }`}
                   >
                     <span className="capitalize">{cat.label}</span>
                   </button>

@@ -93,240 +93,237 @@ export function MegaMenuPanel({
   return (
     <div className={isDesktop ? "w-full h-full bg-white text-zinc-950" : "flex flex-col gap-6 bg-transparent text-zinc-950"}>
       <div className={isDesktop ? "flex h-full min-h-[calc(100dvh-var(--topbar-h))]" : "contents"}>
-      {/* Navigation Links Column */}
-      {isDesktop ? (
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="show"
-          className="w-[220px] lg:w-[245px] shrink-0 overflow-y-auto overscroll-contain custom-scrollbar p-6 lg:p-7 flex flex-col justify-between gap-8 border-r border-black/8"
-          data-lenis-prevent
-        >
-          <div className="space-y-6">
-            {/* Top Bold Highlights */}
-            <div className="flex flex-col gap-2">
+        {/* Navigation Links Column */}
+        {isDesktop ? (
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="show"
+            className="w-[260px] lg:w-[295px] shrink-0 overflow-y-auto overscroll-contain custom-scrollbar p-6 lg:p-8 flex flex-col justify-between gap-8 border-r border-black/8"
+            data-lenis-prevent
+          >
+            <div className="space-y-6">
+              {/* Editorial Category Display Heading */}
+              <div>
+                <span className="text-[10px] font-medium tracking-[0.2em] uppercase text-zinc-400 block mb-1">
+                  Collection
+                </span>
+                <h2 className="font-display text-3xl tracking-[0.03em] uppercase text-zinc-950 leading-none">
+                  {category.label}
+                </h2>
+              </div>
+
+              {/* Category Sub-links */}
+              <div className="pt-4 border-t border-black/8">
+                <div className="flex flex-col gap-1">
+                  {category.links.length > 0 ? (
+                    category.links.map((l) => (
+                      <motion.div key={l.id} variants={linkVariants}>
+                        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                        <Link
+                          to={l.href as any}
+                          onClick={onNavigate}
+                          activeProps={{ className: "text-zinc-950 font-semibold" }}
+                          inactiveProps={{ className: "text-zinc-600 font-normal" }}
+                          className="group py-2 text-[13.5px] tracking-[-0.01em] hover:text-zinc-950 transition-colors flex items-center justify-between w-full"
+                        >
+                          <span>{l.label}</span>
+                          <span className="text-zinc-300 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-zinc-950 transition-all text-xs">
+                            →
+                          </span>
+                        </Link>
+                      </motion.div>
+                    ))
+                  ) : (
+                    <p className="text-xs text-zinc-400 py-1">No category links.</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Quick Edits */}
+              <div className="pt-4 border-t border-black/8 flex flex-wrap gap-1.5">
+                {[
+                  { label: "New Arrivals", to: "/shop?arrivals=1" },
+                  { label: "Best Sellers", to: "/shop?best=1" },
+                  { label: "Sale", to: "/shop?onsale=1" },
+                  { label: "Lookbook", to: "/lookbook" },
+                ].map((item) => (
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  <Link
+                    key={item.label}
+                    to={item.to as any}
+                    onClick={onNavigate}
+                    className="rounded-full border border-black/10 px-3 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* Primary Collection CTA */}
+            <div className="pt-4 border-t border-black/8">
+              {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+              <Link
+                to={`/collections/${category.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` as any}
+                onClick={onNavigate}
+                className="flex items-center justify-between w-full rounded-full bg-zinc-950 text-white px-5 py-2.5 text-[11px] font-semibold tracking-[0.14em] uppercase hover:opacity-85 transition-opacity"
+              >
+                <span>Shop All {category.label}</span>
+                <span>→</span>
+              </Link>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div variants={mobileList} initial="hidden" animate="show" className="px-4 pt-4 space-y-5">
+            {/* Quick Highlights Strip */}
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
               {[
                 { label: "New Arrivals", to: "/shop?arrivals=1" },
                 { label: "Best Sellers", to: "/shop?best=1" },
                 { label: "Archive Sale", to: "/shop?onsale=1" },
                 { label: `All ${category.label}`, to: `/collections/${category.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` },
               ].map((item) => (
-                <motion.div key={item.label} variants={linkVariants}>
-                  {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                  <Link
-                    to={item.to as any}
-                    onClick={onNavigate}
-                    className="block py-0.5 text-[13px] font-semibold tracking-[-0.01em] text-zinc-950 hover:text-zinc-500 transition-colors"
-                  >
-                    {item.label}
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Category Links */}
-            <div className="pt-5 border-t border-black/8">
-              <div className="text-[9.5px] font-medium tracking-[0.18em] uppercase text-zinc-400 mb-3">
-                Shop {category.label}
-              </div>
-              <div className="flex flex-col gap-1">
-                {category.links.length > 0 ? (
-                  category.links.map((l) => (
-                    <motion.div key={l.id} variants={linkVariants}>
-                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                      <Link
-                        to={l.href as any}
-                        onClick={onNavigate}
-                        activeProps={{ className: "text-zinc-950 font-medium" }}
-                        inactiveProps={{ className: "text-zinc-600 font-normal" }}
-                        className="group py-1.5 text-[12.5px] tracking-[-0.01em] hover:text-zinc-950 transition-colors flex items-center justify-between w-full"
-                      >
-                        <span>{l.label}</span>
-                        <span className="text-zinc-300 group-hover:text-zinc-950 group-hover:translate-x-0.5 transition-all text-xs">
-                          ›
-                        </span>
-                      </Link>
-                    </motion.div>
-                  ))
-                ) : (
-                  <p className="text-xs text-zinc-400 py-1">No category links.</p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Explore Links */}
-          <div className="pt-5 border-t border-black/8">
-            <div className="text-[9.5px] font-medium tracking-[0.18em] uppercase text-zinc-400 mb-2.5">
-              Explore
-            </div>
-            <div className="flex flex-col gap-1">
-              {[
-                { label: "Lookbook", to: "/lookbook" },
-                { label: "Rewards", to: "/rewards" },
-                { label: "Size Guide", to: "/size-guide" },
-                { label: "Track Order", to: "/track-order" },
-              ].map((item) => (
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 <Link
                   key={item.label}
                   to={item.to as any}
                   onClick={onNavigate}
-                  className="py-1 text-[12px] text-zinc-500 hover:text-zinc-950 transition-colors"
+                  className="shrink-0 rounded-full bg-black/[0.05] hover:bg-zinc-950 hover:text-white px-3.5 py-1.5 text-xs font-medium tracking-[0.01em] text-zinc-800 transition-colors"
                 >
                   {item.label}
                 </Link>
               ))}
             </div>
-          </div>
-        </motion.div>
-      ) : (
-        <motion.div variants={mobileList} initial="hidden" animate="show" className="px-4 pt-4 space-y-5">
-          {/* Quick Highlights Strip */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            {[
-              { label: "New Arrivals", to: "/shop?arrivals=1" },
-              { label: "Best Sellers", to: "/shop?best=1" },
-              { label: "Archive Sale", to: "/shop?onsale=1" },
-              { label: `All ${category.label}`, to: `/collections/${category.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` },
-            ].map((item) => (
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              <Link
-                key={item.label}
-                to={item.to as any}
-                onClick={onNavigate}
-                className="shrink-0 rounded-full bg-black/[0.05] hover:bg-zinc-950 hover:text-white px-3.5 py-1.5 text-xs font-medium tracking-[0.01em] text-zinc-800 transition-colors"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
 
-          {/* Editorial Category Rows */}
-          {category.links.length > 0 && (
-            <div>
-              <p className="text-[10px] font-medium tracking-[0.16em] uppercase text-zinc-400 mb-1.5">
-                Shop {category.label}
-              </p>
-              <div className="divide-y divide-black/[0.06] border-y border-black/[0.06]">
-                {category.links.map((l) => (
-                  <motion.div key={l.id} variants={mobileLink}>
-                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                    <Link
-                      to={l.href as any}
-                      onClick={onNavigate}
-                      className="flex items-center justify-between py-3 text-[15px] font-medium tracking-[-0.01em] text-zinc-900 active:opacity-60 transition-opacity capitalize"
-                    >
-                      <span>{l.label}</span>
-                    </Link>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          )}
-        </motion.div>
-      )}
-
-      {/* Editorial Image & Video Cards */}
-      {isDesktop ? (
-        hasDesktopMedia ? (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="show"
-            className="flex-1 min-w-0 p-5 lg:p-6 bg-[#FAFAFA]/60 flex flex-col gap-4"
-          >
-            {category.products.length > 0 && (
-              <div className={`grid ${desktopCols} items-start content-start gap-4`}>
-                {category.products.slice(0, 4).map((p) => (
-                  <motion.div key={p.id} variants={productVariants} className="w-full">
-                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                    <Link to={p.href as any} onClick={onNavigate} className="group block w-full">
-                      <div className="relative w-full aspect-[3/4] overflow-hidden rounded-xl bg-[#EFEFF1]">
-                        <img
-                          {...responsiveImage(p.imageUrl, { maxWidth: 828, sizes: "25vw" })}
-                          alt={p.label}
-                          loading="lazy"
-                          decoding="async"
-                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                        />
-                      </div>
-                      <div className="pt-2 px-0.5 flex items-baseline justify-between gap-2">
-                        <p className="text-xs font-medium tracking-[-0.01em] text-zinc-900 group-hover:text-zinc-600 transition-colors truncate">
-                          {p.label}
-                        </p>
-                        <span className="text-[11px] font-normal text-zinc-500 tabular-nums shrink-0">
-                          {formatINR(p.price)}
-                        </span>
-                      </div>
-                    </Link>
-                  </motion.div>
-                ))}
-              </div>
-            )}
-
-            {(promoMedia.length > 0 || showEmptyPromoPlaceholders) && (
-              <div className="grid grid-cols-2 items-start content-start gap-4">
-                {promoMedia.map((item) => (
-                  <motion.div key={item.id} variants={productVariants} className="w-full">
-                    <PromoMediaCard item={item} fallbackAlt={category.label} onNavigate={onNavigate} />
-                  </motion.div>
-                ))}
-                {showEmptyPromoPlaceholders &&
-                  Array.from({ length: Math.max(0, 2 - promoMedia.length) }).map((_, idx) => (
-                    <div
-                      key={`empty-promo-${idx}`}
-                      className="w-full aspect-[3/4] rounded-xl border border-dashed border-black/15 bg-black/[0.02] flex items-center justify-center text-center px-3 text-[10px] font-mono tracking-widest text-black/40"
-                    >
-                      MEDIA SLOT {promoMedia.length + idx + 1}
-                    </div>
+            {/* Editorial Category Rows */}
+            {category.links.length > 0 && (
+              <div>
+                <p className="text-[10px] font-medium tracking-[0.16em] uppercase text-zinc-400 mb-1.5">
+                  Shop {category.label}
+                </p>
+                <div className="divide-y divide-black/[0.06] border-y border-black/[0.06]">
+                  {category.links.map((l) => (
+                    <motion.div key={l.id} variants={mobileLink}>
+                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                      <Link
+                        to={l.href as any}
+                        onClick={onNavigate}
+                        className="flex items-center justify-between py-3 text-[15px] font-medium tracking-[-0.01em] text-zinc-900 active:opacity-60 transition-opacity capitalize"
+                      >
+                        <span>{l.label}</span>
+                      </Link>
+                    </motion.div>
                   ))}
+                </div>
               </div>
             )}
           </motion.div>
-        ) : (
-          <div className="flex-1 flex flex-col items-center justify-center p-6 rounded-2xl border border-dashed border-black/10 bg-black/[0.02] text-center text-xs tracking-widest text-black/35 font-mono">
-            <span>NO FEATURED ITEMS</span>
-          </div>
-        )
-      ) : (
-        (category.products.length > 0 || promoMedia.length > 0) && (
-          <div className="px-4 pb-2 space-y-2.5">
-            <p className="text-[10px] font-medium tracking-[0.16em] uppercase text-zinc-400">
-              Featured in {category.label}
-            </p>
+        )}
+
+        {/* Editorial Image & Video Cards */}
+        {isDesktop ? (
+          hasDesktopMedia ? (
             <motion.div
-              variants={mobileCards}
+              variants={containerVariants}
               initial="hidden"
               animate="show"
-              className={
-                category.products.length + promoMedia.length === 1
-                  ? "grid grid-cols-1"
-                  : "grid grid-cols-2 gap-3"
-              }
+              className="flex-1 min-w-0 p-5 lg:p-6 bg-[#FAFAFA]/60 flex flex-col gap-4"
             >
-              {category.products.map((p) => (
-                <motion.div key={p.id} variants={mobileCard}>
-                  <MobileProductCard
-                    product={p}
-                    onNavigate={onNavigate}
-                    single={category.products.length + promoMedia.length === 1}
-                  />
-                </motion.div>
-              ))}
-              {promoMedia.map((item) => (
-                <motion.div key={item.id} variants={mobileCard}>
-                  <PromoMediaCard item={item} fallbackAlt={category.label} onNavigate={onNavigate} />
-                </motion.div>
-              ))}
-            </motion.div>
-          </div>
-        )
-      )}
+              {category.products.length > 0 && (
+                <div className={`grid ${desktopCols} items-start content-start gap-4`}>
+                  {category.products.slice(0, 4).map((p) => (
+                    <motion.div key={p.id} variants={productVariants} className="w-full">
+                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                      <Link to={p.href as any} onClick={onNavigate} className="group block w-full">
+                        <div className="relative w-full aspect-[3/4] overflow-hidden rounded-xl bg-[#EFEFF1]">
+                          <img
+                            {...responsiveImage(p.imageUrl, { maxWidth: 828, sizes: "25vw" })}
+                            alt={p.label}
+                            loading="lazy"
+                            decoding="async"
+                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                          />
+                        </div>
+                        <div className="pt-2.5 px-1 flex items-baseline justify-between gap-3">
+                          <p className="text-[13.5px] font-medium tracking-[-0.01em] text-zinc-950 group-hover:text-[#EAB308] transition-colors truncate">
+                            {p.label}
+                          </p>
+                          <span
+                            className="text-[13px] font-bold text-zinc-600 tabular-nums shrink-0"
+                            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                          >
+                            {formatINR(p.price)}
+                          </span>
+                        </div>
+                      </Link>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
 
-      {category.links.length === 0 && category.products.length === 0 && promoMedia.length === 0 && !isDesktop && (
-        <p className="text-sm text-muted-foreground p-6">Nothing in this menu yet.</p>
-      )}
+              {(promoMedia.length > 0 || showEmptyPromoPlaceholders) && (
+                <div className="grid grid-cols-2 items-start content-start gap-4">
+                  {promoMedia.map((item) => (
+                    <motion.div key={item.id} variants={productVariants} className="w-full">
+                      <PromoMediaCard item={item} fallbackAlt={category.label} onNavigate={onNavigate} />
+                    </motion.div>
+                  ))}
+                  {showEmptyPromoPlaceholders &&
+                    Array.from({ length: Math.max(0, 2 - promoMedia.length) }).map((_, idx) => (
+                      <div
+                        key={`empty-promo-${idx}`}
+                        className="w-full aspect-[3/4] rounded-xl border border-dashed border-black/15 bg-black/[0.02] flex items-center justify-center text-center px-3 text-[10px] font-mono tracking-widest text-black/40"
+                      >
+                        MEDIA SLOT {promoMedia.length + idx + 1}
+                      </div>
+                    ))}
+                </div>
+              )}
+            </motion.div>
+          ) : (
+            <div className="flex-1 flex flex-col items-center justify-center p-6 rounded-2xl border border-dashed border-black/10 bg-black/[0.02] text-center text-xs tracking-widest text-black/35 font-mono">
+              <span>NO FEATURED ITEMS</span>
+            </div>
+          )
+        ) : (
+          (category.products.length > 0 || promoMedia.length > 0) && (
+            <div className="px-4 pb-2 space-y-2.5">
+              <p className="text-[10px] font-medium tracking-[0.16em] uppercase text-zinc-400">
+                Featured in {category.label}
+              </p>
+              <motion.div
+                variants={mobileCards}
+                initial="hidden"
+                animate="show"
+                className={
+                  category.products.length + promoMedia.length === 1
+                    ? "grid grid-cols-1"
+                    : "grid grid-cols-2 gap-3"
+                }
+              >
+                {category.products.map((p) => (
+                  <motion.div key={p.id} variants={mobileCard}>
+                    <MobileProductCard
+                      product={p}
+                      onNavigate={onNavigate}
+                      single={category.products.length + promoMedia.length === 1}
+                    />
+                  </motion.div>
+                ))}
+                {promoMedia.map((item) => (
+                  <motion.div key={item.id} variants={mobileCard}>
+                    <PromoMediaCard item={item} fallbackAlt={category.label} onNavigate={onNavigate} />
+                  </motion.div>
+                ))}
+              </motion.div>
+            </div>
+          )
+        )}
+
+        {category.links.length === 0 && category.products.length === 0 && promoMedia.length === 0 && !isDesktop && (
+          <p className="text-sm text-muted-foreground p-6">Nothing in this menu yet.</p>
+        )}
       </div>
     </div>
   );
