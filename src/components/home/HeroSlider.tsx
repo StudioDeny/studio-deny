@@ -37,6 +37,11 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
   const isMobile = useIsMobile();
 
   useEffect(() => {
+    // Compositor scroll on mobile lags behind rAF transforms, causing jitter.
+    if (isMobile) {
+      if (parallaxRef.current) parallaxRef.current.style.transform = "";
+      return;
+    }
     let raf = 0;
     const onScroll = () => {
       if (raf) return;
@@ -54,7 +59,7 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
       window.removeEventListener("scroll", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [isMobile]);
 
   useEffect(() => {
     if (data.length <= 1) return;
@@ -71,7 +76,7 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
 
   return (
     <section
-      className="dark-section relative w-full overflow-hidden min-h-[460px] h-[100dvh]"
+      className="dark-section relative w-full overflow-hidden min-h-[460px] h-[100svh]"
     >
       {/* Media layers — no dark filter, grain or placeholder over the photos.
           The old slide stays fully visible until the new one has faded in on
@@ -174,7 +179,7 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
                 {hasCta1 && (
                   <SiteLink
                     href={slide.cta_href}
-                    className="inline-flex items-center text-[10.5px] sm:text-[11px] font-medium tracking-[0.18em] uppercase text-white/95 hover:text-white pb-0.5 border-b border-white/50 hover:border-white transition-all duration-200"
+                    className="inline-flex items-center font-mono text-[10.5px] font-medium tracking-[0.18em] uppercase text-white/90 hover:text-white transition-colors duration-200"
                   >
                     <span>{slide.cta_label}</span>
                   </SiteLink>

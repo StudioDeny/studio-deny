@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-export function Newsletter() {
+export function Newsletter({ isDark = false }: { isDark?: boolean }) {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -16,22 +16,34 @@ export function Newsletter() {
         setEmail("");
         setBusy(false);
       }}
-      className="flex items-center border-b border-black/15 focus-within:border-zinc-950 transition-colors pb-1"
+      className={`flex items-center gap-2 border-b pb-1.5 transition-colors duration-500 ${
+        isDark
+          ? "border-white/20 focus-within:border-white"
+          : "border-black/15 focus-within:border-zinc-950"
+      }`}
     >
       <input
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="Email for early drop access"
-        className="flex-1 bg-transparent py-2 pr-2 outline-none text-xs text-zinc-950 placeholder:text-zinc-400"
+        className={`flex-1 min-w-0 bg-transparent py-1.5 outline-none text-xs transition-colors duration-500 ${
+          isDark
+            ? "text-white placeholder:text-zinc-500"
+            : "text-zinc-950 placeholder:text-zinc-400"
+        }`}
       />
       <button
         type="submit"
         disabled={busy}
         aria-label="Subscribe"
-        className="inline-flex items-center gap-1 text-[10.5px] font-medium tracking-[0.14em] uppercase text-zinc-950 hover:text-zinc-500 disabled:opacity-40 transition-colors shrink-0 py-1"
+        className={`inline-flex items-center justify-center rounded-full px-3.5 h-7 font-mono text-[10px] font-medium tracking-[0.14em] uppercase disabled:opacity-40 transition-colors duration-300 shrink-0 ${
+          isDark
+            ? "bg-white text-zinc-950 hover:bg-zinc-200"
+            : "bg-zinc-950 text-white hover:bg-zinc-800"
+        }`}
       >
-        <span>{busy ? "…" : "Join"}</span>
+        {busy ? "…" : "Join"}
       </button>
     </form>
   );

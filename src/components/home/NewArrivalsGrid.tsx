@@ -73,7 +73,7 @@ export function NewArrivalsGrid() {
           )}
           <SiteLink
             href={NEW_ARRIVALS_HREF}
-            className="text-xs font-medium tracking-[0.06em] text-zinc-700 hover:text-zinc-950 pb-0.5 border-b border-black/20 hover:border-zinc-950 transition-colors whitespace-nowrap"
+            className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-zinc-500 hover:text-zinc-950 transition-colors whitespace-nowrap"
           >
             {cfg.cta_label || "View all"}
           </SiteLink>

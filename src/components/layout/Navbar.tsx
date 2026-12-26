@@ -10,6 +10,7 @@ import { useWishlist } from "@/context/WishlistContext";
 import { getMegaMenu, type MegaMenuCategory } from "@/lib/megaMenu";
 import { MegaMenuPanel } from "@/components/layout/MegaMenuPanel";
 import { SearchOverlay } from "@/components/layout/SearchOverlay";
+import { VenomToggle } from "@/components/layout/VenomToggle";
 import { playTap } from "@/lib/sfx";
 
 export function Navbar() {
@@ -225,35 +226,17 @@ export function Navbar() {
               style={{ scaleX: smoothProgress }}
             />
           )}
-          {/* Mobile left spacer so centered logo stays dead-center */}
-          <div className="sm:hidden" aria-hidden="true" />
+          {/* Mobile left — Venom dark-mode toggle */}
+          <div className="flex sm:hidden items-center justify-start">
+            <VenomToggle />
+          </div>
 
           {/* Left — category nav (desktop only) */}
           <div className="hidden sm:flex items-center gap-2 lg:gap-3 font-body">
             <div className="relative z-[102] flex items-center gap-1 lg:gap-2 py-0.5">
-              {megaMenu.map((cat) => {
-                const isOpen = openDropdown === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onMouseEnter={() => handleMouseEnterTab(cat.id)}
-                    onClick={() => { playTap(); setOpenDropdown((d) => (d === cat.id ? null : cat.id)); }}
-                    className={`nav-tab-btn group relative px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-[13px] tracking-[-0.01em] transition-all duration-200 ${
-                      transparent
-                        ? "text-white/95 hover:bg-white/15 hover:text-white font-normal"
-                        : isOpen
-                          ? "bg-black/[0.06] text-zinc-950 font-medium"
-                          : "text-zinc-600 hover:bg-black/[0.04] hover:text-zinc-950 font-normal"
-                    }`}
-                  >
-                    <span className="capitalize">{cat.label}</span>
-                  </button>
-                );
-              })}
               <Link
                 to="/shop"
-                className={`px-3.5 py-1.5 rounded-full text-[13px] tracking-[-0.01em] font-normal transition-all duration-200 hidden lg:inline-flex ${
+                className={`px-3.5 py-1.5 rounded-full text-[13px] tracking-[-0.01em] font-normal transition-all duration-200 inline-flex ${
                   transparent
                     ? "text-white/95 hover:bg-white/15 hover:text-white"
                     : "text-zinc-600 hover:bg-black/[0.04] hover:text-zinc-950"
@@ -277,7 +260,7 @@ export function Navbar() {
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }
             }}
-            className="hover:opacity-80 transition-opacity justify-self-center"
+            className="hover:opacity-80 transition-opacity justify-self-center sm:absolute sm:left-1/2 sm:-translate-x-1/2"
             // HeroLogo flies into this slot on the home page and measures it.
             data-nav-logo
           >
@@ -328,7 +311,8 @@ export function Navbar() {
           </div>
 
           {/* Right — icons (desktop) */}
-          <div className="hidden sm:flex items-center justify-end gap-4 lg:gap-5">
+          <div className="hidden sm:flex sm:col-start-3 items-center justify-end gap-4 lg:gap-5">
+            <VenomToggle />
             <motion.button
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}

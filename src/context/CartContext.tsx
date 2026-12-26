@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState, useCallback, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
 import { playSuccess } from "@/lib/sfx";
+import { toast } from "sonner";
+import { launchVenomGrab } from "@/components/layout/VenomGrabOverlay";
 import { useAuth } from "@/context/AuthContext";
 import { getStoredProduct, type Product } from "@/lib/productsStore";
 
@@ -25,7 +27,9 @@ type CartCtx = {
   subtotal: number;
 };
 
-const Ctx = createContext<CartCtx | null>(null);
+const Ctx: ReturnType<typeof createContext<CartCtx | null>> =
+  ((globalThis as unknown as { __sdCartCtx?: ReturnType<typeof createContext<CartCtx | null>> }).__sdCartCtx ??=
+    createContext<CartCtx | null>(null));
 const itemKey = (slug: string, size: string) => `${slug}|${size}`;
 
 // Only logged-in users get their cart persisted to Supabase (carts/cart_items
@@ -105,23 +109,30 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [user?.id]);
 
   const add = useCallback((product: Product, size: string, qty = 1, variantId?: string, stock?: number) => {
-    let finalQty = qty;
-    setItems((prev) => {
-      const i = prev.findIndex((x) => x.product.slug === product.slug && x.size === size);
-      if (i >= 0) {
-        const next = [...prev];
-        const cap = stock ?? next[i].stock;
-        const wantedQty = next[i].qty + qty;
-        finalQty = cap != null ? Math.min(wantedQty, cap) : wantedQty;
-        next[i] = { ...next[i], qty: finalQty, stock: cap };
-        return next;
-      }
-      finalQty = stock != null ? Math.min(qty, stock) : qty;
-      return [...prev, { product, size, qty: finalQty, variantId, stock }];
+    const commitAdd = () => {
+      let finalQty = qty;
+      setItems((prev) => {
+        const i = prev.findIndex((x) => x.product.slug === product.slug && x.size === size);
+        if (i >= 0) {
+          const next = [...prev];
+          const cap = stock ?? next[i].stock;
+          const wantedQty = next[i].qty + qty;
+          finalQty = cap != null ? Math.min(wantedQty, cap) : wantedQty;
+          next[i] = { ...next[i], qty: finalQty, stock: cap };
+          return next;
+        }
+        finalQty = stock != null ? Math.min(qty, stock) : qty;
+        return [...prev, { product, size, qty: finalQty, variantId, stock }];
+      });
+      playSuccess();
+      toast.success("Added to bag", { description: `${product.name}${size ? ` · ${size}` : ""}` });
+      if (user && hydratedForRef.current === user.id && variantId) persistUpsertItem(user.id, variantId, finalQty);
+    };
+
+    launchVenomGrab({
+      imgUrl: product.image ?? "",
+      onAbsorb: commitAdd,
     });
-    playSuccess();
-    setOpen(true);
-    if (user && hydratedForRef.current === user.id && variantId) persistUpsertItem(user.id, variantId, finalQty);
   }, [user]);
 
   const remove = useCallback((slug: string, size: string) => {

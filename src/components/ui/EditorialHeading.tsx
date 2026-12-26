@@ -27,36 +27,44 @@ export function EditorialHeading({
   className = "",
   style,
   delay = 0,
-  wordStagger = false,
+  wordStagger = true,
 }: EditorialHeadingProps) {
   const shouldReduceMotion = useReducedMotion();
-  const Tag = as;
+  const MotionTag = motion[as];
 
   if (wordStagger && typeof children === "string" && children.trim() !== "") {
     const words = children.split(" ");
 
     return (
-      <Tag className={className} style={style}>
+      <MotionTag
+        className={className}
+        style={style}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: "some" }}
+      >
         {words.map((word, idx) => (
-          <span key={`${word}-${idx}`} className="inline-block overflow-hidden py-2 px-2 -mx-2 mr-[0.25em] align-top">
+          <span key={`${word}-${idx}`} className="inline-block overflow-hidden py-1 px-1 -mx-1 mr-[0.22em] align-top">
             <motion.span
-              key={`${word}-${idx}`}
-              className="inline-block pr-[0.05em]"
-              initial={{ opacity: 0, y: shouldReduceMotion ? "0%" : "120%" }}
-              whileInView={{ opacity: 1, y: "0%" }}
-              animate={{ opacity: 1, y: "0%" }}
-              transition={{
-                duration: 0.7,
-                ease: STRONG_EASE,
-                delay: delay + idx * 0.06,
+              className="inline-block pr-[0.04em]"
+              variants={{
+                hidden: { opacity: 0, y: shouldReduceMotion ? "0%" : "115%" },
+                visible: {
+                  opacity: 1,
+                  y: "0%",
+                  transition: {
+                    duration: 0.72,
+                    ease: STRONG_EASE,
+                    delay: delay + idx * 0.055,
+                  },
+                },
               }}
-              viewport={{ amount: 0.1 }}
             >
               {word}
             </motion.span>
           </span>
         ))}
-      </Tag>
+      </MotionTag>
     );
   }
 
@@ -64,45 +72,62 @@ export function EditorialHeading({
     const lines = children.split("\n");
 
     return (
-      <Tag className={className} style={style}>
+      <MotionTag
+        className={className}
+        style={style}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: "some" }}
+      >
         {lines.map((line, lineIdx) => (
-          <span key={`${line}-${lineIdx}`} className="block overflow-hidden py-2 px-2 -mx-2">
+          <span key={`${line}-${lineIdx}`} className="block overflow-hidden py-1 px-1 -mx-1">
             <motion.span
-              key={`${line}-${lineIdx}`}
-              className="block pr-[0.05em]"
-              initial={{ opacity: 0, y: shouldReduceMotion ? "0%" : "115%" }}
-              whileInView={{ opacity: 1, y: "0%" }}
-              animate={{ opacity: 1, y: "0%" }}
-              transition={{
-                duration: 0.85,
-                ease: STRONG_EASE,
-                delay: delay + lineIdx * 0.1,
+              className="block pr-[0.04em]"
+              variants={{
+                hidden: { opacity: 0, y: shouldReduceMotion ? "0%" : "115%" },
+                visible: {
+                  opacity: 1,
+                  y: "0%",
+                  transition: {
+                    duration: 0.75,
+                    ease: STRONG_EASE,
+                    delay: delay + lineIdx * 0.08,
+                  },
+                },
               }}
-              viewport={{ amount: 0.1 }}
             >
               {line}
             </motion.span>
           </span>
         ))}
-      </Tag>
+      </MotionTag>
     );
   }
 
   return (
-    <Tag className={className} style={style}>
-      <span className="block overflow-hidden py-2 px-2 -mx-2">
+    <MotionTag
+      className={className}
+      style={style}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: "some" }}
+    >
+      <span className="block overflow-hidden py-1 px-1 -mx-1">
         <motion.span
-          className="block pr-[0.05em]"
-          initial={{ opacity: 0, y: shouldReduceMotion ? "0%" : "115%" }}
-          whileInView={{ opacity: 1, y: "0%" }}
-          animate={{ opacity: 1, y: "0%" }}
-          transition={{ duration: 0.85, ease: STRONG_EASE, delay }}
-          viewport={{ amount: 0.1 }}
+          className="block pr-[0.04em]"
+          variants={{
+            hidden: { opacity: 0, y: shouldReduceMotion ? "0%" : "115%" },
+            visible: {
+              opacity: 1,
+              y: "0%",
+              transition: { duration: 0.75, ease: STRONG_EASE, delay },
+            },
+          }}
         >
           {children}
         </motion.span>
       </span>
-    </Tag>
+    </MotionTag>
   );
 }
 

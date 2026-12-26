@@ -41,7 +41,7 @@ export function GenderSplit() {
 
         <SiteLink
           href="/shop"
-          className="text-xs font-medium tracking-[0.06em] text-zinc-700 hover:text-zinc-950 pb-0.5 border-b border-black/20 hover:border-zinc-950 transition-colors whitespace-nowrap"
+          className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-zinc-500 hover:text-zinc-950 transition-colors whitespace-nowrap"
         >
           Explore all
         </SiteLink>
@@ -98,7 +98,7 @@ export function GenderSplit() {
                   <h3 className="font-display text-lg font-medium tracking-[-0.02em] leading-none text-white capitalize">
                     {card.label}
                   </h3>
-                  <span className="text-[11px] font-medium tracking-[0.06em] text-white/85 pb-0.5 border-b border-white/40">
+                  <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white/85">
                     {cfg.explore_label ?? "Shop"}
                   </span>
                 </div>
@@ -109,7 +109,7 @@ export function GenderSplit() {
       </div>
 
       {/* Desktop: Interactive Expanding Editorial Panels */}
-      <div className="hidden md:flex gap-3 h-[64dvh] min-h-[440px] max-h-[640px]">
+      <div className="hidden md:flex gap-3 h-[64svh] min-h-[440px] max-h-[640px]">
         {cfg.cards.map((card, idx) => {
           const isExpanded = idx === activeDesktopIdx;
           return (
@@ -155,7 +155,7 @@ export function GenderSplit() {
                     {card.label}
                   </h3>
                   <span
-                    className={`text-[11px] font-medium tracking-[0.06em] text-white pb-0.5 border-b border-white/50 transition-all duration-300 ${isExpanded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
+                    className={`font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-all duration-300 ${isExpanded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
                       }`}
                   >
                     {cfg.explore_label ?? "Shop"}

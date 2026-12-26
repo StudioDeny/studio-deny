@@ -3,14 +3,15 @@ import { skeletonStyle } from "@/lib/skeleton";
 import { useRef, useState, useEffect } from "react";
 import { Heart, ShoppingBag, CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { getVariantStock, type Product, type VariantStock } from "@/lib/productsStore";
-import { useCart, formatINR } from "@/context/CartContext";
+import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 
 import { useQuickAdd } from "@/context/QuickAddContext";
 import { responsiveImage } from "@/lib/image";
 import { useTouchHover } from "@/hooks/useTouchHover";
 import { playSlide } from "@/lib/sfx";
-import { shortBadgeLabel, shortProductName } from "@/lib/cardLabels";
+import { shortBadgeLabel } from "@/lib/cardLabels";
+import { ProductCardFooter } from "@/components/product/ProductCardFooter";
 
 export function ProductCard({
   product,
@@ -109,7 +110,7 @@ export function ProductCard({
       >
         {/* Image container */}
         <div
-          className="relative overflow-hidden rounded-md media-shimmer ring-1 ring-inset ring-black/[0.06]"
+          className="relative overflow-hidden rounded-xl media-shimmer ring-1 ring-inset ring-black/[0.06]"
           style={{ aspectRatio: "2/3" }}
         >
           {/* Desktop: crossfade between product photos with hover arrows */}
@@ -272,53 +273,7 @@ export function ProductCard({
           </div>
         </div>
 
-        {/* Studio Deny 2-column architectural footer: Name + Price on row 1, Category + Swatches on row 2 */}
-        <div className="mt-2.5 px-0.5 flex flex-col gap-1 min-w-0">
-          <div className="flex items-baseline justify-between gap-3">
-            <h3
-              title={product.name}
-              className="font-medium text-xs sm:text-[13px] leading-snug text-zinc-950 group-hover:text-zinc-600 transition-colors tracking-[-0.01em] truncate"
-            >
-              {shortProductName(product.name)}
-            </h3>
-
-            <div className="flex items-baseline gap-1.5 shrink-0 tabular-nums">
-              <span className="font-normal text-xs sm:text-[13px] text-zinc-700">{formatINR(product.price)}</span>
-              {hasDiscount && (
-                <span className="hidden sm:inline text-zinc-400 line-through text-[11px]">
-                  {formatINR(product.compareAt!)}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 min-h-[14px]">
-            <span className="hidden sm:inline text-[10px] tracking-[0.14em] uppercase text-zinc-400 truncate">
-              {product.category}
-            </span>
-            {product.colors && product.colors.length > 0 && (
-              <div className="flex items-center gap-1.5 shrink-0">
-                {product.colors.slice(0, 4).map((c) => (
-                  <span
-                    key={c.name}
-                    className="group/swatch relative inline-flex items-center justify-center"
-                  >
-                    <span
-                      className="size-2.5 rounded-full ring-1 ring-black/15 transition-transform duration-200 group-hover/swatch:scale-125"
-                      style={{ backgroundColor: c.hex }}
-                    />
-                    <span className="pointer-events-none absolute bottom-full mb-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-zinc-950/90 backdrop-blur-sm px-2 py-0.5 text-[9px] font-medium tracking-[0.08em] text-white opacity-0 translate-y-1 group-hover/swatch:opacity-100 group-hover/swatch:translate-y-0 transition-all duration-150 z-30">
-                      {c.name}
-                    </span>
-                  </span>
-                ))}
-                {product.colors.length > 4 && (
-                  <span className="text-[10px] text-zinc-400">+{product.colors.length - 4}</span>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
+        <ProductCardFooter product={product} />
       </Link>
     </div>
   );

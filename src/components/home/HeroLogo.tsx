@@ -134,7 +134,8 @@ export function HeroLogo({ hasHero }: { hasHero: boolean | undefined }) {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      if (!naturalW) {
+      const logoText = el.firstElementChild as HTMLElement | null;
+      if (!naturalW || (logoText && logoText.offsetWidth !== naturalW)) {
         measure();
         if (!naturalW) return;
       }
@@ -200,11 +201,21 @@ export function HeroLogo({ hasHero }: { hasHero: boolean | undefined }) {
       schedule();
     };
 
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
+    if (ro) {
+      if (el.firstElementChild) ro.observe(el.firstElementChild);
+      const navLogoEl = document.querySelector("[data-nav-logo] .brand-logo");
+      if (navLogoEl) ro.observe(navLogoEl);
+    }
+    document.fonts?.addEventListener?.("loadingdone", onResize);
+
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
       cancelAnimationFrame(frame);
+      ro?.disconnect();
+      document.fonts?.removeEventListener?.("loadingdone", onResize);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", onResize);
     };

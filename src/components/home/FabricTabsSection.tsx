@@ -36,7 +36,7 @@ export function FabricTabsSection() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
           {/* ════════ SILKY LUXURY IMAGE CROSSFADE STAGE (NO BLANK FLASHING) ════════ */}
-          <div className="dark-section order-1 lg:col-span-6 w-full relative h-[46dvh] sm:h-[58dvh] lg:h-[68dvh] max-h-[680px] overflow-hidden border border-border bg-[#0D0D0D] shadow-2xl group rounded-2xl">
+          <div className="dark-section order-1 lg:col-span-6 w-full relative h-[46svh] sm:h-[58svh] lg:h-[68svh] max-h-[680px] overflow-hidden border border-border bg-[#0D0D0D] shadow-2xl group rounded-2xl">
             {fabricTabs.map((fabric, idx) => {
               const isActive = fabric.id === activeFabric.id;
               return (

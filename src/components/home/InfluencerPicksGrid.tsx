@@ -342,7 +342,7 @@ export function InfluencerPicksGrid() {
         </div>
         <Link
           to="/shop"
-          className="text-xs font-medium tracking-[0.06em] text-zinc-700 hover:text-zinc-950 transition-colors whitespace-nowrap pb-1 border-b border-black/20 hover:border-zinc-950"
+          className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-zinc-500 hover:text-zinc-950 transition-colors whitespace-nowrap"
         >
           {cfg.explore_label ?? "View all"}
         </Link>

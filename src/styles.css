@@ -1,14 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Metal+Mania&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @import "tailwindcss";
 @source "../src";
 @import "tw-animate-css";
 
 @theme inline {
-  --font-logo: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
-  --font-display: 'Archivo', -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+  --font-logo: var(--font-display);
+  --font-display: 'Bebas Neue', 'Helvetica Neue', system-ui, sans-serif;
   --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif;
-  --font-mono: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif;
 
   --color-background: var(--background);
@@ -89,7 +89,7 @@
   h5,
   h6 {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: -0.02em;
   }
 
@@ -182,34 +182,42 @@
   .type-h1 {
     font-family: var(--font-display);
     font-size: clamp(2rem, 4.5vw, 3.25rem);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.08;
-    letter-spacing: -0.025em;
+    letter-spacing: 0em;
   }
 
   /* The one heading style for every storefront section title and page title. */
   .type-h2 {
     font-family: var(--font-display);
-    font-size: clamp(1.25rem, 2vw, 1.75rem);
-    font-weight: 600;
-    line-height: 1.12;
-    letter-spacing: -0.03em;
+    font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: 0em;
     text-wrap: balance;
     padding-block: 0.05em;
+  }
+
+  .type-h2,
+  .type-h2 span {
+    background: linear-gradient(180deg, #090A0C 28%, #4A4E57 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
   .type-h3 {
     font-family: var(--font-display);
     font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.15;
-    letter-spacing: -0.02em;
+    letter-spacing: 0em;
   }
 
   .text-display {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    letter-spacing: 0em;
   }
 
   .text-mono {
@@ -323,9 +331,9 @@
      with the label clip-swapping so text stays legible through the sweep. */
   /* Studio Deny logo: minimal wordmark matching the display typography system. */
   .brand-logo-type {
-    font-family: var(--font-logo);
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0em;
     line-height: 1;
     white-space: nowrap;
   }
@@ -334,9 +342,9 @@
      wherever it sits — black in the navbar, white on the preloader and over
      the hero. */
   .brand-logo {
-    font-family: var(--font-logo);
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0em;
     line-height: 1;
     white-space: nowrap;
     display: inline-block;
@@ -906,4 +914,242 @@ body:has([data-overlay]) .hero-logo {
   background: linear-gradient(90deg, #D8DADC 25%, #E4E5E7 50%, #D8DADC 75%);
   background-size: 200% 100%;
   animation: media-shimmer 1.8s ease-in-out infinite;
+}
+
+/* Lightweight background transition only on top-level containers (keeps 60 FPS) */
+body,
+.bg-background {
+  transition: background-color 0.5s ease;
+}
+
+/* Venom dark mode — Symbiote Pitch Black (#070708) + Metal Mania headings + Space Grotesk body */
+:root[data-theme="venom"] {
+  color-scheme: dark;
+  --font-logo: 'Metal Mania', 'Archivo', system-ui, sans-serif;
+  --font-display: 'Metal Mania', 'Archivo', system-ui, sans-serif;
+  --font-body: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --background: #070708;
+  --foreground: #F5F5F7;
+  --surface: #111114;
+  --primary: #F5F5F7;
+  --primary-foreground: #070708;
+  --secondary: #18181C;
+  --secondary-foreground: #F5F5F7;
+  --muted: #1F1F24;
+  --muted-foreground: #9A9AA3;
+  --border: rgba(255, 255, 255, 0.1);
+  --accent: #F5F5F7;
+  --accent-foreground: #070708;
+}
+
+:root[data-theme="venom"] .type-h2 {
+  font-size: clamp(1.4rem, 2.3vw, 2rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45));
+}
+
+:root[data-theme="venom"] .brand-logo,
+:root[data-theme="venom"] .brand-logo-type {
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+:root[data-theme="venom"] .type-h2,
+:root[data-theme="venom"] .type-h2 span {
+  background: linear-gradient(180deg, #FFFFFF 30%, #9A9AA3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+:root[data-theme="venom"] body,
+:root[data-theme="venom"] .bg-background {
+  background-color: #070708 !important;
+  background-image: none !important;
+  color: #F5F5F7;
+}
+
+/* Primary & secondary text across all sections, menus, cards & drawers */
+:root[data-theme="venom"] .text-zinc-950,
+:root[data-theme="venom"] .text-zinc-900,
+:root[data-theme="venom"] .text-zinc-800,
+:root[data-theme="venom"] .text-neutral-900,
+:root[data-theme="venom"] .text-black {
+  color: #F5F5F7 !important;
+}
+
+:root[data-theme="venom"] .text-zinc-700,
+:root[data-theme="venom"] .text-zinc-600,
+:root[data-theme="venom"] .text-neutral-700,
+:root[data-theme="venom"] .text-neutral-600,
+:root[data-theme="venom"] .text-black\/60,
+:root[data-theme="venom"] .text-black\/55,
+:root[data-theme="venom"] .text-black\/50 {
+  color: #B8B8C2 !important;
+}
+
+:root[data-theme="venom"] .text-zinc-500,
+:root[data-theme="venom"] .text-zinc-400,
+:root[data-theme="venom"] .text-neutral-500,
+:root[data-theme="venom"] .text-neutral-400,
+:root[data-theme="venom"] .text-\[\#52545A\],
+:root[data-theme="venom"] .text-black\/45,
+:root[data-theme="venom"] .text-black\/40,
+:root[data-theme="venom"] .text-black\/35,
+:root[data-theme="venom"] .text-black\/30 {
+  color: #84848F !important;
+}
+
+/* Frosted glass & translucent light overlays (Navbar, MegaMenu, Search, CartDrawer footer, Panels) */
+:root[data-theme="venom"] .bg-white\/95,
+:root[data-theme="venom"] .bg-white\/92,
+:root[data-theme="venom"] .bg-white\/90,
+:root[data-theme="venom"] .bg-white\/88,
+:root[data-theme="venom"] .bg-white\/85,
+:root[data-theme="venom"] .bg-white\/80,
+:root[data-theme="venom"] .bg-white\/75,
+:root[data-theme="venom"] .bg-white\/70,
+:root[data-theme="venom"] .bg-white\/60,
+:root[data-theme="venom"] .bg-white\/55,
+:root[data-theme="venom"] .bg-white\/50,
+:root[data-theme="venom"] .bg-white\/45,
+:root[data-theme="venom"] .bg-white\/40,
+:root[data-theme="venom"] .bg-white\/35,
+:root[data-theme="venom"] .bg-white\/30,
+:root[data-theme="venom"] .bg-\[\#F3F4F6\]\/85,
+:root[data-theme="venom"] .bg-\[\#ECECEF\]\/95,
+:root[data-theme="venom"] .bg-\[\#FAFAFA\]\/60 {
+  background-color: rgba(24, 22, 19, 0.94) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 245, 0.05);
+}
+
+/* Light solid surfaces & cards -> elevated Warm Charcoal */
+:root[data-theme="venom"] .bg-\[\#EFEFF1\],
+:root[data-theme="venom"] .bg-\[\#EFEFF2\],
+:root[data-theme="venom"] .bg-\[\#EAEBEE\],
+:root[data-theme="venom"] .bg-\[\#F3F3F5\],
+:root[data-theme="venom"] .bg-\[\#F2F2F4\],
+:root[data-theme="venom"] .bg-\[\#DEDFE2\],
+:root[data-theme="venom"] .bg-\[\#D5D7DB\],
+:root[data-theme="venom"] .bg-\[\#D8DADF\],
+:root[data-theme="venom"] .bg-\[\#FAFAFB\],
+:root[data-theme="venom"] .bg-neutral-50,
+:root[data-theme="venom"] .bg-neutral-100,
+:root[data-theme="venom"] .bg-zinc-200 {
+  background-color: #1E1C19 !important;
+}
+
+:root[data-theme="venom"] .bg-white {
+  background-color: #211F1C !important;
+}
+
+/* Subtle light tint fills -> subtle silver glass tints */
+:root[data-theme="venom"] .bg-black\/\[0\.04\],
+:root[data-theme="venom"] .bg-black\/\[0\.045\],
+:root[data-theme="venom"] .bg-black\/\[0\.03\],
+:root[data-theme="venom"] .bg-black\/\[0\.025\],
+:root[data-theme="venom"] .bg-black\/5,
+:root[data-theme="venom"] .bg-black\/8,
+:root[data-theme="venom"] .bg-black\/10 {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Dark CTA pills & active size buttons invert cleanly to high-contrast silver/white */
+:root[data-theme="venom"] .bg-zinc-950,
+:root[data-theme="venom"] .bg-zinc-950.text-white,
+:root[data-theme="venom"] button:has(> .bg-zinc-950) > span {
+  background-color: #F5F5F7 !important;
+  color: #030303 !important;
+}
+
+:root[data-theme="venom"] button:has(> .bg-zinc-950) > span.relative {
+  background-color: transparent !important;
+  color: #030303 !important;
+}
+
+:root[data-theme="venom"] .bg-zinc-950:hover {
+  background-color: #D8D8DF !important;
+}
+
+/* Borders, dividers & focus rings */
+:root[data-theme="venom"] .border-white\/75,
+:root[data-theme="venom"] .border-white\/60,
+:root[data-theme="venom"] .border-white\/50,
+:root[data-theme="venom"] .border-black\/\[0\.05\],
+:root[data-theme="venom"] .border-black\/\[0\.06\],
+:root[data-theme="venom"] .border-black\/\[0\.07\],
+:root[data-theme="venom"] .border-black\/\[0\.08\],
+:root[data-theme="venom"] .border-black\/5,
+:root[data-theme="venom"] .border-black\/6,
+:root[data-theme="venom"] .border-black\/8,
+:root[data-theme="venom"] .border-black\/10,
+:root[data-theme="venom"] .border-black\/12,
+:root[data-theme="venom"] .border-black\/15,
+:root[data-theme="venom"] .border-black\/20,
+:root[data-theme="venom"] .border-black\/25,
+:root[data-theme="venom"] .border-neutral-200,
+:root[data-theme="venom"] .divide-black\/\[0\.06\] > :not(:last-child),
+:root[data-theme="venom"] .divide-black\/6 > :not(:last-child),
+:root[data-theme="venom"] .divide-black\/8 > :not(:last-child) {
+  border-color: rgba(255, 255, 255, 0.11) !important;
+}
+
+:root[data-theme="venom"] .ring-black\/\[0\.06\],
+:root[data-theme="venom"] .ring-black\/\[0\.08\],
+:root[data-theme="venom"] .ring-black\/10,
+:root[data-theme="venom"] .ring-black\/15 {
+  --tw-ring-color: rgba(255, 255, 255, 0.11) !important;
+}
+
+:root[data-theme="venom"] .border-zinc-950,
+:root[data-theme="venom"] .ring-zinc-950 {
+  border-color: #F5F5F7 !important;
+  --tw-ring-color: #F5F5F7 !important;
+}
+
+/* Marquee gradient fades */
+:root[data-theme="venom"] .from-\[\#F2F2F4\] {
+  --tw-gradient-from: #1F2025 var(--tw-gradient-from-position) !important;
+}
+
+:root[data-theme="venom"] .media-shimmer {
+  background: linear-gradient(90deg, #1F2025 25%, #2A2C32 50%, #1F2025 75%);
+  background-size: 200% 100%;
+}
+
+:root[data-theme="venom"] .cta-primary {
+  --cta-bg: #F4F4F6;
+  --cta-fg: #16171A;
+  --cta-border: #F4F4F6;
+  --cta-sweep: #D6D8DE;
+  --cta-sweep-fg: #16171A;
+  --cta-glow: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme="venom"] .cta-secondary {
+  --cta-bg: transparent;
+  --cta-fg: #F4F4F6;
+  --cta-border: rgba(255, 255, 255, 0.32);
+  --cta-sweep: #F4F4F6;
+  --cta-sweep-fg: #16171A;
+}
+
+:root[data-theme="venom"] footer,
+:root[data-theme="venom"] footer.bg-white {
+  background-color: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+:root[data-theme="venom"] footer[data-hovered="true"] .text-zinc-950 {
+  color: #09090B !important;
+}
+:root[data-theme="venom"] footer[data-hovered="true"] .text-zinc-700,
+:root[data-theme="venom"] footer[data-hovered="true"] .text-zinc-600 {
+  color: #3F3F46 !important;
+}
+:root[data-theme="venom"] footer[data-hovered="true"] .text-zinc-500,
+:root[data-theme="venom"] footer[data-hovered="true"] .text-zinc-400 {
+  color: #71717A !important;
 }

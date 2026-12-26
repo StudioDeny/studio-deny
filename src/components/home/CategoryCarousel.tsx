@@ -49,7 +49,7 @@ export function CategoryCarousel() {
   const go = (dir: -1 | 1) => setActive((a) => (a + dir + cfg.slides.length) % cfg.slides.length);
 
   return (
-    <section className="dark-section relative w-full h-[60dvh] sm:h-[68dvh] min-h-[420px] max-h-[680px] overflow-hidden bg-background">
+    <section className="dark-section relative w-full h-[60svh] sm:h-[68svh] min-h-[420px] max-h-[680px] overflow-hidden bg-background">
       <AnimatePresence mode="sync">
         <motion.div
           key={active}
@@ -99,7 +99,7 @@ export function CategoryCarousel() {
         >
           <SiteLink
             href={slide.href}
-            className="inline-flex items-center text-[10.5px] sm:text-[11px] font-medium tracking-[0.18em] uppercase text-white/95 hover:text-white pb-0.5 border-b border-white/55 hover:border-white transition-all duration-200"
+            className="inline-flex items-center font-mono text-[10.5px] font-medium tracking-[0.18em] uppercase text-white/90 hover:text-white transition-colors duration-200"
           >
             {slide.cta_label || "SHOP COLLECTION"}
           </SiteLink>

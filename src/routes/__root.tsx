@@ -48,6 +48,8 @@ import { seedIfEmpty } from "@/lib/seed";
 
 import { SmoothScroll } from "@/components/common/SmoothScroll";
 import { SignupPopup } from "@/components/signup/SignupPopup";
+import { VenomThemeProvider } from "@/context/VenomThemeContext";
+import { VenomGrabOverlay } from "@/components/layout/VenomGrabOverlay";
 
 function RootContent() {
   const topBarRef = useRef<HTMLDivElement>(null);
@@ -95,24 +97,22 @@ function RootContent() {
                 <Footer />
                 <CartDrawer />
                 <SignupPopup />
+                <VenomGrabOverlay />
               </>
             )}
           </QuickAddProvider>
           <Toaster
             theme="system"
-            position="top-right"
+            position="bottom-right"
+            offset={20}
             toastOptions={{
               classNames: {
-                toast: "!rounded-none !border !border-border !bg-background !text-foreground !shadow-xl !font-body",
-                title: "!text-foreground !text-xs !tracking-[0.15em] !uppercase !font-bold",
-                description: "!text-muted-foreground !text-xs !tracking-wide",
-                actionButton: "!rounded-full !bg-foreground !text-background !text-xs !tracking-widest !uppercase",
-                cancelButton: "!rounded-full !bg-surface !text-muted-foreground !text-xs !tracking-widest !uppercase",
-                closeButton: "!rounded-none !border-border !text-muted-foreground hover:!text-foreground",
-                success: "!border-l-4 !border-l-emerald-500",
-                error: "!border-l-4 !border-l-red-500",
-                warning: "!border-l-4 !border-l-amber-500",
-                info: "!border-l-4 !border-l-blue-500",
+                toast: "!rounded-2xl !border !border-black/[0.08] !bg-white/90 !backdrop-blur-xl !text-zinc-950 !shadow-[0_12px_36px_-8px_rgba(0,0,0,0.16)] !px-4 !py-3 !font-body",
+                title: "!text-zinc-950 !text-xs !font-medium !tracking-[-0.01em]",
+                description: "!text-zinc-500 !text-[11px] !tracking-normal",
+                actionButton: "!rounded-full !bg-zinc-950 !text-white !text-[10.5px] !font-medium !tracking-[0.08em] !uppercase !px-3.5",
+                cancelButton: "!rounded-full !bg-black/5 !text-zinc-600 !text-[10.5px] !font-medium !tracking-[0.08em] !uppercase",
+                closeButton: "!rounded-full !border-black/10 !text-zinc-500 hover:!text-zinc-950",
               },
             }}
           />
@@ -132,8 +132,10 @@ function RootComponent() {
   // STORE — the preloader started over and glitched against the home logo,
   // which already knew it had finished.
   return (
-    <SmoothScroll>
-      <RootContent />
-    </SmoothScroll>
+    <VenomThemeProvider>
+      <SmoothScroll>
+        <RootContent />
+      </SmoothScroll>
+    </VenomThemeProvider>
   );
 }
