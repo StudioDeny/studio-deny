@@ -74,6 +74,7 @@ function findSourceImageRect(): { x: number; y: number; w: number; h: number } |
 export function launchVenomGrab(args: LaunchArgs) {
   if (
     typeof window === "undefined" ||
+    document.documentElement.dataset.venomHidden === "true" ||
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
     listeners.size === 0
   ) {

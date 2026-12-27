@@ -110,7 +110,7 @@ export function ProductCard({
       >
         {/* Image container */}
         <div
-          className="relative overflow-hidden rounded-xl media-shimmer ring-1 ring-inset ring-black/[0.06]"
+          className="relative overflow-hidden rounded-lg media-shimmer ring-1 ring-inset ring-foreground/[0.08]"
           style={{ aspectRatio: "2/3" }}
         >
           {/* Desktop: crossfade between product photos with hover arrows */}
@@ -194,34 +194,6 @@ export function ProductCard({
                 />
               ))}
             </div>
-          )}
-
-          {/* Badges / Tags — white heading-font text with crisp black outline */}
-          {(topLeftBadge || product.isBestSeller || tag) && (
-            <div className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1">
-              {tag && (
-                <span className="card-badge-text uppercase text-[13px] sm:text-sm">
-                  {shortBadgeLabel(tag)}
-                </span>
-              )}
-              {product.isBestSeller && (
-                <span className="card-badge-text uppercase text-[13px] sm:text-sm">
-                  TOP
-                </span>
-              )}
-              {topLeftBadge && (
-                <span className="card-badge-text uppercase text-[13px] sm:text-sm">
-                  {shortBadgeLabel(topLeftBadge)}
-                </span>
-              )}
-            </div>
-          )}
-
-          {/* Dynamic discount badge — bottom-left */}
-          {showPctBadge && (
-            <span className="card-badge-text pointer-events-none absolute bottom-3 left-3 text-[13px] sm:text-sm">
-              -{discountPct}%
-            </span>
           )}
 
           {/* Wishlist — plain heart, no box */}

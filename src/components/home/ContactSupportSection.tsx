@@ -146,12 +146,12 @@ export function ContactSupportSection() {
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group block rounded-2xl bg-[#F3F4F6]/85 hover:bg-white ring-1 ring-inset ring-black/[0.06] p-5 sm:p-6 transition-colors duration-250"
+                    className="group block rounded-lg bg-foreground/[0.025] hover:bg-foreground/[0.045] ring-1 ring-inset ring-foreground/[0.08] p-5 sm:p-6 transition-colors duration-250"
                   >
                     {inner}
                   </a>
                 ) : (
-                  <div className="group rounded-2xl bg-[#F3F4F6]/85 ring-1 ring-inset ring-black/[0.06] p-5 sm:p-6">
+                  <div className="group rounded-lg bg-foreground/[0.025] ring-1 ring-inset ring-foreground/[0.08] p-5 sm:p-6">
                     {inner}
                   </div>
                 )}

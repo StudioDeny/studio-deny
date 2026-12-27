@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Metal+Mania&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Metal+Mania&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @import "tailwindcss";
 @source "../src";
@@ -6,7 +6,7 @@
 
 @theme inline {
   --font-logo: var(--font-display);
-  --font-display: 'Bebas Neue', 'Helvetica Neue', system-ui, sans-serif;
+  --font-display: 'Archivo', 'Helvetica Neue', 'Inter', system-ui, sans-serif;
   --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif;
@@ -89,8 +89,8 @@
   h5,
   h6 {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-weight: 800;
+    letter-spacing: -0.03em;
   }
 
   ::selection {
@@ -182,18 +182,18 @@
   .type-h1 {
     font-family: var(--font-display);
     font-size: clamp(2rem, 4.5vw, 3.25rem);
-    font-weight: 700;
-    line-height: 1.08;
-    letter-spacing: 0em;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
   }
 
   /* The one heading style for every storefront section title and page title. */
   .type-h2 {
     font-family: var(--font-display);
     font-size: clamp(1.35rem, 2.2vw, 1.9rem);
-    font-weight: 700;
-    line-height: 1.08;
-    letter-spacing: 0em;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
     text-wrap: balance;
     padding-block: 0.05em;
   }
@@ -209,15 +209,15 @@
   .type-h3 {
     font-family: var(--font-display);
     font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: 0em;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
   }
 
   .text-display {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: 0em;
+    font-weight: 800;
+    letter-spacing: -0.03em;
   }
 
   .text-mono {
@@ -332,8 +332,8 @@
   /* Studio Deny logo: minimal wordmark matching the display typography system. */
   .brand-logo-type {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: 0em;
+    font-weight: 800;
+    letter-spacing: -0.035em;
     line-height: 1;
     white-space: nowrap;
   }
@@ -343,8 +343,8 @@
      the hero. */
   .brand-logo {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: 0em;
+    font-weight: 800;
+    letter-spacing: -0.035em;
     line-height: 1;
     white-space: nowrap;
     display: inline-block;

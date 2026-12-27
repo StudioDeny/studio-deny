@@ -66,10 +66,12 @@ function SymbioteIcon({ active }: { active: boolean }) {
 }
 
 export function VenomToggle({ className = "" }: { className?: string }) {
-  const { isVenom, toggleVenom } = useVenomTheme();
+  const { isVenom, venomHidden, toggleVenom } = useVenomTheme();
   const [muted, setMuted] = useState(() => isVenomMuted());
   const [confirmOpen, setConfirmOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
+
+  if (venomHidden) return null;
 
   const toggleMute = () => {
     const next = !muted;

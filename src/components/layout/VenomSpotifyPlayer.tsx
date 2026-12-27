@@ -16,7 +16,7 @@ const SPOTIFY_LIGHT_EMBED =
  * uninterrupted when minimized to just the disc or scrolled into the footer.
  */
 export function VenomSpotifyPlayer() {
-  const { isVenom } = useVenomTheme();
+  const { isVenom, venomHidden } = useVenomTheme();
   const [expanded, setExpanded] = useState(false);
   const [inFooter, setInFooter] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -24,12 +24,14 @@ export function VenomSpotifyPlayer() {
   const isDraggingRef = useRef(false);
 
   useEffect(() => {
+    if (venomHidden) return;
     const onToggle = () => setExpanded((e) => !e);
     window.addEventListener("sd-toggle-spotify", onToggle);
     return () => window.removeEventListener("sd-toggle-spotify", onToggle);
-  }, []);
+  }, [venomHidden]);
 
   useEffect(() => {
+    if (venomHidden) return;
     const footer = document.querySelector("footer");
     if (!footer || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
@@ -41,7 +43,9 @@ export function VenomSpotifyPlayer() {
     );
     io.observe(footer);
     return () => io.disconnect();
-  }, []);
+  }, [venomHidden]);
+
+  if (venomHidden) return null;
 
   const showFloating = !inFooter || expanded;
   const trackTitle = isVenom ? "Venom — Eminem" : "Starboy — The Weeknd";

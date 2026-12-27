@@ -7,8 +7,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import { thumbImage } from "@/lib/image";
 import { listProducts, type Product } from "@/lib/productsStore";
 import { getMegaMenu, type MegaMenuCategory } from "@/lib/megaMenu";
-import { useVenomTheme } from "@/context/VenomThemeContext";
 import { SymbioteButton } from "@/components/ui/SymbioteButton";
+import { useVenomTheme } from "@/context/VenomThemeContext";
 import {
   playCartCloseRetract,
   playCartOpenBreath,
@@ -90,6 +90,7 @@ function VenomWatchingEyes({ count }: { count: number }) {
 
 export function CartDrawer() {
   const { isVenom } = useVenomTheme();
+  const { venomHidden } = useVenomTheme();
   const { isOpen, close, items, remove, setQty, subtotal } = useCart();
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
@@ -103,13 +104,17 @@ export function CartDrawer() {
 
   // Subtle creature breath on open, soft contraction on close
   useEffect(() => {
+    if (venomHidden) {
+      wasOpenRef.current = isOpen;
+      return;
+    }
     if (isOpen && !wasOpenRef.current) {
       playCartOpenBreath();
     } else if (!isOpen && wasOpenRef.current) {
       playCartCloseRetract();
     }
     wasOpenRef.current = isOpen;
-  }, [isOpen]);
+  }, [isOpen, venomHidden]);
 
   useEffect(() => {
     prevCountRef.current = totalCount;
@@ -217,9 +222,16 @@ export function CartDrawer() {
         <div className="relative z-10 flex-1 overflow-y-auto bg-transparent no-scrollbar">
           {items.length === 0 ? (
             <div className="p-6 space-y-8">
-              {/* Venom Watching Empty Void */}
+              {/* Empty bag state */}
               <div className="space-y-4">
-                <VenomWatchingEyes count={totalCount} />
+                {venomHidden ? (
+                  <div className="rounded-lg border border-black/8 bg-black/[0.02] p-6 text-center">
+                    <p className="text-sm font-medium text-zinc-950">Your bag is empty</p>
+                    <p className="mt-1 text-xs text-zinc-500">Explore our latest drops to add pieces.</p>
+                  </div>
+                ) : (
+                  <VenomWatchingEyes count={totalCount} />
+                )}
                 <Link
                   to="/shop"
                   onClick={close}

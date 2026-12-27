@@ -65,10 +65,12 @@ export function VinylDiscSvg({
  * Scales up smoothly as the visitor scrolls into the footer.
  */
 export function FooterCD({ isDarkSurface }: { isDarkSurface: boolean }) {
-  const { isVenom } = useVenomTheme();
+  const { isVenom, venomHidden } = useVenomTheme();
   const [spinning, setSpinning] = useState(true);
   const [hovered, setHovered] = useState(false);
   const reduceMotion = useReducedMotion();
+
+  if (venomHidden) return null;
 
   const handleClick = () => {
     playTap();

@@ -6,6 +6,7 @@ import type { BrandSettings, ThemeSettings, AppSettings } from "@/types/database
 import { toast } from "sonner";
 import { Plus, X } from "lucide-react";
 import { MediaField } from "@/components/admin/MediaField";
+import { useVenomTheme } from "@/context/VenomThemeContext";
 
 export const Route = createFileRoute("/admin/settings")({
   component: AdminSettings,
@@ -277,10 +278,34 @@ function BrandTab() {
    THEME TAB
 ───────────────────────────────────── */
 function ThemeTab() {
+  const { venomHidden, setVenomHidden } = useVenomTheme();
   const [data, setData] = useState<Partial<ThemeSettings>>({ accent_color: "#c8f135", animations_enabled: true });
   const [loading, setLoading] = useState(true);
   const [rowId, setRowId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const toggleHideVenom = async () => {
+    const next = !venomHidden;
+    setVenomHidden(next);
+    const { data: heroRow } = await supabase
+      .from("website_sections")
+      .select("id, config")
+      .eq("page_slug", "home")
+      .eq("section_type", "hero")
+      .maybeSingle();
+    if (heroRow) {
+      const nextCfg = { ...((heroRow.config as Record<string, unknown>) ?? {}), hide_venom_features: next };
+      const { error } = await supabase
+        .from("website_sections")
+        .update({ config: nextCfg })
+        .eq("id", heroRow.id);
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+    }
+    toast.success(next ? "Venom features hidden" : "Venom features enabled");
+  };
 
   useEffect(() => {
     supabase.from("theme_settings").select("*").limit(1).single().then(({ data: row }) => {
@@ -312,6 +337,33 @@ function ThemeTab() {
 
   return (
     <div className="space-y-6">
+      <section className="border border-border bg-surface p-6 flex items-start justify-between gap-6">
+        <div>
+          <div className="text-mono text-xs tracking-[0.25em] text-primary mb-1">
+            HIDE VENOM FEATURES · {venomHidden ? "ON" : "OFF"}
+          </div>
+          <p className="text-muted-foreground text-xs text-mono max-w-xl">
+            {venomHidden
+              ? "Switched on: hides the Venom navbar icon, dark takeover, floating Spotify/CD disc, cart eyes, and symbiote animations across the storefront."
+              : "Switched off: Venom mode toggle, Spotify/CD disc, cart guardian eyes, and symbiote animations are active on the storefront."}
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={venomHidden}
+          aria-label="Hide Venom features"
+          onClick={toggleHideVenom}
+          className={`relative shrink-0 h-7 w-12 rounded-full border transition-colors ${venomHidden ? "bg-foreground border-foreground" : "bg-background border-border"}`}
+        >
+          <span
+            className={`absolute top-1/2 -translate-y-1/2 size-5 rounded-full transition-all ${
+              venomHidden ? "left-[calc(100%-22px)] bg-background" : "left-0.5 bg-foreground/40"
+            }`}
+          />
+        </button>
+      </section>
+
       <section className="border border-border bg-surface p-6 space-y-4">
         <div className="text-mono text-xs tracking-[0.25em] text-primary">COLORS</div>
         <F label="ACCENT COLOR">

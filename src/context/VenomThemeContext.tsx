@@ -11,19 +11,25 @@ import { createPortal } from "react-dom";
 import { useLocation } from "@tanstack/react-router";
 import { useReducedMotion } from "framer-motion";
 import { playVenomConsume, playVenomRetreat } from "@/lib/venomAudio";
+import { supabase } from "@/lib/supabase";
 
 const STORAGE_KEY = "sd-theme";
+const HIDE_VENOM_KEY = "sd-hide-venom";
 
 type VenomThemeContextValue = {
   isVenom: boolean;
   isAnimating: boolean;
+  venomHidden: boolean;
+  setVenomHidden: (hidden: boolean) => void;
   toggleVenom: (originEl?: HTMLElement | null) => void;
 };
 
 const VenomThemeContext = createContext<VenomThemeContextValue>({
   isVenom: false,
   isAnimating: false,
-  toggleVenom: () => { },
+  venomHidden: true,
+  setVenomHidden: () => {},
+  toggleVenom: () => {},
 });
 
 export function useVenomTheme() {
@@ -180,23 +186,60 @@ export function VenomThemeProvider({ children }: { children: ReactNode }) {
   const [isVenom, setIsVenom] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [showTakeover, setShowTakeover] = useState(false);
+  const [venomHidden, setVenomHiddenState] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    const saved = localStorage.getItem(HIDE_VENOM_KEY);
+    return saved === null ? true : saved === "true";
+  });
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number>(0);
   const reduceMotion = useReducedMotion();
   void useLocation;
 
+  const setVenomHidden = useCallback((hidden: boolean) => {
+    setVenomHiddenState(hidden);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(HIDE_VENOM_KEY, String(hidden));
+      document.documentElement.dataset.venomHidden = String(hidden);
+    }
+    if (hidden) {
+      document.documentElement.removeAttribute("data-theme");
+      setIsVenom(false);
+      setShowTakeover(false);
+    }
+  }, []);
+
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY) === "venom";
-    if (saved) {
+    document.documentElement.dataset.venomHidden = String(venomHidden);
+    if (venomHidden) {
+      document.documentElement.removeAttribute("data-theme");
+      setIsVenom(false);
+    } else if (localStorage.getItem(STORAGE_KEY) === "venom") {
       document.documentElement.setAttribute("data-theme", "venom");
       setIsVenom(true);
     }
+  }, [venomHidden]);
+
+  // Sync admin's Hide Venom Features setting from Supabase website_sections (hero config)
+  useEffect(() => {
+    supabase
+      .from("website_sections")
+      .select("config")
+      .eq("page_slug", "home")
+      .eq("section_type", "hero")
+      .maybeSingle()
+      .then(({ data }) => {
+        const cfg = data?.config as { hide_venom_features?: boolean } | null | undefined;
+        if (typeof cfg?.hide_venom_features === "boolean") {
+          setVenomHidden(cfg.hide_venom_features);
+        }
+      });
     return () => {
       cancelAnimationFrame(rafRef.current);
       document.documentElement.style.overflow = "";
       document.body.style.transform = "";
     };
-  }, []);
+  }, [setVenomHidden]);
 
   const applyTheme = useCallback((dark: boolean) => {
     if (dark) {
@@ -363,7 +406,7 @@ export function VenomThemeProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <VenomThemeContext.Provider value={{ isVenom, isAnimating, toggleVenom }}>
+    <VenomThemeContext.Provider value={{ isVenom, isAnimating, venomHidden, setVenomHidden, toggleVenom }}>
       {children}
 
       {typeof document !== "undefined" &&

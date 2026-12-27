@@ -97,7 +97,7 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
               muted
               playsInline
               preload="metadata"
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 w-full h-full object-cover [filter:saturate(0.62)_contrast(1.09)_brightness(0.92)]"
             >
               <source src={mediaSrc} type="video/mp4" />
             </video>
@@ -107,24 +107,34 @@ export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
               alt=""
               aria-hidden
               fetchPriority={active === 0 ? "high" : "auto"}
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 w-full h-full object-cover [filter:saturate(0.62)_contrast(1.09)_brightness(0.92)]"
             />
           )}
         </motion.div>
       </AnimatePresence>
       </div>
 
-      {/* Slight black overlay for crisp contrast on bright video frames */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-[1] bg-black/30" />
-
-      {/* A soft, wide shading where the travelling logo rests (the hero's
-          centre), so white type stays legible on bright campaign photos.
-          Faint and elliptical on purpose — it reads as light falloff in the
-          photo, not as a dark filter over it. */}
+      {/* Editorial campaign grading: top/bottom scrim + edge vignette + subtle film grain */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-black/45 via-black/15 to-black/55"
+      />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-[1]"
-        style={{ background: "radial-gradient(ellipse 46% 30% at 50% 50%, rgba(0,0,0,0.32), rgba(0,0,0,0.12) 55%, transparent 80%)" }}
+        style={{
+          background:
+            "radial-gradient(ellipse 75% 68% at 50% 50%, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.12) 48%, rgba(0,0,0,0.44) 100%)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-[1] opacity-[0.06] mix-blend-overlay"
+        style={{
+          backgroundImage:
+            "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")",
+          backgroundSize: "128px 128px",
+        }}
       />
 
       {/* Text content is bottom-anchored (not vertically centered) — this keeps it

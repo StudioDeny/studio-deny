@@ -89,33 +89,29 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
     >
       {/* Photo area */}
       <div
-        className="relative aspect-[3/4] md:aspect-auto md:h-[486px] lg:h-[540px] shrink-0 overflow-hidden bg-[#EFEFF1] rounded-xl"
+        className="relative aspect-[3/4] md:aspect-auto md:h-[486px] lg:h-[540px] shrink-0 overflow-hidden bg-[#EFEFF1] rounded-lg"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
         {/* Product Photos Stack with Crossfade */}
         <div aria-hidden="true" className="absolute inset-0 media-shimmer" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-xl ring-1 ring-inset ring-black/[0.06]" />
-        {photos.map((src, i) => (
-          <img
-            key={src + i}
-            {...responsiveImage(src, { maxWidth: 828, sizes: "(min-width: 1024px) 380px, (min-width: 768px) 350px, (min-width: 640px) 310px, 260px" })}
-            style={skeletonStyle}
-            alt={i === 0 ? product.name : ""}
-            loading="lazy"
-            decoding="async"
-            className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-500 ease-out ${i === activePhotoIndex ? "opacity-100 scale-100 group-hover:scale-[1.03]" : "opacity-0 scale-105 pointer-events-none"
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-lg ring-1 ring-inset ring-foreground/[0.08]" />
+        {photos.map((src, i) => {
+          const shownIndex = photos.length > 1 && mouseHover && activePhotoIndex === 0 ? 1 : activePhotoIndex;
+          return (
+            <img
+              key={src + i}
+              {...responsiveImage(src, { maxWidth: 828, sizes: "(min-width: 1024px) 380px, (min-width: 768px) 350px, (min-width: 640px) 310px, 260px" })}
+              style={skeletonStyle}
+              alt={i === 0 ? product.name : ""}
+              loading="lazy"
+              decoding="async"
+              className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-500 ease-out ${
+                i === shownIndex ? "opacity-100 scale-100 group-hover:scale-[1.03]" : "opacity-0 scale-105 pointer-events-none"
               }`}
-          />
-        ))}
-
-        {product.tag && (
-          <span
-            className="card-badge-text pointer-events-none absolute top-3 left-3 z-10 uppercase text-[13px] sm:text-sm"
-          >
-            {shortBadgeLabel(product.tag)}
-          </span>
-        )}
+            />
+          );
+        })}
 
         {photos.length > 1 && (
           <>
