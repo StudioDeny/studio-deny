@@ -81,7 +81,7 @@ function SizeGuideContent({ onClose }: { onClose: () => void }) {
       <button
         type="button"
         onClick={onClose}
-        className="cta cta-primary rounded-full w-full py-3.5 bg-black text-white font-mono text-xs tracking-widest uppercase font-semibold mt-5 shrink-0"
+        className="cta cta-primary rounded-none w-full py-3.5 bg-black text-white font-mono text-xs tracking-widest uppercase font-semibold mt-5 shrink-0"
       >
         CLOSE
       </button>
@@ -103,15 +103,15 @@ function SizeGrid({
 }) {
   if (loading) {
     return (
-      <div className="flex gap-2 flex-wrap animate-pulse">
+      <div className="flex gap-1.5 flex-wrap animate-pulse">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="size-9 bg-black/8 rounded-full" />
+          <div key={i} className="h-9 w-10 bg-black/8 rounded-none" />
         ))}
       </div>
     );
   }
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-1.5">
       {options.map((opt) => {
         const isSel = selected === opt.size;
         return (
@@ -120,19 +120,19 @@ function SizeGrid({
             disabled={!opt.inStock}
             type="button"
             onClick={() => onSelect(opt.size)}
-            className={`relative h-9 min-w-9 px-2 rounded-full font-mono text-[11px] tracking-wider transition-colors duration-150 flex items-center justify-center ${
+            className={`relative h-9 min-w-10 px-3 rounded-none font-mono text-[11px] tracking-wider transition-colors duration-150 flex items-center justify-center cursor-pointer ${
               !opt.inStock
-                ? "text-black/30 line-through cursor-not-allowed border border-black/8 bg-neutral-50"
+                ? "text-black/30 line-through cursor-not-allowed border border-black/10 bg-neutral-50"
                 : isSel
                 ? "text-white font-semibold"
-                : "border border-black/12 bg-white text-zinc-800 hover:border-zinc-950 font-medium"
+                : "border border-black/15 bg-white text-black hover:border-black font-medium"
             }`}
           >
             {isSel && opt.inStock && (
               <motion.span
                 layoutId="quickadd-size-pill"
                 transition={{ type: "spring", stiffness: 520, damping: 38 }}
-                className="absolute inset-0 rounded-full bg-zinc-950 shadow-2xs"
+                className="absolute inset-0 rounded-none bg-black"
               />
             )}
             <span className="relative z-10">{opt.size}</span>
@@ -195,7 +195,7 @@ function MobileFloatingCard({
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: "100%", opacity: 0.7 }}
         transition={{ duration: 0.34, ease: CARD_EASE }}
-        className="relative z-10 w-full max-w-[460px] rounded-t-2xl rounded-b-none bg-white/95 backdrop-blur-2xl text-black border-t border-black/10 flex flex-row items-stretch overflow-hidden"
+        className="relative z-10 w-full max-w-[460px] rounded-none bg-white text-black border-t border-black/15 flex flex-row items-stretch overflow-hidden"
         style={{
           maxHeight: "82dvh",
           minHeight: 330,
@@ -228,7 +228,7 @@ function MobileFloatingCard({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="size-7 shrink-0 rounded-full flex items-center justify-center bg-black/[0.05] text-zinc-700 hover:bg-zinc-950 hover:text-white transition-colors"
+                className="size-7 shrink-0 rounded-none flex items-center justify-center border border-black/15 bg-white text-black hover:bg-black hover:text-white transition-colors"
               >
                 <X className="size-3.5" strokeWidth={2} />
               </button>
@@ -271,19 +271,19 @@ function MobileFloatingCard({
                         key={c.name}
                         title={c.name}
                         onClick={() => onSelectColor?.(c.name)}
-                        className="relative size-9 shrink-0 rounded-full flex items-center justify-center p-1"
+                        className="relative size-7 shrink-0 rounded-none flex items-center justify-center p-1 cursor-pointer"
                       >
                         {isSel ? (
                           <motion.span
                             layoutId="quickadd-color-ring"
                             transition={{ type: "spring", stiffness: 520, damping: 38 }}
-                            className="absolute inset-0 rounded-full border-2 border-zinc-950 shadow-2xs"
+                            className="absolute inset-0 rounded-none border-2 border-black"
                           />
                         ) : (
-                          <span className="absolute inset-0 rounded-full border border-black/15 hover:border-zinc-500 transition-colors" />
+                          <span className="absolute inset-0 rounded-none border border-black/15 hover:border-black/60 transition-colors" />
                         )}
                         <span
-                          className="relative z-10 w-full h-full block rounded-full border border-black/10"
+                          className="relative z-10 w-full h-full block rounded-none border border-black/10"
                           style={{ backgroundColor: c.hex }}
                         />
                       </button>
@@ -336,7 +336,9 @@ function MobileFloatingCard({
               type="button"
               disabled={!selectedSize || (activeOpt && !activeOpt.inStock) || addedSuccess}
               onClick={onAddToCart}
-              className={`cta w-full h-10 rounded-xl ${addedSuccess ? "cta-success" : "cta-primary"}`}
+              className={`w-full h-10 rounded-none font-mono text-[11px] font-medium tracking-[0.18em] uppercase flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-40 ${
+                addedSuccess ? "bg-red-600 text-white" : "bg-black text-white hover:bg-black/85"
+              }`}
             >
               {addedSuccess ? (
                 <>
@@ -423,8 +425,8 @@ function DesktopModal({
         initial={{ opacity: 0, scale: 0.97, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.97, y: 10 }}
-        transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] as const }}
-        className="relative w-full rounded-3xl bg-white text-black border border-black/10 overflow-hidden z-10 flex flex-row my-auto shadow-2xl"
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] as const }}
+        className="relative w-full rounded-none bg-white text-black border border-black/15 overflow-hidden z-10 flex flex-row my-auto"
         style={{ maxWidth: maxW, maxHeight: isTablet ? "82vh" : "88vh" }}
       >
         {/* Close */}
@@ -432,7 +434,7 @@ function DesktopModal({
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-3.5 right-3.5 z-30 size-8 rounded-full bg-black/5 hover:bg-zinc-950 hover:text-white flex items-center justify-center text-zinc-600 transition-colors"
+          className="absolute top-3.5 right-3.5 z-30 size-8 rounded-none border border-black/15 bg-white hover:bg-black hover:text-white flex items-center justify-center text-black transition-colors cursor-pointer"
         >
           <X className="size-4" strokeWidth={1.75} />
         </button>
@@ -457,16 +459,23 @@ function DesktopModal({
           data-lenis-prevent
         >
           <div>
-            <span className="text-xs font-mono tracking-[0.25em] text-black/45 uppercase block mb-2">
+            <span className="text-[10px] font-mono tracking-[0.22em] text-black/45 uppercase block mb-2">
               {product.category}
             </span>
-            <h2 className="font-body font-semibold tracking-wide text-black mb-2 capitalize leading-snug"
-              style={{ fontSize: isTablet ? "18px" : "20px" }}
+            <h2
+              className="font-medium tracking-[-0.02em] text-black mb-2 leading-snug pr-8"
+              style={{
+                fontFamily: "'Helvetica Neue', 'Inter', system-ui, sans-serif",
+                fontSize: isTablet ? "16px" : "18px",
+              }}
             >
               {product.name}
             </h2>
-            <div className="flex items-baseline gap-3 mb-5 font-mono tracking-widest text-sm">
-              <span>{formatINR(product.price)}</span>
+            <div
+              className="flex items-baseline gap-2.5 mb-5 text-sm tabular-nums"
+              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+            >
+              <span className="font-medium text-black">{formatINR(product.price)}</span>
               {product.compareAt && product.compareAt > product.price && (
                 <span className="text-black/40 line-through text-xs">{formatINR(product.compareAt)}</span>
               )}
@@ -489,19 +498,19 @@ function DesktopModal({
                         key={c.name}
                         title={c.name}
                         onClick={() => onSelectColor?.(c.name)}
-                        className="relative size-9 shrink-0 rounded-full flex items-center justify-center p-1"
+                        className="relative size-7 shrink-0 rounded-none flex items-center justify-center p-1 cursor-pointer"
                       >
                         {isSel ? (
                           <motion.span
                             layoutId="quickadd-color-ring"
                             transition={{ type: "spring", stiffness: 520, damping: 38 }}
-                            className="absolute inset-0 rounded-full border-2 border-zinc-950 shadow-2xs"
+                            className="absolute inset-0 rounded-none border-2 border-black"
                           />
                         ) : (
-                          <span className="absolute inset-0 rounded-full border border-black/15 hover:border-zinc-500 transition-colors" />
+                          <span className="absolute inset-0 rounded-none border border-black/15 hover:border-black/60 transition-colors" />
                         )}
                         <span
-                          className="relative z-10 w-full h-full block rounded-full border border-black/10"
+                          className="relative z-10 w-full h-full block rounded-none border border-black/10"
                           style={{ backgroundColor: c.hex }}
                         />
                       </button>
@@ -546,7 +555,9 @@ function DesktopModal({
             type="button"
             disabled={!selectedSize || (activeOpt && !activeOpt.inStock) || addedSuccess}
             onClick={onAddToCart}
-            className={`cta w-full h-12 ${addedSuccess ? "cta-success" : "cta-primary"}`}
+            className={`w-full h-11 rounded-none font-mono text-[11px] font-medium tracking-[0.18em] uppercase flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-40 ${
+              addedSuccess ? "bg-red-600 text-white" : "bg-black text-white hover:bg-black/85"
+            }`}
           >
             {addedSuccess ? (
               <>

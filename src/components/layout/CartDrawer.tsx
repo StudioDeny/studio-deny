@@ -19,7 +19,7 @@ import {
 function VenomWatchingEyes({ count }: { count: number }) {
   const reduceMotion = useReducedMotion();
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-[#050507] border border-white/10 p-6 text-white shadow-lg">
+    <div className="relative overflow-hidden rounded-none bg-[#050507] border border-white/15 p-6 text-white">
       {/* Subtle breathing corner tendrils */}
       <svg
         aria-hidden="true"
@@ -160,24 +160,24 @@ export function CartDrawer() {
         role="dialog"
         aria-label="Shopping cart"
         data-overlay={isOpen ? "" : undefined}
-        className={`fixed top-0 right-0 z-[110] h-full w-full sm:w-[420px] bg-white/85 backdrop-blur-2xl flex flex-col transition-transform duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] border-l border-white/60 shadow-2xl overflow-hidden ${
+        style={{ fontFamily: "'Helvetica Neue', 'Inter', system-ui, sans-serif" }}
+        className={`fixed top-0 right-0 z-[110] h-full w-full sm:w-[420px] bg-white flex flex-col transition-transform duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] border-l border-black/15 overflow-hidden ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
         {/* Header */}
-        <div className="relative z-10 flex items-center justify-between px-5 border-b border-black/8" style={{ height: "60px" }}>
-          <div className="flex items-center gap-2.5">
-            <ShoppingBag className="size-4 text-zinc-950" weight="regular" />
-            <h2 className="font-sans font-semibold tracking-[0.14em] uppercase text-zinc-950 text-xs">YOUR BAG</h2>
+        <div className="relative z-10 flex items-center justify-between px-6 border-b border-black/10" style={{ height: "60px" }}>
+          <div className="flex items-baseline gap-2">
+            <h2 className="font-bold tracking-[-0.02em] text-black text-[15px]">Bag</h2>
             {items.length > 0 && (
               <motion.span
                 key={totalCount}
-                initial={reduceMotion ? false : { scale: 1.35 }}
+                initial={reduceMotion ? false : { scale: 1.25 }}
                 animate={{ scale: 1 }}
                 transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                className="rounded-full bg-black/5 px-2 py-0.5 text-mono text-zinc-600 text-[10px] tabular-nums"
+                className="font-mono text-black/45 text-[11px] tabular-nums"
               >
-                {totalCount}
+                [{totalCount}]
               </motion.span>
             )}
           </div>
@@ -185,7 +185,7 @@ export function CartDrawer() {
             id="cart-close-btn"
             onClick={close}
             aria-label="Close cart"
-            className="size-8 rounded-full border border-black/10 bg-white flex items-center justify-center text-zinc-600 hover:border-zinc-950 hover:text-zinc-950 transition-colors"
+            className="p-1.5 -mr-1.5 text-black/55 hover:text-black transition-colors cursor-pointer"
           >
             <X className="size-4" />
           </button>
@@ -193,25 +193,25 @@ export function CartDrawer() {
 
         {/* Shipping progress (shown when bag has items) */}
         {items.length > 0 && (
-          <div className="px-5 py-4 border-b border-black/8 bg-transparent">
+          <div className="px-5 py-4 border-b border-black/10 bg-white">
             {subtotal >= FREE_SHIP ? (
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 text-emerald-700 px-3 py-1 text-mono text-[10px] font-medium tracking-[0.16em] uppercase">
-                <span className="size-1.5 bg-emerald-600 rounded-full inline-block" />
+              <div className="inline-flex items-center gap-2 rounded-none border border-emerald-600/30 bg-emerald-50 text-emerald-800 px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.16em] uppercase">
+                <span className="size-1.5 bg-emerald-600 inline-block" />
                 Free shipping unlocked
               </div>
             ) : (
-              <p className="text-mono text-zinc-500 text-[11px] tracking-[0.14em] uppercase">
+              <p className="font-mono text-black/55 text-[10.5px] tracking-[0.14em] uppercase">
                 Add{" "}
-                <span className="text-zinc-950 font-semibold">{formatINR(remaining)}</span>
+                <span className="text-black font-semibold">{formatINR(remaining)}</span>
                 {" "}for free shipping
               </p>
             )}
-            <div className="mt-2.5 h-1 rounded-full overflow-hidden bg-black/[0.06]">
+            <div className="mt-2.5 h-[2px] rounded-none overflow-hidden bg-black/10">
               <div
-                className="h-full rounded-full transition-all duration-700 ease-out"
+                className="h-full rounded-none transition-all duration-700 ease-out"
                 style={{
                   width: `${pct}%`,
-                  backgroundColor: pct >= 100 ? "#059669" : "#09090b",
+                  backgroundColor: pct >= 100 ? "#059669" : "#000000",
                 }}
               />
             </div>
@@ -219,51 +219,72 @@ export function CartDrawer() {
         )}
 
         {/* Items */}
-        <div className="relative z-10 flex-1 overflow-y-auto bg-transparent no-scrollbar">
+        <div className="relative z-10 flex-1 overflow-y-auto bg-white no-scrollbar">
           {items.length === 0 ? (
-            <div className="p-6 space-y-8">
-              {/* Empty bag state */}
-              <div className="space-y-4">
-                {venomHidden ? (
-                  <div className="rounded-lg border border-black/8 bg-black/[0.02] p-6 text-center">
-                    <p className="text-sm font-medium text-zinc-950">Your bag is empty</p>
-                    <p className="mt-1 text-xs text-zinc-500">Explore our latest drops to add pieces.</p>
-                  </div>
-                ) : (
+            <div className="px-6 py-8 space-y-10">
+              {/* Editorial Empty State */}
+              <div className="space-y-5">
+                {!venomHidden ? (
                   <VenomWatchingEyes count={totalCount} />
+                ) : (
+                  <div>
+                    <p className="text-[22px] font-bold tracking-[-0.035em] leading-[1.1] text-black">
+                      Your bag is empty
+                    </p>
+                    <p className="mt-1.5 text-[12.5px] text-black/50 tracking-[-0.01em]">
+                      Explore our latest drops and archive pieces.
+                    </p>
+                  </div>
                 )}
                 <Link
                   to="/shop"
                   onClick={close}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-950 hover:opacity-70 transition-opacity group"
+                  className="w-full h-11 rounded-none bg-black text-white hover:bg-black/85 font-mono text-[10.5px] font-medium tracking-[0.18em] uppercase flex items-center justify-center transition-colors"
                 >
-                  <span>Shop now</span>
+                  Shop All
                 </Link>
               </div>
 
-              {/* Products you may like */}
+              {/* Curated 2-Column Borderless Product Grid */}
               {suggestedProducts.length > 0 && (
                 <div>
-                  <div className="text-xs font-medium text-zinc-950 mb-3">
-                    Products you may like
+                  <div className="flex items-baseline justify-between mb-3.5">
+                    <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-black/45">
+                      Recommended
+                    </span>
+                    <Link
+                      to="/shop"
+                      onClick={close}
+                      className="text-[11px] font-normal tracking-[-0.01em] text-black/60 hover:text-black transition-colors"
+                    >
+                      View all →
+                    </Link>
                   </div>
-                  <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                    {suggestedProducts.map((p) => (
+                  <div className="grid grid-cols-2 gap-3">
+                    {suggestedProducts.slice(0, 4).map((p) => (
                       <Link
                         key={p.slug}
                         to="/product/$slug"
                         params={{ slug: p.slug }}
                         onClick={close}
-                        className="group shrink-0 w-20 block"
+                        className="group block"
                       >
-                        <div className="relative w-20 h-24 rounded-xl overflow-hidden bg-surface border border-black/8">
+                        <div className="relative aspect-[3/4] w-full overflow-hidden bg-zinc-100">
                           <img
-                            src={thumbImage(p.image, 240)}
+                            src={thumbImage(p.image, 360)}
                             alt={p.name}
                             loading="lazy"
                             decoding="async"
-                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                           />
+                        </div>
+                        <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                          <span className="text-[11.5px] font-normal tracking-[-0.01em] text-black truncate">
+                            {p.name}
+                          </span>
+                          <span className="font-mono text-[10.5px] tabular-nums text-black shrink-0">
+                            {formatINR(p.price)}
+                          </span>
                         </div>
                       </Link>
                     ))}
@@ -271,15 +292,14 @@ export function CartDrawer() {
                 </div>
               )}
 
-              {/* Collections */}
+              {/* Clean Typographic Collections Index */}
               {collections.length > 0 && (
                 <div>
-                  <div className="text-xs font-medium text-zinc-950 mb-3">
+                  <div className="font-mono text-[10px] tracking-[0.18em] uppercase text-black/45 mb-2">
                     Collections
                   </div>
-                  <div className="space-y-2.5">
+                  <div className="divide-y divide-black/10 border-t border-b border-black/10">
                     {collections.map((cat) => {
-                      const cover = cat.products[0]?.imageUrl || suggestedProducts[0]?.image;
                       const slug = cat.label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
                       return (
                         <Link
@@ -287,21 +307,13 @@ export function CartDrawer() {
                           to="/collections/$slug"
                           params={{ slug }}
                           onClick={close}
-                          className="group flex items-center gap-3.5 rounded-xl p-1.5 -mx-1.5 hover:bg-black/[0.04] transition-colors"
+                          className="group flex items-center justify-between py-3 hover:pl-1 transition-all"
                         >
-                          <div className="size-12 rounded-xl overflow-hidden bg-surface border border-black/8 shrink-0">
-                            {cover && (
-                              <img
-                                src={thumbImage(cover, 160)}
-                                alt={cat.label}
-                                loading="lazy"
-                                decoding="async"
-                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                              />
-                            )}
-                          </div>
-                          <span className="text-xs font-medium text-zinc-900 capitalize flex-1">
+                          <span className="text-[13px] font-medium tracking-[-0.01em] text-black capitalize">
                             {cat.label}
+                          </span>
+                          <span className="font-mono text-[11px] text-black/35 group-hover:text-black transition-colors">
+                            →
                           </span>
                         </Link>
                       );
@@ -311,11 +323,11 @@ export function CartDrawer() {
               )}
             </div>
           ) : (
-            <ul className="divide-y divide-black/8">
+            <ul className="divide-y divide-black/10">
               {items.map((it) => (
-                <li key={it.product.slug + it.size} className="p-5 flex gap-4">
-                  {/* Thumbnail */}
-                  <div className="w-20 h-24 overflow-hidden rounded-xl border border-black/8 shrink-0 bg-surface">
+                <li key={it.product.slug + it.size} className="px-6 py-5 flex gap-4">
+                  {/* Borderless 3:4 Thumbnail */}
+                  <div className="w-20 aspect-[3/4] overflow-hidden shrink-0 bg-zinc-100">
                     <img
                       src={thumbImage(it.product.image, 240)}
                       alt={it.product.name}
@@ -335,24 +347,24 @@ export function CartDrawer() {
                     <div className="font-medium text-zinc-950 leading-tight mt-0.5 truncate text-xs sm:text-[13px]">
                       {it.product.name}
                     </div>
-                    <span className="inline-block mt-1 rounded-full bg-black/[0.04] px-2 py-0.5 text-mono text-zinc-600 text-[10px]">
+                    <span className="inline-block mt-1.5 rounded-none border border-black/15 px-2 py-0.5 font-mono text-black/70 text-[10px]">
                       SIZE {it.size}
                     </span>
 
                     {/* Qty + Price */}
                     <div className="mt-3 flex items-center justify-between flex-wrap gap-2">
-                      <div className="flex items-center rounded-full border border-black/10 bg-white h-8 px-1">
+                      <div className="flex items-center rounded-none border border-black/20 bg-white h-8">
                         <button
-                          className="size-6 rounded-full flex items-center justify-center text-zinc-700 hover:bg-black/5 transition-colors disabled:opacity-30"
+                          className="size-7 rounded-none flex items-center justify-center text-black/70 hover:bg-black/5 transition-colors disabled:opacity-30 cursor-pointer"
                           onClick={() => { playCartQtyGrowl(); setQty(it.product.slug, it.size, it.qty - 1); }}
                           disabled={it.qty <= 1}
                           aria-label="Decrease quantity"
                         >
                           <Minus className="size-3" />
                         </button>
-                        <span className="text-mono w-6 text-center text-xs font-medium text-zinc-950">{it.qty}</span>
+                        <span className="font-mono w-7 text-center text-xs font-medium text-black tabular-nums">{it.qty}</span>
                         <button
-                          className="size-6 rounded-full flex items-center justify-center text-zinc-700 hover:bg-black/5 transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                          className="size-7 rounded-none flex items-center justify-center text-black/70 hover:bg-black/5 transition-colors disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                           onClick={() => { playCartQtyGrowl(); setQty(it.product.slug, it.size, it.qty + 1); }}
                           disabled={it.stock != null && it.qty >= it.stock}
                           aria-label="Increase quantity"
@@ -383,7 +395,7 @@ export function CartDrawer() {
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="relative z-10 border-t border-black/8 p-5 space-y-4 bg-white/50 backdrop-blur-md">
+          <div className="relative z-10 border-t border-black/10 p-5 space-y-4 bg-white">
             {/* Breakdown */}
             <div className="space-y-2 text-mono" style={{ fontSize: "11px", letterSpacing: "0.15em" }}>
               <div className="flex justify-between text-muted-foreground">
@@ -429,7 +441,7 @@ export function CartDrawer() {
                   close();
                   navigate({ to: "/cart" });
                 }}
-                className="relative cta cta-primary w-full h-12 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 font-medium text-mono flex items-center justify-center gap-2 group disabled:opacity-40 disabled:cursor-not-allowed transition-colors overflow-hidden"
+                className="relative w-full h-12 rounded-none bg-black text-white hover:bg-black/85 font-mono font-medium flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 style={{ fontSize: "11px", letterSpacing: "0.2em" }}
               >
                 CHECKOUT

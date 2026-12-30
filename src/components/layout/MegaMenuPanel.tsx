@@ -189,7 +189,7 @@ export function MegaMenuPanel({
                   key={item.label}
                   to={item.to as any}
                   onClick={onNavigate}
-                  className="shrink-0 rounded-full bg-black/[0.05] hover:bg-zinc-950 hover:text-white px-3.5 py-1.5 text-xs font-medium tracking-[0.01em] text-zinc-800 transition-colors"
+                  className="shrink-0 rounded-none border border-black/15 bg-white hover:bg-black hover:text-white px-3 py-1.5 font-mono text-[10px] font-medium tracking-[0.1em] uppercase text-black/80 transition-colors"
                 >
                   {item.label}
                 </Link>
@@ -199,19 +199,20 @@ export function MegaMenuPanel({
             {/* Editorial Category Rows */}
             {category.links.length > 0 && (
               <div>
-                <p className="text-[10px] font-medium tracking-[0.16em] uppercase text-zinc-400 mb-1.5">
+                <p className="font-mono text-[10px] font-medium tracking-[0.18em] uppercase text-black/40 mb-1.5">
                   Shop {category.label}
                 </p>
-                <div className="divide-y divide-black/[0.06] border-y border-black/[0.06]">
+                <div className="divide-y divide-black/10 border-y border-black/10">
                   {category.links.map((l) => (
                     <motion.div key={l.id} variants={mobileLink}>
                       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                       <Link
                         to={l.href as any}
                         onClick={onNavigate}
-                        className="flex items-center justify-between py-3 text-[15px] font-medium tracking-[-0.01em] text-zinc-900 active:opacity-60 transition-opacity capitalize"
+                        className="flex items-center justify-between py-3 text-[14px] font-normal tracking-[-0.01em] text-black active:opacity-60 transition-opacity capitalize"
                       >
                         <span>{l.label}</span>
+                        <span className="font-mono text-[10px] text-black/35">→</span>
                       </Link>
                     </motion.div>
                   ))}
@@ -348,9 +349,9 @@ function MobileProductCard({
       <Link
         to={product.href as any}
         onClick={onNavigate}
-        className="group flex items-center gap-3.5 rounded-2xl bg-white/75 border border-black/[0.06] p-2.5 shadow-2xs"
+        className="group flex items-center gap-3.5 rounded-none bg-white border border-black/12 p-2.5"
       >
-        <div className="relative w-24 aspect-[3/4] shrink-0 overflow-hidden rounded-xl bg-black/[0.04]">
+        <div className="relative w-20 aspect-[3/4] shrink-0 overflow-hidden rounded-none bg-zinc-100">
           <img
             {...responsiveImage(product.imageUrl, { maxWidth: 640, sizes: "120px" })}
             alt={product.label}
@@ -361,17 +362,17 @@ function MobileProductCard({
         </div>
         <div className="min-w-0 flex-1 space-y-1">
           {discountPct !== null && (
-            <span className="inline-block rounded-full bg-zinc-950 text-white px-2 py-0.5 text-[9.5px] font-medium tracking-[0.04em]">
+            <span className="inline-block rounded-none bg-black text-white px-2 py-0.5 font-mono text-[9.5px] font-medium tracking-[0.06em]">
               -{discountPct}%
             </span>
           )}
-          <p className="text-sm font-medium tracking-[-0.01em] text-zinc-950 line-clamp-2">
+          <p className="text-[13px] font-medium tracking-[-0.01em] text-black line-clamp-2">
             {product.label}
           </p>
           <div className="flex items-center gap-2 pt-0.5">
-            <span className="text-xs font-medium text-zinc-900 tabular-nums">{formatINR(product.price)}</span>
+            <span className="font-mono text-xs font-medium text-black tabular-nums">{formatINR(product.price)}</span>
             {discountPct !== null && (
-              <span className="text-xs text-zinc-400 line-through tabular-nums">{formatINR(product.compareAt!)}</span>
+              <span className="font-mono text-xs text-black/40 line-through tabular-nums">{formatINR(product.compareAt!)}</span>
             )}
           </div>
         </div>
@@ -382,7 +383,7 @@ function MobileProductCard({
   return (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     <Link to={product.href as any} onClick={onNavigate} className="group block">
-      <div className="relative w-full overflow-hidden bg-black/[0.04] rounded-xl aspect-[3/4] ring-1 ring-inset ring-black/[0.05]">
+      <div className="relative w-full overflow-hidden bg-zinc-100 rounded-none aspect-[3/4]">
         <img
           {...responsiveImage(product.imageUrl, { maxWidth: 828, sizes: "50vw" })}
           alt={product.label}
@@ -391,7 +392,7 @@ function MobileProductCard({
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-active:scale-[1.03]"
         />
         {discountPct !== null && (
-          <span className="absolute top-2 left-2 rounded-full bg-white/90 backdrop-blur-sm text-zinc-950 font-medium px-2 py-0.5 text-[9.5px] tracking-[0.04em]">
+          <span className="absolute top-2 left-2 rounded-none bg-black text-white font-mono font-medium px-2 py-0.5 text-[9.5px] tracking-[0.06em]">
             -{discountPct}%
           </span>
         )}

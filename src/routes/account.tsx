@@ -18,6 +18,7 @@ import { getLoyaltySettings, DEFAULT_LOYALTY_SETTINGS } from "@/lib/settings";
 import { LoyaltyCard } from "@/components/account/LoyaltyCard";
 import { responsiveImage, thumbImage } from "@/lib/image";
 
+const SWISS_FONT = "'Helvetica Neue', 'Inter', system-ui, sans-serif";
 const RETURN_WINDOW_DAYS = 7;
 const RETURN_STATUS_LABEL: Record<string, string> = {
   REQUESTED: "RETURN REQUESTED",
@@ -155,53 +156,63 @@ function Account() {
   if (loading) return <Loading className="min-h-[60vh]" />;
   if (!user) return null;
 
+  const activeCoupons = mine.filter((c) => couponStatus(c) === "active").length;
+
   return (
-    <section className="px-4 sm:px-8 lg:px-14 pt-6 md:pt-10 pb-24 max-w-[1440px] mx-auto">
+    <section
+      style={{ fontFamily: SWISS_FONT }}
+      className="bg-white text-black px-4 sm:px-6 md:px-10 pt-10 md:pt-14 pb-28 max-w-[1600px] mx-auto"
+    >
       {/* Header */}
-      <div className="flex items-end justify-between flex-wrap gap-4 mb-10 pb-6 border-b border-black/8">
+      <div className="flex items-end justify-between flex-wrap gap-6 mb-10 pb-6 border-b border-black/15">
         <div>
-          <div className="text-mono text-[10px] tracking-[0.26em] uppercase text-zinc-500 mb-1.5">
+          <div className="font-mono text-[10px] tracking-[0.24em] uppercase text-black/45 mb-2">
             ACCOUNT
           </div>
-          <h1
-            className="font-medium tracking-[-0.025em] text-zinc-950 uppercase"
-            style={{ fontSize: "clamp(1.65rem, 2.8vw, 2.35rem)", lineHeight: 1.08 }}
-          >
-            Hello, {user.name}
+          <h1 className="text-[clamp(2rem,4vw,3.25rem)] font-bold tracking-[-0.04em] leading-[0.98] text-black">
+            {user.name}
           </h1>
-          <p className="text-zinc-500 text-xs sm:text-sm mt-1.5">{user.email}</p>
+          <p className="text-black/55 text-[13px] tracking-[-0.01em] mt-2">{user.email}</p>
         </div>
-        <div className="flex gap-2">
+
+        <div className="flex items-center gap-2.5">
           {user.role === "admin" && (
-            <Link to="/admin" className="cta cta-primary rounded-full bg-zinc-950 text-white px-4 h-9 inline-flex items-center gap-2 text-mono text-[11px] font-medium tracking-[0.14em] uppercase hover:bg-zinc-800 transition-colors">
+            <Link
+              to="/admin"
+              className="rounded-none bg-black text-white px-5 h-9 inline-flex items-center gap-2 font-mono text-[10.5px] font-medium tracking-[0.16em] uppercase hover:bg-black/85 transition-colors"
+            >
               <ShieldCheck className="size-3.5" /> Admin
             </Link>
           )}
-          <button onClick={async () => { await logout(); navigate({ to: "/" }); }} className="cta cta-secondary rounded-full border border-black/15 bg-white/80 px-4 h-9 inline-flex items-center gap-2 text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors">
+          <button
+            onClick={async () => { await logout(); navigate({ to: "/" }); }}
+            className="rounded-none border border-black/20 bg-white px-5 h-9 inline-flex items-center gap-2 font-mono text-[10.5px] font-medium tracking-[0.16em] uppercase text-black hover:bg-black hover:text-white transition-colors cursor-pointer"
+          >
             <LogOut className="size-3.5" /> Log Out
           </button>
         </div>
       </div>
 
-      {/* Quick action tiles */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mb-12">
+      {/* Sharp Swiss Index Grid */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 border-t border-l border-black/12 mb-16">
         {[
           { href: "#wishlist", Icon: Heart, label: "Wishlist", meta: `${slugs.length} items` },
-          { href: "#profile", Icon: Pencil, label: "Profile", meta: "Name · Phone · Birthday" },
-          { href: "#coupons", Icon: Tag, label: "My Coupons", meta: (() => { const n = mine.filter((c) => couponStatus(c) === "active").length; return n > 0 ? `${n} to use` : "None available"; })() },
-          { href: "#addresses", Icon: MapPin, label: "Saved Addresses", meta: `${addresses.length} saved` },
-          { href: "/track-order", Icon: Truck, label: "Track Order", meta: "Check status", external: true },
+          { href: "#profile", Icon: Pencil, label: "Profile", meta: "Details & Password" },
+          { href: "#coupons", Icon: Tag, label: "Coupons", meta: activeCoupons > 0 ? `${activeCoupons} active` : "None" },
+          { href: "#addresses", Icon: MapPin, label: "Addresses", meta: `${addresses.length} saved` },
+          { href: "/track-order", Icon: Truck, label: "Track Order", meta: "Live status", external: true },
           { href: "/returns", Icon: RefreshCw, label: "Returns", meta: "& Exchanges", external: true },
         ].map(({ href, Icon, label, meta, external }) => {
-          const cls = "group flex items-center gap-3.5 rounded-2xl border border-black/8 bg-white/85 backdrop-blur-md p-4 sm:p-5 shadow-2xs hover:bg-white hover:border-black/20 transition-all duration-200 cursor-pointer";
+          const cls = "group border-r border-b border-black/12 bg-white p-4 sm:p-5 flex flex-col justify-between gap-6 hover:bg-black hover:text-white transition-colors duration-200 cursor-pointer";
           const inner = (
             <>
-              <div className="size-10 rounded-full bg-black/[0.04] border border-black/6 flex items-center justify-center shrink-0 group-hover:bg-zinc-950 group-hover:text-white transition-colors">
-                <Icon className="size-4" strokeWidth={1.75} />
+              <div className="flex items-center justify-between">
+                <Icon className="size-4 opacity-70 group-hover:opacity-100" strokeWidth={1.6} />
+                <span className="font-mono text-[10px] opacity-40 group-hover:opacity-75">→</span>
               </div>
-              <div className="min-w-0">
-                <div className="text-xs font-medium tracking-[0.04em] uppercase text-zinc-950">{label}</div>
-                <div className="text-[11px] text-zinc-500 mt-0.5 truncate">{meta}</div>
+              <div>
+                <div className="text-[12px] font-semibold tracking-[-0.01em] uppercase">{label}</div>
+                <div className="text-[11px] opacity-55 mt-0.5 truncate">{meta}</div>
               </div>
             </>
           );
@@ -213,75 +224,95 @@ function Account() {
 
       {/* Loyalty — only while the program is switched on (Admin → Settings → Loyalty) */}
       {loyaltySettings?.enabled && (
-        <div id="loyalty" className="scroll-mt-24 mb-12">
-          <h2 className="font-medium tracking-[-0.02em] text-lg sm:text-xl text-zinc-950 uppercase mb-4">Loyalty</h2>
+        <div id="loyalty" className="scroll-mt-10 mb-16">
+          <div className="flex items-baseline justify-between border-b border-black/10 pb-3 mb-6">
+            <h2 className="text-lg sm:text-xl font-bold tracking-[-0.03em] text-black uppercase">Loyalty</h2>
+          </div>
           {ordersLoaded ? (
             <LoyaltyCard orders={orders} settings={loyaltySettings} />
           ) : (
-            <div className="rounded-2xl border border-black/8 bg-white/80 p-6 text-mono text-xs text-zinc-400">LOADING…</div>
+            <div className="border border-black/12 bg-white p-6 font-mono text-xs text-black/45">LOADING…</div>
           )}
         </div>
       )}
 
       {/* Orders */}
-      <div className="mb-12">
-        <h2 className="font-medium tracking-[-0.02em] text-lg sm:text-xl text-zinc-950 uppercase mb-4">Orders</h2>
+      <div className="mb-16">
+        <div className="flex items-baseline justify-between border-b border-black/10 pb-3 mb-6">
+          <h2 className="text-lg sm:text-xl font-bold tracking-[-0.03em] text-black uppercase">Orders</h2>
+          <span className="font-mono text-[10px] tracking-[0.18em] text-black/45 uppercase">{orders.length} TOTAL</span>
+        </div>
+
         {orders.length === 0 ? (
-          <div className="rounded-2xl border border-black/8 bg-white/70 p-10 text-center">
-            <p className="text-xs sm:text-sm text-zinc-500">No orders yet.</p>
-            <Link to="/shop" className="cta cta-primary inline-flex items-center gap-1.5 mt-4 rounded-full bg-zinc-950 text-white px-5 h-9 text-mono text-[10px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Start Shopping</Link>
+          <div className="border border-black/12 bg-white p-12 text-center">
+            <p className="text-[13px] text-black/55">No orders yet.</p>
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-1.5 mt-5 rounded-none bg-black text-white px-6 h-9 font-mono text-[10.5px] font-medium tracking-[0.16em] uppercase hover:bg-black/85 transition-colors"
+            >
+              Start Shopping
+            </Link>
           </div>
         ) : (
-          <ul className="space-y-3">
+          <ul className="border-t border-black/12 divide-y divide-black/10">
             {orders.map((o) => (
-              <li key={o.id} className="rounded-2xl border border-black/8 bg-white/85 backdrop-blur-md p-4 sm:p-5 flex flex-wrap items-center gap-4 justify-between shadow-2xs hover:bg-white transition-colors">
-                <div>
-                  <div className="text-mono text-xs">{o.order_number ?? o.id}</div>
-                  <div className="text-xs text-muted-foreground">{new Date(o.createdAt).toLocaleString()}</div>
+              <li
+                key={o.id}
+                className="py-5 flex flex-wrap items-center gap-4 sm:gap-6 justify-between hover:bg-black/[0.015] transition-colors px-1 sm:px-2"
+              >
+                <div className="min-w-[150px]">
+                  <div className="font-mono text-xs font-medium text-black">{o.order_number ?? o.id}</div>
+                  <div className="text-[11px] text-black/50 mt-0.5">{new Date(o.createdAt).toLocaleString()}</div>
                 </div>
-                <div className="flex gap-1">
+
+                <div className="flex gap-1.5">
                   {o.items.slice(0, 4).map((it) => (
-                    <div key={it.slug + it.size} className="w-10 h-12 bg-muted overflow-hidden"><img src={thumbImage(it.image, 120)} alt="" width={40} height={48} loading="lazy" decoding="async" className="w-full h-full object-cover" /></div>
+                    <div key={it.slug + it.size} className="w-10 h-12 bg-zinc-100 border border-black/8 overflow-hidden">
+                      <img src={thumbImage(it.image, 120)} alt="" width={40} height={48} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                    </div>
                   ))}
                 </div>
-                <div className="text-mono">{formatINR(o.total)}</div>
+
+                <div className="font-mono text-[13px] tabular-nums font-medium text-black">{formatINR(o.total)}</div>
+
                 <div className="flex flex-col items-start gap-1">
-                  <span className={`text-mono text-xs tracking-widest px-2 py-1 rounded font-semibold ${
-                    o.status === "DELIVERED" ? "bg-emerald-100 text-emerald-800"
-                    : o.status === "SHIPPED" ? "bg-amber-100 text-amber-800"
-                    : o.status === "PACKED" ? "bg-yellow-100 text-yellow-800"
-                    : o.status === "PLACED" ? "bg-blue-100 text-blue-800"
-                    : o.status === "REFUNDED" ? "bg-purple-100 text-purple-800"
-                    : "bg-red-100 text-red-800"
+                  <span className={`font-mono text-[10px] tracking-[0.16em] px-2.5 py-1 rounded-none border font-medium uppercase ${
+                    o.status === "DELIVERED" ? "border-emerald-600/30 bg-emerald-50 text-emerald-800"
+                    : o.status === "SHIPPED" ? "border-amber-600/30 bg-amber-50 text-amber-800"
+                    : o.status === "PACKED" ? "border-yellow-600/30 bg-yellow-50 text-yellow-800"
+                    : o.status === "PLACED" ? "border-blue-600/30 bg-blue-50 text-blue-800"
+                    : o.status === "REFUNDED" ? "border-purple-600/30 bg-purple-50 text-purple-800"
+                    : "border-red-600/30 bg-red-50 text-red-800"
                   }`}>{o.status}</span>
                   {isStorePickup(o) && o.status !== "CANCELLED" && o.status !== "REFUNDED" && (
-                    <span className="text-mono text-xs tracking-widest px-2 py-1 rounded font-semibold bg-foreground text-background">
+                    <span className="font-mono text-[10px] tracking-[0.14em] px-2.5 py-0.5 rounded-none bg-black text-white">
                       {o.collectedAt
                         ? "STORE PICKUP · COLLECTED"
                         : `STORE PICKUP · COLLECT BY ${o.pickupDueAt ? new Date(o.pickupDueAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" }).toUpperCase() : ""}`}
                     </span>
                   )}
                   {o.returnStatus && (
-                    <span className="text-mono text-xs tracking-widest px-2 py-1 rounded font-semibold bg-purple-100 text-purple-800">
+                    <span className="font-mono text-[10px] tracking-[0.14em] px-2.5 py-0.5 rounded-none border border-purple-600/30 bg-purple-50 text-purple-800">
                       {RETURN_STATUS_LABEL[o.returnStatus] ?? o.returnStatus}
                     </span>
                   )}
                 </div>
-                <div className="flex gap-3 items-center">
+
+                <div className="flex gap-4 items-center">
                   {o.trackingUrl && (
-                    <a href={o.trackingUrl} target="_blank" rel="noopener noreferrer" title="Track shipment" className="text-muted-foreground hover:text-primary"><Truck className="size-4" /></a>
+                    <a href={o.trackingUrl} target="_blank" rel="noopener noreferrer" title="Track shipment" className="text-black/50 hover:text-black transition-colors"><Truck className="size-4" /></a>
                   )}
                   {o.returnTrackingUrl && (
-                    <a href={o.returnTrackingUrl} target="_blank" rel="noopener noreferrer" title="Track return" className="text-muted-foreground hover:text-primary"><RotateCcw className="size-4" /></a>
+                    <a href={o.returnTrackingUrl} target="_blank" rel="noopener noreferrer" title="Track return" className="text-black/50 hover:text-black transition-colors"><RotateCcw className="size-4" /></a>
                   )}
-                  <Link to="/invoice/$id" params={{ id: o.id }} title="Invoice" className="text-muted-foreground hover:text-primary"><FileText className="size-4" /></Link>
+                  <Link to="/invoice/$id" params={{ id: o.id }} title="Invoice" className="text-black/50 hover:text-black transition-colors"><FileText className="size-4" /></Link>
                   {!isStorePickup(o) && (o.status === "PLACED" || o.status === "PACKED" || o.status === "SHIPPED") && (
-                    <button title="Cancel" onClick={() => setCancelTarget(o.id)} className="text-muted-foreground hover:text-primary"><X className="size-4" /></button>
+                    <button title="Cancel" onClick={() => setCancelTarget(o.id)} className="text-black/50 hover:text-red-600 transition-colors cursor-pointer"><X className="size-4" /></button>
                   )}
                   {!isStorePickup(o) && o.status === "DELIVERED" && !o.returnStatus && o.deliveredAt && (Date.now() - o.deliveredAt) / (1000 * 60 * 60 * 24) <= RETURN_WINDOW_DAYS && (
-                    <button title="Request return" onClick={() => setReturnTarget(o.id)} className="text-muted-foreground hover:text-primary"><RotateCcw className="size-4" /></button>
+                    <button title="Request return" onClick={() => setReturnTarget(o.id)} className="text-black/50 hover:text-black transition-colors cursor-pointer"><RotateCcw className="size-4" /></button>
                   )}
-                  <Link to="/order/$id" params={{ id: o.id }} className="text-mono text-xs tracking-widest text-primary hover:underline">VIEW</Link>
+                  <Link to="/order/$id" params={{ id: o.id }} className="font-mono text-[10.5px] tracking-[0.16em] text-black hover:underline underline-offset-4">VIEW →</Link>
                 </div>
               </li>
             ))}
@@ -290,35 +321,40 @@ function Account() {
       </div>
 
       {/* Wishlist */}
-      <div id="wishlist" className="mb-12 scroll-mt-24">
-        <div className="flex items-baseline gap-3 mb-4">
-          <h2 className="font-medium tracking-[-0.02em] text-lg sm:text-xl text-zinc-950 uppercase">Wishlist</h2>
-          {slugs.length > 0 && <span className="text-mono text-[11px] tracking-[0.16em] text-zinc-500">{slugs.length} ITEMS</span>}
+      <div id="wishlist" className="mb-16 scroll-mt-10">
+        <div className="flex items-baseline justify-between border-b border-black/10 pb-3 mb-6">
+          <h2 className="text-lg sm:text-xl font-bold tracking-[-0.03em] text-black uppercase">Wishlist</h2>
+          {slugs.length > 0 && <span className="font-mono text-[10px] tracking-[0.18em] text-black/45">{slugs.length} ITEMS</span>}
         </div>
         {wishItems.length === 0 ? (
-          <div className="rounded-2xl border border-black/8 bg-white/70 p-10 text-center">
-            <p className="text-xs sm:text-sm text-zinc-500">Your wishlist is empty.</p>
-            <Link to="/shop" className="cta cta-primary inline-flex items-center gap-1.5 mt-4 rounded-full bg-zinc-950 text-white px-5 h-9 text-mono text-[10px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Browse Drops</Link>
+          <div className="border border-black/12 bg-white p-12 text-center">
+            <p className="text-[13px] text-black/55">Your wishlist is empty.</p>
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-1.5 mt-5 rounded-none bg-black text-white px-6 h-9 font-mono text-[10.5px] font-medium tracking-[0.16em] uppercase hover:bg-black/85 transition-colors"
+            >
+              Browse Drops
+            </Link>
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
             {wishItems.map((p) => (
               <div key={p.slug} className="group relative">
                 <Link to="/product/$slug" params={{ slug: p.slug }} className="block">
-                  <div className="relative overflow-hidden rounded-2xl bg-surface border border-black/8" style={{ aspectRatio: "3/4" }}>
-                    <img {...responsiveImage(p.image, { maxWidth: 828, sizes: "(min-width: 1024px) 20vw, (min-width: 768px) 25vw, 50vw" })} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <div className="relative overflow-hidden rounded-none bg-zinc-100/70" style={{ aspectRatio: "3/4" }}>
+                    <img {...responsiveImage(p.image, { maxWidth: 828, sizes: "(min-width: 1024px) 20vw, (min-width: 768px) 25vw, 50vw" })} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" />
                   </div>
-                  <div className="mt-2 px-0.5">
-                    <p className="text-xs font-medium tracking-[0.02em] uppercase text-zinc-900 truncate">{p.name}</p>
-                    <p className="text-mono text-xs text-zinc-500 mt-0.5">{formatINR(p.price)}</p>
+                  <div className="mt-2 flex items-baseline justify-between gap-2">
+                    <p className="text-[12px] font-normal tracking-[-0.01em] text-black truncate">{p.name}</p>
+                    <p className="font-mono text-[11px] tabular-nums text-black shrink-0">{formatINR(p.price)}</p>
                   </div>
                 </Link>
                 <button
                   onClick={() => toggle(p.slug)}
-                  className="absolute top-2.5 right-2.5 size-8 rounded-full bg-white/80 backdrop-blur-md flex items-center justify-center text-zinc-950 hover:text-red-600 transition-colors shadow-2xs"
+                  className="absolute top-2 right-2 p-1.5 bg-transparent text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] hover:scale-110 transition-transform cursor-pointer"
                   title="Remove from wishlist"
                 >
-                  <Heart className="size-3.5 fill-zinc-950" />
+                  <Heart className="size-4 fill-white" />
                 </button>
               </div>
             ))}
@@ -327,62 +363,85 @@ function Account() {
       </div>
 
       {/* Profile */}
-      <div id="profile" className="scroll-mt-24 mb-12">
-        <div className="flex items-baseline justify-between gap-4 mb-4 flex-wrap">
-          <h2 className="font-medium tracking-[-0.02em] text-lg sm:text-xl text-zinc-950 uppercase">Profile</h2>
+      <div id="profile" className="scroll-mt-10 mb-16">
+        <div className="flex items-baseline justify-between gap-4 border-b border-black/10 pb-3 mb-6 flex-wrap">
+          <h2 className="text-lg sm:text-xl font-bold tracking-[-0.03em] text-black uppercase">Profile</h2>
           {!editingProfile && !pw && (
             <div className="flex gap-2 flex-wrap">
-              <button onClick={() => setEditingProfile(true)} className="cta cta-secondary inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/80 px-4 h-9 text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors">
-                <Pencil className="size-3.5" /> Edit
+              <button
+                onClick={() => setEditingProfile(true)}
+                className="inline-flex items-center gap-2 rounded-none border border-black/20 bg-white px-4 h-8 font-mono text-[10px] font-medium tracking-[0.16em] uppercase text-black hover:bg-black hover:text-white transition-colors cursor-pointer"
+              >
+                <Pencil className="size-3" /> Edit
               </button>
-              <button onClick={() => setPw({ next: "", again: "" })} className="cta cta-secondary inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/80 px-4 h-9 text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors">
-                <KeyRound className="size-3.5" /> Change Password
+              <button
+                onClick={() => setPw({ next: "", again: "" })}
+                className="inline-flex items-center gap-2 rounded-none border border-black/20 bg-white px-4 h-8 font-mono text-[10px] font-medium tracking-[0.16em] uppercase text-black hover:bg-black hover:text-white transition-colors cursor-pointer"
+              >
+                <KeyRound className="size-3" /> Change Password
               </button>
             </div>
           )}
         </div>
+
         {editingProfile ? (
-          <div className="rounded-2xl border border-black/8 bg-white/85 backdrop-blur-md p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl shadow-2xs">
-            <input value={profile.name} onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))} placeholder="Full name" className="bg-white border border-black/10 rounded-xl h-10 px-3.5 text-sm focus:border-zinc-950 outline-none" />
-            <input value={profile.phone} onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))} placeholder="10-digit phone" inputMode="numeric" className="bg-white border border-black/10 rounded-xl h-10 px-3.5 text-sm focus:border-zinc-950 outline-none" />
-            {dobReady && <label className="sm:col-span-2 block">
-              <span className="block text-mono text-[10px] tracking-[0.18em] text-zinc-500 mb-1.5">DATE OF BIRTH</span>
-              <input
-                type="date"
-                value={profile.dob}
-                min="1900-01-01"
-                max={todayIst()}
-                disabled={!!savedDob}
-                onChange={(e) => setProfile((p) => ({ ...p, dob: e.target.value }))}
-                className="w-full sm:w-1/2 bg-white border border-black/10 rounded-xl h-10 px-3.5 text-sm focus:border-zinc-950 outline-none disabled:opacity-60"
-              />
-              <span className="block text-xs text-zinc-500 mt-1.5">
-                {savedDob ? "Saved — contact us if it needs changing." : "We'll send you a birthday offer. You can set this once."}
-              </span>
-            </label>}
+          <div className="border border-black/15 bg-white p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+            <input value={profile.name} onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))} placeholder="Full name" className="bg-white border border-black/20 rounded-none h-10 px-3.5 text-[13px] focus:border-black outline-none" />
+            <input value={profile.phone} onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))} placeholder="10-digit phone" inputMode="numeric" className="bg-white border border-black/20 rounded-none h-10 px-3.5 text-[13px] focus:border-black outline-none" />
+            {dobReady && (
+              <label className="sm:col-span-2 block">
+                <span className="block font-mono text-[10px] tracking-[0.18em] text-black/50 mb-1.5">DATE OF BIRTH</span>
+                <input
+                  type="date"
+                  value={profile.dob}
+                  min="1900-01-01"
+                  max={todayIst()}
+                  disabled={!!savedDob}
+                  onChange={(e) => setProfile((p) => ({ ...p, dob: e.target.value }))}
+                  className="w-full sm:w-1/2 bg-white border border-black/20 rounded-none h-10 px-3.5 text-[13px] focus:border-black outline-none disabled:opacity-50"
+                />
+                <span className="block text-xs text-black/50 mt-1.5">
+                  {savedDob ? "Saved — contact us if it needs changing." : "We'll send you a birthday offer. You can set this once."}
+                </span>
+              </label>
+            )}
             <div className="sm:col-span-2 flex gap-2.5">
-              <button onClick={askSaveProfile} className="cta cta-primary rounded-full bg-zinc-950 text-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Save</button>
-              <button onClick={() => { setEditingProfile(false); reloadProfile(); }} className="cta cta-secondary rounded-full border border-black/15 bg-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase text-zinc-700 hover:border-zinc-950 transition-colors">Cancel</button>
+              <button onClick={askSaveProfile} className="rounded-none bg-black text-white px-6 h-10 font-mono text-[10.5px] font-medium tracking-[0.16em] uppercase hover:bg-black/85 transition-colors cursor-pointer">Save</button>
+              <button onClick={() => { setEditingProfile(false); reloadProfile(); }} className="rounded-none border border-black/20 bg-white px-6 h-10 font-mono text-[10.5px] font-medium tracking-[0.16em] uppercase text-black hover:border-black transition-colors cursor-pointer">Cancel</button>
             </div>
-            <p className="sm:col-span-2 text-xs text-zinc-500">Email: {user.email} (can&apos;t be changed here)</p>
+            <p className="sm:col-span-2 text-xs text-black/50">Email: {user.email} (can&apos;t be changed here)</p>
           </div>
         ) : pw ? (
-          <div className="rounded-2xl border border-black/8 bg-white/85 backdrop-blur-md p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl shadow-2xs">
-            <input type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw((p) => p && { ...p, next: e.target.value })} placeholder="New password" className="bg-white border border-black/10 rounded-xl h-10 px-3.5 text-sm focus:border-zinc-950 outline-none" />
-            <input type="password" autoComplete="new-password" value={pw.again} onChange={(e) => setPw((p) => p && { ...p, again: e.target.value })} placeholder="Re-enter new password" className="bg-white border border-black/10 rounded-xl h-10 px-3.5 text-sm focus:border-zinc-950 outline-none" />
+          <div className="border border-black/15 bg-white p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+            <input type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw((p) => p && { ...p, next: e.target.value })} placeholder="New password" className="bg-white border border-black/20 rounded-none h-10 px-3.5 text-[13px] focus:border-black outline-none" />
+            <input type="password" autoComplete="new-password" value={pw.again} onChange={(e) => setPw((p) => p && { ...p, again: e.target.value })} placeholder="Re-enter new password" className="bg-white border border-black/20 rounded-none h-10 px-3.5 text-[13px] focus:border-black outline-none" />
             {pw.again !== "" && pw.again !== pw.next && <p className="sm:col-span-2 text-xs text-red-600">Passwords don&apos;t match</p>}
             <div className="sm:col-span-2 flex gap-2.5">
-              <button onClick={askSavePassword} className="cta cta-primary rounded-full bg-zinc-950 text-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Update Password</button>
-              <button onClick={() => setPw(null)} className="cta cta-secondary rounded-full border border-black/15 bg-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase text-zinc-700 hover:border-zinc-950 transition-colors">Cancel</button>
+              <button onClick={askSavePassword} className="rounded-none bg-black text-white px-6 h-10 font-mono text-[10.5px] font-medium tracking-[0.16em] uppercase hover:bg-black/85 transition-colors cursor-pointer">Update Password</button>
+              <button onClick={() => setPw(null)} className="rounded-none border border-black/20 bg-white px-6 h-10 font-mono text-[10.5px] font-medium tracking-[0.16em] uppercase text-black hover:border-black transition-colors cursor-pointer">Cancel</button>
             </div>
-            <p className="sm:col-span-2 text-xs text-zinc-500">At least 6 characters.</p>
+            <p className="sm:col-span-2 text-xs text-black/50">At least 6 characters.</p>
           </div>
         ) : (
-          <div className="rounded-2xl border border-black/8 bg-white/85 backdrop-blur-md p-6 text-sm max-w-2xl shadow-2xs space-y-1">
-            <div className="font-medium text-zinc-950 text-base">{profile.name || user.name}</div>
-            <div className="text-zinc-500 text-xs sm:text-sm">{profile.phone || "No phone added"}</div>
-            <div className="text-zinc-500 text-xs sm:text-sm">{user.email}</div>
-            {dobReady && <div className="text-zinc-500 text-xs pt-1">{profile.dob ? `Birthday: ${dobLabel(profile.dob)}` : "Add your birthday to get a birthday offer"}</div>}
+          <div className="border border-black/12 bg-white p-6 max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8">
+            <div>
+              <div className="font-mono text-[9.5px] tracking-[0.2em] uppercase text-black/40 mb-1">NAME</div>
+              <div className="text-[14px] font-medium text-black">{profile.name || user.name}</div>
+            </div>
+            <div>
+              <div className="font-mono text-[9.5px] tracking-[0.2em] uppercase text-black/40 mb-1">PHONE</div>
+              <div className="text-[14px] text-black/75">{profile.phone || "No phone added"}</div>
+            </div>
+            <div>
+              <div className="font-mono text-[9.5px] tracking-[0.2em] uppercase text-black/40 mb-1">EMAIL</div>
+              <div className="text-[14px] text-black/75">{user.email}</div>
+            </div>
+            {dobReady && (
+              <div>
+                <div className="font-mono text-[9.5px] tracking-[0.2em] uppercase text-black/40 mb-1">BIRTHDAY</div>
+                <div className="text-[14px] text-black/75">{profile.dob ? dobLabel(profile.dob) : "Not set"}</div>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -407,31 +466,33 @@ function Account() {
       />
 
       {/* My coupons */}
-      <div id="coupons" className="scroll-mt-24 mb-12">
-        <h2 className="font-medium tracking-[-0.02em] text-lg sm:text-xl text-zinc-950 uppercase mb-4">My Coupons</h2>
+      <div id="coupons" className="scroll-mt-10 mb-16">
+        <div className="flex items-baseline justify-between border-b border-black/10 pb-3 mb-6">
+          <h2 className="text-lg sm:text-xl font-bold tracking-[-0.03em] text-black uppercase">My Coupons</h2>
+        </div>
         {mine.length === 0 && used.length === 0 ? (
-          <div className="rounded-2xl border border-black/8 bg-white/70 p-8 text-center text-xs sm:text-sm text-zinc-500">No coupons yet.</div>
+          <div className="border border-black/12 bg-white p-10 text-center text-[13px] text-black/55">No coupons yet.</div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-3xl">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {mine.map((c) => (
-              <div key={c.id} className={`rounded-2xl border bg-white/85 p-5 shadow-2xs ${couponStatus(c) === "active" ? "border-zinc-950" : "border-black/8 opacity-70"}`}>
-                <div className="text-mono text-[10px] tracking-[0.2em] text-zinc-400 uppercase mb-2">{personalCouponTitle(c)} · {couponLabel(c)}</div>
-                <div className="flex items-center gap-3">
-                  <span className="text-mono text-lg font-medium tracking-[0.18em] text-zinc-950">{c.code}</span>
+              <div key={c.id} className={`rounded-none border bg-white p-5 ${couponStatus(c) === "active" ? "border-black" : "border-black/12 opacity-60"}`}>
+                <div className="font-mono text-[10px] tracking-[0.2em] text-black/45 uppercase mb-2">{personalCouponTitle(c)} · {couponLabel(c)}</div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-lg font-medium tracking-[0.18em] text-black">{c.code}</span>
                   {couponStatus(c) === "active" && (
-                    <button onClick={() => navigator.clipboard?.writeText(c.code).then(() => toast.success("Code copied"))} aria-label="Copy code" className="text-zinc-400 hover:text-zinc-950"><Copy className="size-4" /></button>
+                    <button onClick={() => navigator.clipboard?.writeText(c.code).then(() => toast.success("Code copied"))} aria-label="Copy code" className="text-black/45 hover:text-black transition-colors cursor-pointer"><Copy className="size-4" /></button>
                   )}
                 </div>
-                <div className="text-xs text-zinc-500 mt-2">
+                <div className="text-xs text-black/55 mt-2">
                   {couponStatus(c) === "active" ? (c.expires_at ? `Valid till ${new Date(c.expires_at).toLocaleDateString("en-IN")}` : "No expiry") : couponStatus(c).toUpperCase()}
                   {couponStatus(c) === "active" && c.min_order ? ` · on orders of ${formatINR(c.min_order)}+` : ""}
                 </div>
               </div>
             ))}
             {used.map((r) => (
-              <div key={r.id} className="rounded-2xl border border-black/8 bg-white/70 p-5 text-sm">
-                <div className="flex items-center gap-2 text-mono text-zinc-800"><Tag className="size-3.5" /> {r.code}</div>
-                <div className="text-zinc-500 text-xs mt-1">Saved {formatINR(r.discount_amount)} on order {r.order_id}</div>
+              <div key={r.id} className="rounded-none border border-black/12 bg-white p-5 text-sm">
+                <div className="flex items-center gap-2 font-mono text-black"><Tag className="size-3.5" /> {r.code}</div>
+                <div className="text-black/55 text-xs mt-1.5">Saved {formatINR(r.discount_amount)} on order {r.order_id}</div>
               </div>
             ))}
           </div>
@@ -439,29 +500,32 @@ function Account() {
       </div>
 
       {/* Saved Addresses */}
-      <div id="addresses" className="scroll-mt-24">
-        <div className="flex items-baseline justify-between gap-4 mb-4 flex-wrap">
-          <h2 className="font-medium tracking-[-0.02em] text-lg sm:text-xl text-zinc-950 uppercase">Saved Addresses</h2>
+      <div id="addresses" className="scroll-mt-10">
+        <div className="flex items-baseline justify-between gap-4 border-b border-black/10 pb-3 mb-6 flex-wrap">
+          <h2 className="text-lg sm:text-xl font-bold tracking-[-0.03em] text-black uppercase">Saved Addresses</h2>
           {!addrForm && (
-            <button onClick={() => setAddrForm({ ...BLANK, phone: profile.phone })} className="cta cta-secondary inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/80 px-4 h-9 text-mono text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors">
-              <Plus className="size-3.5" /> Add Address
+            <button
+              onClick={() => setAddrForm({ ...BLANK, phone: profile.phone })}
+              className="inline-flex items-center gap-2 rounded-none border border-black/20 bg-white px-4 h-8 font-mono text-[10px] font-medium tracking-[0.16em] uppercase text-black hover:bg-black hover:text-white transition-colors cursor-pointer"
+            >
+              <Plus className="size-3" /> Add Address
             </button>
           )}
         </div>
 
         {legacyCount > 0 && (
-          <div className="rounded-2xl border border-black/10 bg-white/85 p-4 mb-5 flex flex-wrap items-center gap-3 justify-between">
-            <p className="text-sm text-zinc-700">We found {legacyCount} address{legacyCount > 1 ? "es" : ""} saved on this device. Add {legacyCount > 1 ? "them" : "it"} to your account?</p>
+          <div className="rounded-none border border-black/20 bg-white p-4 mb-5 flex flex-wrap items-center gap-3 justify-between">
+            <p className="text-[13px] text-black/80">We found {legacyCount} address{legacyCount > 1 ? "es" : ""} saved on this device. Add {legacyCount > 1 ? "them" : "it"} to your account?</p>
             <div className="flex gap-2">
-              <button onClick={importLegacy} className="cta cta-primary rounded-full bg-zinc-950 text-white px-4 h-9 text-mono text-[11px] tracking-[0.14em] uppercase hover:bg-zinc-800">Add</button>
-              <button onClick={dismissLegacy} className="cta cta-secondary rounded-full border border-black/15 bg-white px-4 h-9 text-mono text-[11px] tracking-[0.14em] uppercase">No thanks</button>
+              <button onClick={importLegacy} className="rounded-none bg-black text-white px-4 h-9 font-mono text-[10.5px] tracking-[0.14em] uppercase hover:bg-black/85 cursor-pointer">Add</button>
+              <button onClick={dismissLegacy} className="rounded-none border border-black/20 bg-white px-4 h-9 font-mono text-[10.5px] tracking-[0.14em] uppercase cursor-pointer">No thanks</button>
             </div>
           </div>
         )}
 
         {addrForm && (
-          <div className="rounded-2xl border border-black/8 bg-white/85 backdrop-blur-md p-6 mb-5 shadow-2xs">
-            <div className="text-mono text-[10px] tracking-[0.22em] text-zinc-500 uppercase mb-4">{addrForm.id ? "Edit Address" : "New Address"}</div>
+          <div className="rounded-none border border-black/15 bg-white p-6 mb-6">
+            <div className="font-mono text-[10px] tracking-[0.22em] text-black/50 uppercase mb-4">{addrForm.id ? "Edit Address" : "New Address"}</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4">
               {([
                 { key: "label", placeholder: "Label (Home / Work…)", full: false },
@@ -477,43 +541,47 @@ function Account() {
                   value={String(addrForm[key] ?? "")}
                   onChange={(e) => setAddrForm((f) => (f ? { ...f, [key]: e.target.value } : f))}
                   placeholder={placeholder}
-                  className={`bg-white border border-black/10 rounded-xl h-10 px-3.5 text-sm focus:border-zinc-950 outline-none ${full ? "sm:col-span-2" : ""}`}
+                  className={`bg-white border border-black/20 rounded-none h-10 px-3.5 text-[13px] focus:border-black outline-none ${full ? "sm:col-span-2" : ""}`}
                 />
               ))}
             </div>
             <div className="flex gap-2.5">
-              <button onClick={submitAddr} className="cta cta-primary rounded-full bg-zinc-950 text-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase hover:bg-zinc-800 transition-colors">Save</button>
-              <button onClick={() => setAddrForm(null)} className="cta cta-secondary rounded-full border border-black/15 bg-white px-6 h-10 text-mono text-[11px] font-medium tracking-[0.16em] uppercase text-zinc-700 hover:border-zinc-950 transition-colors">Cancel</button>
+              <button onClick={submitAddr} className="rounded-none bg-black text-white px-6 h-10 font-mono text-[10.5px] font-medium tracking-[0.16em] uppercase hover:bg-black/85 transition-colors cursor-pointer">Save</button>
+              <button onClick={() => setAddrForm(null)} className="rounded-none border border-black/20 bg-white px-6 h-10 font-mono text-[10.5px] font-medium tracking-[0.16em] uppercase text-black hover:border-black transition-colors cursor-pointer">Cancel</button>
             </div>
           </div>
         )}
 
         {addresses.length === 0 && !addrForm ? (
-          <div className="rounded-2xl border border-black/8 bg-white/70 p-10 text-center">
-            <p className="text-xs sm:text-sm text-zinc-500">No saved addresses yet.</p>
+          <div className="border border-black/12 bg-white p-12 text-center">
+            <p className="text-[13px] text-black/55">No saved addresses yet.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {addresses.map((a) => (
-              <div key={a.id} className={`rounded-2xl border bg-white/85 backdrop-blur-md p-5 relative shadow-2xs ${a.is_default ? "border-zinc-950" : "border-black/8"}`}>
+              <div key={a.id} className={`rounded-none border bg-white p-5 relative ${a.is_default ? "border-black" : "border-black/12"}`}>
                 {a.is_default && (
-                  <span className="absolute top-3.5 right-3.5 rounded-full bg-zinc-950 text-white px-2.5 py-0.5 text-mono text-[9px] tracking-[0.14em] uppercase flex items-center gap-1">
+                  <span className="absolute top-3.5 right-3.5 rounded-none bg-black text-white px-2.5 py-0.5 font-mono text-[9px] tracking-[0.14em] uppercase flex items-center gap-1">
                     <Star className="size-2.5 fill-white" /> Default
                   </span>
                 )}
-                {a.label && <div className="text-mono text-[10px] tracking-[0.2em] text-zinc-400 mb-1.5 uppercase">{a.label}</div>}
-                <div className="text-sm font-medium text-zinc-950 mb-1">{a.name}</div>
-                <div className="text-xs sm:text-[13px] text-zinc-500 leading-relaxed">
+                {a.label && <div className="font-mono text-[10px] tracking-[0.2em] text-black/45 mb-1.5 uppercase">{a.label}</div>}
+                <div className="text-[14px] font-semibold text-black mb-1">{a.name}</div>
+                <div className="text-[12.5px] text-black/60 leading-relaxed">
                   {a.line1}<br />{a.city}{a.state ? `, ${a.state}` : ""} — {a.pincode}
                   {a.phone && <><br />{a.phone}</>}
                 </div>
-                <div className="flex gap-3 mt-4 pt-3 border-t border-black/6 items-center">
+                <div className="flex gap-4 mt-4 pt-3 border-t border-black/10 items-center">
                   {!a.is_default && (
-                    <button onClick={() => makeDefault(a.id)} className="text-mono text-[10px] tracking-[0.14em] uppercase text-zinc-500 hover:text-zinc-950 transition-colors">Set Default</button>
+                    <button onClick={() => makeDefault(a.id)} className="font-mono text-[10px] tracking-[0.14em] uppercase text-black/55 hover:text-black transition-colors cursor-pointer">Set Default</button>
                   )}
-                  <button onClick={() => setAddrForm({ id: a.id, label: a.label ?? "", name: a.name, phone: a.phone, line1: a.line1, city: a.city, state: a.state, pincode: a.pincode, is_default: a.is_default })}
-                    className="text-mono text-[10px] tracking-[0.14em] uppercase text-zinc-500 hover:text-zinc-950">Edit</button>
-                  <button onClick={() => removeAddr(a.id)} className="text-zinc-400 hover:text-red-500 transition-colors ml-auto" aria-label="Delete address">
+                  <button
+                    onClick={() => setAddrForm({ id: a.id, label: a.label ?? "", name: a.name, phone: a.phone, line1: a.line1, city: a.city, state: a.state, pincode: a.pincode, is_default: a.is_default })}
+                    className="font-mono text-[10px] tracking-[0.14em] uppercase text-black/55 hover:text-black cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                  <button onClick={() => removeAddr(a.id)} className="text-black/40 hover:text-red-600 transition-colors ml-auto cursor-pointer" aria-label="Delete address">
                     <Trash2 className="size-3.5" />
                   </button>
                 </div>
@@ -544,7 +612,7 @@ function Account() {
           onChange={(e) => setReturnReason(e.target.value)}
           placeholder="Reason for return (optional)"
           rows={3}
-          className="w-full border border-border bg-background p-3 text-sm resize-none focus:outline-none focus:border-primary"
+          className="w-full rounded-none border border-black/20 bg-white p-3 text-sm resize-none focus:outline-none focus:border-black"
         />
       </ConfirmDialog>
     </section>

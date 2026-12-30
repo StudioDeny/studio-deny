@@ -1,35 +1,25 @@
 import { useEffect, useRef, useState } from "react";
-import { CaretLeft as ChevronLeft, CaretRight as ChevronRight } from "@phosphor-icons/react";
 import { SiteLink } from "@/components/ui/SiteLink";
 import { listProducts, type Product } from "@/lib/productsStore";
 import { useSectionHeading } from "@/lib/sectionHeadings";
-import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { useWebsiteSectionConfig } from "@/lib/websiteSections";
 import { ProductSetScroller } from "./ProductSetScroller";
 
 type ArrivalsConfig = { cta_label: string };
 
 const DEFAULTS: ArrivalsConfig = { cta_label: "" };
-
-// The products shown here are the ones ticked "New Arrival" in the product form,
-// newest first. "Explore collection" and "View All" open that filtered shop page.
 const NEW_ARRIVALS_HREF = "/shop";
 
-// Same uniform tile size as the Best Sellers section: 4 cards visible on desktop with fixed 10px gap.
-const TILE_SIZE_CLASS = "w-[260px] sm:w-[calc((100%-10px)/2)] md:w-[calc((100%-20px)/3)] lg:w-[calc((100%-30px)/4)]";
+// Coutumes-style tight 4-up desktop row (8px gap)
+const TILE_SIZE_CLASS =
+  "w-[250px] sm:w-[calc((100%-8px)/2)] md:w-[calc((100%-16px)/3)] lg:w-[calc((100%-24px)/4)]";
 
 export function NewArrivalsGrid() {
   const { config: cfg, isVisible: visible } = useWebsiteSectionConfig<ArrivalsConfig>("new_arrivals", DEFAULTS);
   const [products, setProducts] = useState<Product[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const heading = useSectionHeading("new_arrivals", "NEW ARRIVALS");
+  const heading = useSectionHeading("new_arrivals", "New Arrivals");
   const scrollerRef = useRef<HTMLDivElement>(null);
-
-  const pageScroll = (dir: -1 | 1) => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    el.scrollBy({ left: dir * (el.clientWidth + 10), behavior: "smooth" });
-  };
 
   useEffect(() => {
     listProducts()
@@ -40,44 +30,21 @@ export function NewArrivalsGrid() {
   if (!visible || (loaded && products.length === 0)) return null;
 
   return (
-    <section className="py-5 sm:py-6 relative bg-background">
-      <div className="px-3 sm:px-5 lg:px-6 mb-3.5 sm:mb-4 flex items-end justify-between gap-4">
-        <div>
-          <EditorialHeading
-            className="type-h2 text-zinc-950 text-left"
-            style={heading.color ? { color: heading.color } : undefined}
-          >
-            {heading.text}
-          </EditorialHeading>
-        </div>
-        <div className="flex items-center gap-2.5">
-          {products.length > 4 && (
-            <div className="hidden md:flex items-center gap-1 mr-1">
-              <button
-                type="button"
-                aria-label="Previous 4 products"
-                onClick={() => pageScroll(-1)}
-                className="size-7 rounded-full bg-white border border-black/10 flex items-center justify-center text-zinc-700 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-colors"
-              >
-                <ChevronLeft className="size-3.5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next 4 products"
-                onClick={() => pageScroll(1)}
-                className="size-7 rounded-full bg-white border border-black/10 flex items-center justify-center text-zinc-700 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 transition-colors"
-              >
-                <ChevronRight className="size-3.5" />
-              </button>
-            </div>
-          )}
-          <SiteLink
-            href={NEW_ARRIVALS_HREF}
-            className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-zinc-500 hover:text-zinc-950 transition-colors whitespace-nowrap"
-          >
-            {cfg.cta_label || "View all"}
-          </SiteLink>
-        </div>
+    <section className="py-6 sm:py-8 bg-white">
+      <div className="px-3 sm:px-5 lg:px-6 mb-3.5 sm:mb-4 flex items-baseline justify-between gap-4">
+        <h2
+          className="font-body text-xl sm:text-2xl font-normal tracking-[-0.02em] text-black"
+          style={heading.color ? { color: heading.color } : undefined}
+        >
+          {heading.text}
+        </h2>
+
+        <SiteLink
+          href={NEW_ARRIVALS_HREF}
+          className="font-body text-[10.5px] font-semibold uppercase tracking-[0.14em] text-black hover:opacity-60 transition-opacity whitespace-nowrap"
+        >
+          {cfg.cta_label || "View all"}
+        </SiteLink>
       </div>
 
       <ProductSetScroller

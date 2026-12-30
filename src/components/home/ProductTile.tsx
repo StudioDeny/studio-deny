@@ -87,15 +87,14 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => { setHover(false); setShowSizes(false); }}
     >
-      {/* Photo area */}
+      {/* Minimalist sharp-edge photo */}
       <div
-        className="relative aspect-[3/4] md:aspect-auto md:h-[486px] lg:h-[540px] shrink-0 overflow-hidden bg-[#EFEFF1] rounded-lg"
+        className="relative aspect-[3/4] shrink-0 overflow-hidden bg-zinc-100/60 rounded-none"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
         {/* Product Photos Stack with Crossfade */}
         <div aria-hidden="true" className="absolute inset-0 media-shimmer" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-lg ring-1 ring-inset ring-foreground/[0.08]" />
         {photos.map((src, i) => {
           const shownIndex = photos.length > 1 && mouseHover && activePhotoIndex === 0 ? 1 : activePhotoIndex;
           return (
@@ -106,9 +105,8 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
               alt={i === 0 ? product.name : ""}
               loading="lazy"
               decoding="async"
-              className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-500 ease-out ${
-                i === shownIndex ? "opacity-100 scale-100 group-hover:scale-[1.03]" : "opacity-0 scale-105 pointer-events-none"
-              }`}
+              className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-500 ease-out ${i === shownIndex ? "opacity-100 scale-100 group-hover:scale-[1.03]" : "opacity-0 scale-105 pointer-events-none"
+                }`}
             />
           );
         })}
@@ -119,7 +117,7 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
               type="button"
               aria-label="Previous product image"
               onClick={prevPhoto}
-              className="group/arrow hidden md:flex absolute left-2.5 top-1/2 -translate-y-1/2 z-20 size-8 rounded-full items-center justify-center bg-white/75 backdrop-blur-md border border-white/50 text-zinc-900 shadow-md opacity-0 -translate-x-2 scale-90 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-100 hover:bg-black hover:text-white hover:border-black hover:scale-110 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="group/arrow hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-20 p-1.5 bg-transparent text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] opacity-0 -translate-x-1.5 group-hover:opacity-85 group-hover:translate-x-0 hover:!opacity-100 active:scale-90 transition-all duration-250 ease-out cursor-pointer"
             >
               <ChevronLeft className="size-4 transition-transform duration-200 group-hover/arrow:-translate-x-0.5" />
             </button>
@@ -127,7 +125,7 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
               type="button"
               aria-label="Next product image"
               onClick={nextPhoto}
-              className="group/arrow hidden md:flex absolute right-2.5 top-1/2 -translate-y-1/2 z-20 size-8 rounded-full items-center justify-center bg-white/75 backdrop-blur-md border border-white/50 text-zinc-900 shadow-md opacity-0 translate-x-2 scale-90 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-100 hover:bg-black hover:text-white hover:border-black hover:scale-110 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="group/arrow hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-20 p-1.5 bg-transparent text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] opacity-0 translate-x-1.5 group-hover:opacity-85 group-hover:translate-x-0 hover:!opacity-100 active:scale-90 transition-all duration-250 ease-out cursor-pointer"
             >
               <ChevronRight className="size-4 transition-transform duration-200 group-hover/arrow:translate-x-0.5" />
             </button>
@@ -143,15 +141,15 @@ export function ProductTile({ product, sizeClass }: { product: Product & { tag?:
           </>
         )}
 
-        {/* Quick Add — minimal icon-only circle */}
+        {/* Quick Add — unboxed floating icon */}
         <button
           type="button"
           aria-label="Quick add to cart"
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); openQuickAdd(product); }}
-          className={`absolute bottom-2.5 right-2.5 z-20 size-8 rounded-full flex items-center justify-center bg-white/80 backdrop-blur-md border border-black/[0.08] text-zinc-950 shadow-sm hover:bg-zinc-950 hover:text-white hover:border-zinc-950 hover:scale-105 active:scale-95 transition-all duration-250 ease-out ${hover ? "md:opacity-100 md:translate-y-0" : "md:opacity-0 md:translate-y-1 opacity-100"
+          className={`absolute bottom-2 right-2 z-20 p-1.5 flex items-center justify-center bg-transparent text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] hover:scale-110 active:scale-90 transition-all duration-200 ease-out cursor-pointer ${hover ? "md:opacity-95 md:translate-y-0" : "md:opacity-0 md:translate-y-1 opacity-95"
             }`}
         >
-          <ShoppingBag className="size-3.5" weight="regular" />
+          <ShoppingBag className="size-4" weight="regular" />
         </button>
 
         <div

@@ -27,6 +27,7 @@ export function Navbar() {
   // left: the panel content slides in from the side the visitor tapped.
   const [tabDirection, setTabDirection] = useState(1);
   const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const [mobileHidden, setMobileHidden] = useState(false);
   const lastScrollY = useRef(0);
   const navBarRef = useRef<HTMLDivElement>(null);
@@ -40,6 +41,7 @@ export function Navbar() {
   const location = useLocation();
   const isHome = location.pathname === "/";
   const transparent = isHome && !scrolled && !openDropdown && !searchOpen && !mobileNavOpen;
+  const showNavbar = !isHome || searchOpen || mobileNavOpen;
   const inputRef = useRef<HTMLInputElement>(null);
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -74,6 +76,7 @@ export function Navbar() {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 40);
+      setPastHero(y > window.innerHeight * 1.15);
       if (y <= 90) {
         setMobileHidden(false);
       } else if (y > lastScrollY.current + 6) {
@@ -114,6 +117,17 @@ export function Navbar() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [searchOpen]);
+
+  // Allow WorksShowcase bottom-left utility dock to open the global SearchOverlay
+  useEffect(() => {
+    const onOpenSearch = () => {
+      setSearchOpen(true);
+      setMobileNavOpen(false);
+      setOpenDropdown(null);
+    };
+    window.addEventListener("studio-deny:open-search", onOpenSearch);
+    return () => window.removeEventListener("studio-deny:open-search", onOpenSearch);
+  }, []);
 
   // Load products once when search first opens
   useEffect(() => {
@@ -197,16 +211,15 @@ export function Navbar() {
       </AnimatePresence>
 
       <motion.nav
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.2 }}
-        className={`relative z-[100] flex flex-col transition-colors duration-300 ${transparent ? "text-white" : "text-zinc-950"
-          }`}
+        initial={false}
+        animate={{ opacity: showNavbar ? 1 : 0, y: showNavbar ? 0 : -24 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className={`relative z-[100] flex flex-col transition-colors duration-300 ${!searchOpen && !mobileNavOpen ? "hidden" : ""} ${transparent ? "text-white" : "text-zinc-950"} ${showNavbar ? "pointer-events-auto" : "pointer-events-none"}`}
       >
         {/* Main bar — left: category dropdowns (desktop) / spacer (mobile), center: logo, right: icons — ALWAYS z-[100] ON TOP */}
         <div
           ref={navBarRef}
-          className={`relative z-[100] transition-all duration-300 grid grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-8 lg:px-14 py-2.5 sm:py-3 border-b ${mobileHidden && !searchOpen && !mobileNavOpen
+          className={`relative z-[100] transition-all duration-300 grid grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-8 lg:px-14 py-2.5 sm:py-3 border-b hidden ${mobileHidden && !searchOpen && !mobileNavOpen
             ? "-translate-y-full opacity-0 pointer-events-none sm:translate-y-0 sm:opacity-100 sm:pointer-events-auto"
             : "translate-y-0 opacity-100"
             } ${transparent && !searchOpen
@@ -474,9 +487,10 @@ export function Navbar() {
               }
               transition={{ duration: shouldReduceMotion ? 0.15 : 0.55, ease: [0.76, 0, 0.24, 1] }}
               data-overlay
-              className="fixed inset-0 z-[110] sm:hidden bg-[#ECECEF]/95 backdrop-blur-2xl text-zinc-950 flex flex-col"
+              style={{ fontFamily: "'Helvetica Neue', 'Inter', system-ui, sans-serif" }}
+              className="fixed inset-0 z-[102] sm:hidden bg-white text-black flex flex-col"
             >
-              <div className="flex items-center justify-between px-4 h-14 border-b border-black/8 shrink-0">
+              <div className="flex items-center justify-between px-4 h-14 border-b border-black/10 shrink-0">
                 <div className="flex items-center gap-5 overflow-x-auto no-scrollbar">
                   {megaMenu.map((cat, i) => {
                     const active = mobileActiveTab === cat.id;
@@ -544,9 +558,9 @@ export function Navbar() {
                   initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: shouldReduceMotion ? 0 : 0.4 }}
-                  className="px-4 pb-8 pt-4 space-y-4"
+                  className="px-4 pb-24 pt-5 space-y-5"
                 >
-                  <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-black/8 pt-4">
+                  <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-black/10 pt-4">
                     {[
                       { label: "Lookbook", to: "/lookbook" },
                       { label: "Rewards", to: "/rewards" },
@@ -558,7 +572,7 @@ export function Navbar() {
                         key={item.label}
                         to={item.to as any}
                         onClick={() => setMobileNavOpen(false)}
-                        className="text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors"
+                        className="text-xs font-normal tracking-[-0.01em] text-black/55 hover:text-black transition-colors"
                       >
                         {item.label}
                       </Link>
@@ -570,7 +584,7 @@ export function Navbar() {
                       <Link
                         to="/account"
                         onClick={() => setMobileNavOpen(false)}
-                        className="flex items-center justify-center gap-2 rounded-full bg-white/80 border border-black/8 py-2.5 text-xs font-medium tracking-[0.04em] text-zinc-950"
+                        className="flex items-center justify-center gap-2 rounded-none bg-white border border-black/20 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.14em] uppercase text-black hover:bg-black hover:text-white transition-colors"
                       >
                         <User className="size-3.5" weight="regular" />
                         <span>Account</span>
@@ -579,7 +593,7 @@ export function Navbar() {
                       <Link
                         to="/login"
                         onClick={() => setMobileNavOpen(false)}
-                        className="flex items-center justify-center gap-2 rounded-full bg-white/80 border border-black/8 py-2.5 text-xs font-medium tracking-[0.04em] text-zinc-950"
+                        className="flex items-center justify-center gap-2 rounded-none bg-white border border-black/20 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.14em] uppercase text-black hover:bg-black hover:text-white transition-colors"
                       >
                         <User className="size-3.5" weight="regular" />
                         <span>Login</span>
@@ -588,10 +602,10 @@ export function Navbar() {
                     <Link
                       to="/wishlist"
                       onClick={() => setMobileNavOpen(false)}
-                      className="flex items-center justify-center gap-2 rounded-full bg-white/80 border border-black/8 py-2.5 text-xs font-medium tracking-[0.04em] text-zinc-950"
+                      className="flex items-center justify-center gap-2 rounded-none bg-white border border-black/20 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.14em] uppercase text-black hover:bg-black hover:text-white transition-colors"
                     >
                       <Heart className="size-3.5" weight="regular" />
-                      <span>Saved {wishSlugs.length > 0 ? `(${wishSlugs.length})` : ""}</span>
+                      <span>Saved {wishSlugs.length > 0 ? `[${wishSlugs.length}]` : ""}</span>
                     </Link>
                   </div>
                 </motion.div>
@@ -601,14 +615,83 @@ export function Navbar() {
         </AnimatePresence>
       </motion.nav>
 
-      {/* Mobile Bottom Footer Bar — 4 spacious items: Menu, Search, Home, Bag */}
+      {/* Desktop Inner-Page Minimal Swiss Floating Dock (replaces top navbar) */}
+      {!isHome && !searchOpen && !mobileNavOpen && (
+        <nav
+          aria-label="Quick navigation"
+          style={{ fontFamily: "'Helvetica Neue', 'Inter', system-ui, sans-serif" }}
+          className="hidden sm:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-[96] pointer-events-auto items-center gap-4 bg-white/95 backdrop-blur-md border border-black/15 px-5 py-2.5 rounded-none text-black shadow-[0_8px_30px_rgba(0,0,0,0.06)]"
+        >
+          <Link
+            to="/"
+            className="text-[13px] font-bold tracking-[-0.04em] text-black hover:opacity-75 transition-opacity whitespace-nowrap"
+          >
+            Studio Deny.
+          </Link>
+
+          <span className="h-3.5 w-px bg-black/15 shrink-0" aria-hidden />
+
+          <Link
+            to="/shop"
+            className="text-[12px] font-medium tracking-[-0.01em] text-black/65 hover:text-black transition-colors whitespace-nowrap"
+          >
+            Shop
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => {
+              playTap();
+              setOpenDropdown(null);
+              setSearchOpen(true);
+            }}
+            className="text-[12px] font-medium tracking-[-0.01em] text-black/65 hover:text-black transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Search
+          </button>
+
+          <Link
+            to={user ? "/account" : "/login"}
+            className="inline-flex items-center gap-1.5 text-[12px] font-medium tracking-[-0.01em] text-black/65 hover:text-black transition-colors whitespace-nowrap"
+          >
+            <span>Account</span>
+            {user && <span aria-label="Signed in" className="size-1.5 rounded-full bg-emerald-500" />}
+          </Link>
+
+          <Link
+            to="/wishlist"
+            className="inline-flex items-baseline gap-1 text-[12px] font-medium tracking-[-0.01em] text-black/65 hover:text-black transition-colors whitespace-nowrap"
+          >
+            <span>Wishlist</span>
+            {wishSlugs.length > 0 && (
+              <span className="text-[10px] font-mono tabular-nums opacity-65">[{wishSlugs.length}]</span>
+            )}
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => {
+              playTap();
+              openCart();
+            }}
+            className="inline-flex items-baseline gap-1 text-[12px] font-medium tracking-[-0.01em] text-black/65 hover:text-black transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <span>Bag</span>
+            {cartCount > 0 && (
+              <span className="text-[10px] font-mono tabular-nums opacity-65">[{cartCount}]</span>
+            )}
+          </button>
+        </nav>
+      )}
+
+      {/* Mobile Bottom Navigation Bar — edge-to-edge minimal Swiss dock */}
       <nav
         aria-label="Mobile navigation"
-        className="sm:hidden fixed bottom-3 inset-x-4 z-[98] pointer-events-auto"
+        style={{ fontFamily: "'Helvetica Neue', 'Inter', system-ui, sans-serif" }}
+        className="sm:hidden fixed bottom-0 inset-x-0 z-[105] pointer-events-auto bg-white/95 backdrop-blur-md border-t border-black/10 pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="mx-auto max-w-sm rounded-full bg-white/88 backdrop-blur-2xl border border-black/[0.08] shadow-[0_12px_32px_rgba(0,0,0,0.14)] px-3 py-1.5 flex items-center justify-around text-zinc-950">
-          <motion.button
-            whileTap={{ scale: 0.92 }}
+        <div className="grid grid-cols-4 h-12 text-black">
+          <button
             type="button"
             onClick={() => {
               playTap();
@@ -617,19 +700,15 @@ export function Navbar() {
             }}
             aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileNavOpen}
-            className="relative flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-full hover:bg-black/[0.04] transition-colors"
+            className={`relative flex items-center justify-center text-[11.5px] tracking-[-0.01em] transition-colors cursor-pointer ${
+              mobileNavOpen ? "text-black font-semibold" : "text-black/50 hover:text-black"
+            }`}
           >
-            <span className="h-5 flex items-center justify-center scale-90">
-              <MenuMorphIcon open={mobileNavOpen} />
-            </span>
-            <span className="text-[9.5px] font-medium tracking-[0.06em] uppercase text-zinc-700">
-              Menu
-            </span>
-            {mobileNavOpen && <span className="absolute -bottom-0.5 size-1 rounded-full bg-zinc-950" />}
-          </motion.button>
+            {mobileNavOpen && <span className="absolute top-0 inset-x-6 h-[1.5px] bg-black" />}
+            <span>{mobileNavOpen ? "Close" : "Menu"}</span>
+          </button>
 
-          <motion.button
-            whileTap={{ scale: 0.92 }}
+          <button
             type="button"
             onClick={() => {
               playTap();
@@ -637,42 +716,34 @@ export function Navbar() {
               setMobileNavOpen(false);
             }}
             aria-label={searchOpen ? "Close search" : "Search"}
-            className={`relative flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-full transition-colors ${searchOpen ? "bg-black/[0.06] text-zinc-950" : "hover:bg-black/[0.04] text-zinc-700"
-              }`}
+            className={`relative flex items-center justify-center text-[11.5px] tracking-[-0.01em] transition-colors cursor-pointer ${
+              searchOpen ? "text-black font-semibold" : "text-black/50 hover:text-black"
+            }`}
           >
-            <span className="h-5 flex items-center justify-center">
-              {searchOpen ? <X className="size-4" weight="regular" /> : <MagnifyingGlass className="size-4" weight="regular" />}
-            </span>
-            <span className="text-[9.5px] font-medium tracking-[0.06em] uppercase">
-              Search
-            </span>
-            {searchOpen && <span className="absolute -bottom-0.5 size-1 rounded-full bg-zinc-950" />}
-          </motion.button>
+            {searchOpen && <span className="absolute top-0 inset-x-6 h-[1.5px] bg-black" />}
+            <span>{searchOpen ? "Close" : "Search"}</span>
+          </button>
 
-          <motion.div whileTap={{ scale: 0.92 }}>
-            <Link
-              to="/"
-              onClick={() => {
-                setMobileNavOpen(false);
-                closeSearch();
-              }}
-              aria-label="Home"
-              className="relative flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-full hover:bg-black/[0.04] text-zinc-700 transition-colors"
-            >
-              <span className="relative h-5 flex items-center justify-center">
-                <House className="size-4" weight={location.pathname === "/" && !mobileNavOpen && !searchOpen ? "fill" : "regular"} />
-              </span>
-              <span className="text-[9.5px] font-medium tracking-[0.06em] uppercase">
-                Home
-              </span>
-              {location.pathname === "/" && !mobileNavOpen && !searchOpen && (
-                <span className="absolute -bottom-0.5 size-1 rounded-full bg-zinc-950" />
-              )}
-            </Link>
-          </motion.div>
+          <Link
+            to="/"
+            onClick={() => {
+              setMobileNavOpen(false);
+              closeSearch();
+            }}
+            aria-label="Home"
+            className={`relative flex items-center justify-center text-[11.5px] tracking-[-0.01em] transition-colors ${
+              location.pathname === "/" && !mobileNavOpen && !searchOpen
+                ? "text-black font-semibold"
+                : "text-black/50 hover:text-black"
+            }`}
+          >
+            {location.pathname === "/" && !mobileNavOpen && !searchOpen && (
+              <span className="absolute top-0 inset-x-6 h-[1.5px] bg-black" />
+            )}
+            <span>Home</span>
+          </Link>
 
-          <motion.button
-            whileTap={{ scale: 0.92 }}
+          <button
             type="button"
             onClick={() => {
               playTap();
@@ -681,20 +752,13 @@ export function Navbar() {
               openCart();
             }}
             aria-label="Open bag"
-            className="relative flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-full hover:bg-black/[0.04] text-zinc-700 transition-colors"
+            className="relative flex items-center justify-center gap-1 text-[11.5px] tracking-[-0.01em] text-black/50 hover:text-black transition-colors cursor-pointer"
           >
-            <span className="relative h-5 flex items-center justify-center">
-              <ShoppingBag className="size-4" weight="regular" />
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-[3px] rounded-full bg-zinc-950 text-white text-[9px] leading-[14px] text-center font-semibold tabular-nums">
-                  {cartCount}
-                </span>
-              )}
-            </span>
-            <span className="text-[9.5px] font-medium tracking-[0.06em] uppercase">
-              Bag
-            </span>
-          </motion.button>
+            <span>Bag</span>
+            {cartCount > 0 && (
+              <span className="text-[10px] font-mono tabular-nums text-black/65">[{cartCount}]</span>
+            )}
+          </button>
         </div>
       </nav>
     </>

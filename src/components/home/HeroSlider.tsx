@@ -1,8 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { SiteLink } from "@/components/ui/SiteLink";
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
+import {
+  ArrowsOutSimple,
+  CaretLeft,
+  CaretRight,
+  Pause,
+  Play,
+  SpeakerHigh,
+  SpeakerSlash,
+} from "@phosphor-icons/react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { responsiveImage } from "@/lib/image";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export type HeroSlide = {
   id: string;
@@ -10,7 +19,7 @@ export type HeroSlide = {
   src: string;
   mobile_src?: string;
   mobile_media_type?: "image" | "video";
-  title: string; // use "\n" for line breaks
+  title: string;
   subtitle: string;
   cta_label: string;
   cta_href: string;
@@ -18,221 +27,306 @@ export type HeroSlide = {
   cta2_href?: string;
 };
 
-// A slide saved as "video" with a photo uploaded (or the other way round)
-// rendered nothing: a photo can't play in <video>. Trust the file when its
-// URL says what it is (the file extension, or an older Cloudinary link's
-// /image/ or /video/ path).
 function fileMediaType(src: string, saved: "image" | "video"): "image" | "video" {
   if (/\/image\/upload\/|\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(src)) return "image";
   if (/\/video\/upload\/|\.(mp4|webm|mov)(\?|$)/i.test(src)) return "video";
   return saved;
 }
 
-const AUTOPLAY_MS = 6500;
-const EASE = [0.16, 1, 0.3, 1] as const;
-
 export function HeroSlider({ slides: data }: { slides: HeroSlide[] }) {
-  const [active, setActive] = useState(0);
-  const parallaxRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const reelVideoRef = useRef<HTMLVideoElement>(null);
+  const reelBoxRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
 
+  const [viewport, setViewport] = useState({
+    vw: typeof window !== "undefined" ? window.innerWidth : 1440,
+    vh: typeof window !== "undefined" ? window.innerHeight : 900,
+  });
+
   useEffect(() => {
-    // Compositor scroll on mobile lags behind rAF transforms, causing jitter.
-    if (isMobile) {
-      if (parallaxRef.current) parallaxRef.current.style.transform = "";
-      return;
+    const update = () => setViewport({ vw: window.innerWidth, vh: window.innerHeight });
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  const [reelIndex, setReelIndex] = useState(data.length > 1 ? 1 : 0);
+  const [showreelActive, setShowreelActive] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
+
+  const { scrollYProgress } = useScroll({
+    target: wrapperRef,
+    offset: ["start start", "end end"],
+  });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 122,
+    damping: 24,
+    mass: 0.45,
+  });
+
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    setIsExpanded(v > 0.65);
+    if (v < 0.2 && showreelActive) {
+      setShowreelActive(false);
+      setIsMuted(true);
     }
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const el = parallaxRef.current;
-        if (el) {
-          const p = Math.min(window.scrollY * 0.25, 90);
-          el.style.transform = `translate3d(0, ${p}px, 0)`;
-        }
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [isMobile]);
+  });
+
+  // Pure numeric pixel values so Framer Motion interpolates smoothly without unit mismatches
+  const smallScreen = viewport.vw < 768;
+  const startW = smallScreen ? 148 : 248;
+  const startH = smallScreen ? 92 : 152;
+  const startRight = smallScreen ? 16 : 28;
+  const startBottom = smallScreen ? 64 : 28;
+  const startRadius = 0;
+
+  const endW = Math.round(viewport.vw * 0.975);
+  const endH = Math.round(viewport.vh * (smallScreen ? 0.78 : 0.95));
+  const endRight = Math.round(viewport.vw * 0.0125);
+  const endBottom = smallScreen ? Math.max(64, Math.round(viewport.vh * 0.1)) : Math.round(viewport.vh * 0.025);
+  const endRadius = 8;
+
+  const heroY = useTransform(smoothProgress, [0, 0.88], [0, -viewport.vh]);
+  const scrollCueOpacity = useTransform(smoothProgress, [0, 0.14], [1, 0]);
+  const editorialLogoOpacity = useTransform(smoothProgress, [0.18, 0.38, 0.72, 0.86], [0, 1, 1, 0]);
+  const editorialLogoY = useTransform(smoothProgress, [0.18, 0.42], [18, 0]);
+
+  const pipWidth = useTransform(smoothProgress, [0, 0.9], [startW, endW]);
+  const pipHeight = useTransform(smoothProgress, [0, 0.9], [startH, endH]);
+  const pipRight = useTransform(smoothProgress, [0, 0.9], [startRight, endRight]);
+  const pipBottom = useTransform(smoothProgress, [0, 0.9], [startBottom, endBottom]);
+  const pipRadius = useTransform(smoothProgress, [0, 0.72, 0.9], [startRadius, 4, endRadius]);
+
+  const primarySlide = data[0];
+  const primarySrc =
+    isMobile && primarySlide.mobile_src ? primarySlide.mobile_src : primarySlide.src;
+  const primaryType = fileMediaType(
+    primarySrc,
+    isMobile && primarySlide.mobile_src
+      ? (primarySlide.mobile_media_type ?? "image")
+      : primarySlide.media_type
+  );
+
+  const reelSlide = data[reelIndex % data.length];
+  const reelSrc = isMobile && reelSlide.mobile_src ? reelSlide.mobile_src : reelSlide.src;
+  const reelType = fileMediaType(
+    reelSrc,
+    isMobile && reelSlide.mobile_src
+      ? (reelSlide.mobile_media_type ?? "image")
+      : reelSlide.media_type
+  );
 
   useEffect(() => {
-    if (data.length <= 1) return;
-    const t = setInterval(() => setActive((a) => (a + 1) % data.length), AUTOPLAY_MS);
-    return () => clearInterval(t);
-  }, [data.length]);
+    const vid = reelVideoRef.current;
+    if (!vid) return;
+    vid.muted = isMuted;
+    if (isPaused) {
+      vid.pause();
+    } else {
+      vid.play().catch(() => { });
+    }
+  }, [isMuted, isPaused, reelSrc]);
 
-  const slide = data[Math.min(active, data.length - 1)];
-  const mediaSrc = isMobile && slide.mobile_src ? slide.mobile_src : slide.src;
-  const mediaType = fileMediaType(mediaSrc, isMobile && slide.mobile_src ? (slide.mobile_media_type ?? "image") : slide.media_type);
-  const lines = slide.title.split("\n");
-  const hasCta1 = !!slide.cta_label?.trim() && !!slide.cta_href;
-  const hasCta2 = !!slide.cta2_label?.trim() && !!slide.cta2_href;
+  const handlePlayShowreel = () => {
+    if (wrapperRef.current) {
+      const rect = wrapperRef.current.getBoundingClientRect();
+      const targetScroll = window.scrollY + rect.bottom - window.innerHeight;
+      if (window.scrollY < targetScroll - 40) {
+        window.scrollTo({ top: targetScroll, behavior: "smooth" });
+      }
+    }
+    setShowreelActive(true);
+    setIsMuted(false);
+    setIsPaused(false);
+    if (reelVideoRef.current) {
+      reelVideoRef.current.muted = false;
+      reelVideoRef.current.play().catch(() => { });
+    }
+  };
+
+  const handleToggleFullscreen = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const el = reelBoxRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => { });
+    } else {
+      el.requestFullscreen?.().catch(() => { });
+    }
+  };
+
+  const cycleReel = (dir: -1 | 1, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setReelIndex((prev) => (prev + dir + data.length) % data.length);
+    setIsPaused(false);
+  };
 
   return (
     <section
-      className="dark-section relative w-full overflow-hidden min-h-[460px] h-[100svh]"
+      ref={wrapperRef}
+      className="relative w-full h-[195svh] md:h-[244svh] bg-white"
     >
-      {/* Media layers — no dark filter, grain or placeholder over the photos.
-          The old slide stays fully visible until the new one has faded in on
-          top of it, so no background shows between slides. */}
-      <div ref={parallaxRef} className="absolute inset-0 will-change-transform">
-      <AnimatePresence mode="sync" initial={false}>
+      {/* Sticky full-viewport stage */}
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-white">
+        {/* Editorial Logo appearing cleanly at 0° in the left white gap while scrolling */}
         <motion.div
-          key={slide.id}
-          initial={{ opacity: 0, scale: 1.08 }}
-          animate={{ opacity: 1, scale: 1, transition: { duration: 1.1, ease: EASE } }}
-          exit={{ opacity: 0, transition: { duration: 0.6, delay: 1.1, ease: EASE } }}
-          className="absolute inset-0"
+          style={{
+            opacity: editorialLogoOpacity,
+            y: editorialLogoY,
+          }}
+          aria-hidden="true"
+          className="hidden sm:flex flex-col items-start gap-2 absolute left-8 lg:left-14 bottom-12 z-[15] pointer-events-none select-none text-black"
         >
-          {mediaType === "video" ? (
+          <BrandLogo className="text-4xl lg:text-5xl xl:text-6xl" />
+          <span className="text-[10.5px] font-mono uppercase tracking-[0.22em] text-black/45">
+            Streetwear For The Restless
+          </span>
+        </motion.div>
+
+        {/* 1. Full-Bleed Hero Media (slides up cleanly on scroll) */}
+        <motion.div
+          style={{ y: heroY }}
+          className="dark-section absolute inset-0 z-10 overflow-hidden will-change-transform"
+        >
+          {primaryType === "video" ? (
             <video
               autoPlay
               loop
               muted
               playsInline
-              preload="metadata"
-              className="absolute inset-0 w-full h-full object-cover [filter:saturate(0.62)_contrast(1.09)_brightness(0.92)]"
+              preload="auto"
+              className="w-full h-full object-cover"
             >
-              <source src={mediaSrc} type="video/mp4" />
+              <source src={primarySrc} type="video/mp4" />
             </video>
           ) : (
             <img
-              {...responsiveImage(mediaSrc, { maxWidth: 3200, sizes: "100vw" })}
+              {...responsiveImage(primarySrc, { maxWidth: 3840, sizes: "100vw" })}
               alt=""
               aria-hidden
-              fetchPriority={active === 0 ? "high" : "auto"}
-              className="absolute inset-0 w-full h-full object-cover [filter:saturate(0.62)_contrast(1.09)_brightness(0.92)]"
+              fetchPriority="high"
+              className="w-full h-full object-cover"
             />
           )}
+
+          {/* Minimal Scroll Cue */}
+          <motion.div
+            style={{ opacity: scrollCueOpacity }}
+            aria-hidden="true"
+            className="hidden sm:flex items-center gap-2.5 absolute bottom-7 left-8 lg:left-14 pointer-events-none text-white/75"
+          >
+            <span className="relative h-6 w-px bg-white/30 overflow-hidden">
+              <motion.span
+                className="absolute inset-x-0 top-0 h-3 bg-white"
+                animate={{ y: ["-100%", "200%"] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+              />
+            </span>
+            <span className="text-[10px] font-mono font-medium tracking-[0.22em] uppercase">
+              Scroll
+            </span>
+          </motion.div>
         </motion.div>
-      </AnimatePresence>
-      </div>
 
-      {/* Editorial campaign grading: top/bottom scrim + edge vignette + subtle film grain */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-black/45 via-black/15 to-black/55"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-[1]"
-        style={{
-          background:
-            "radial-gradient(ellipse 75% 68% at 50% 50%, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.12) 48%, rgba(0,0,0,0.44) 100%)",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-[1] opacity-[0.06] mix-blend-overlay"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")",
-          backgroundSize: "128px 128px",
-        }}
-      />
-
-      {/* Text content is bottom-anchored (not vertically centered) — this keeps it
-          clear of the fixed marquee+navbar stack regardless of exact bar height,
-          and matches the reference layout. */}
-      <div className="relative z-10 h-full flex flex-col justify-end px-4 sm:px-8 lg:px-16 pb-28 sm:pb-16">
-        <div className="max-w-[1320px] mx-auto w-full">
-          {/* Bottom centre on every screen. At the bottom rather than the
-              middle: the travelling logo (HeroLogo) rests at the hero's centre. */}
-          <div className="flex flex-col items-center text-center space-y-4 sm:space-y-6">
-            <h1 className="text-[clamp(2.25rem,5vw,4rem)] leading-[1.02] tracking-[-0.03em] uppercase max-w-4xl text-display text-white">
-              {slide.title.split("\n").map((line, lineIdx) => (
-                <span key={`${slide.id}-line-${lineIdx}`} className="block overflow-hidden py-1">
-                  {line.split(" ").map((word, wordIdx) => (
-                    <motion.span
-                      key={`${word}-${wordIdx}`}
-                      className="inline-block mx-[0.125em]"
-                      initial={{ opacity: 0, y: "120%" }}
-                      animate={{ opacity: 1, y: "0%" }}
-                      transition={{
-                        duration: 0.8,
-                        ease: [0.16, 1, 0.3, 1],
-                        delay: 0.1 + (lineIdx * 4 + wordIdx) * 0.06,
-                      }}
-                    >
-                      {word}
-                    </motion.span>
-                  ))}
-                </span>
-              ))}
-            </h1>
-
-            <motion.p
-              key={`${slide.id}-sub`}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.45 }}
-              className="text-base sm:text-lg leading-relaxed max-w-xl text-white/80 font-normal mx-auto"
-            >
-              {slide.subtitle}
-            </motion.p>
-
-            {/* Both buttons are optional: one shows only with a label and a link. */}
-            {(hasCta1 || hasCta2) && (
-              <motion.div
-                key={`${slide.id}-cta`}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, ease: EASE, delay: 0.6 }}
-                className="flex flex-col items-center sm:flex-row gap-3 sm:gap-4 justify-center"
-              >
-                {hasCta1 && (
-                  <SiteLink
-                    href={slide.cta_href}
-                    className="inline-flex items-center font-mono text-[10.5px] font-medium tracking-[0.18em] uppercase text-white/90 hover:text-white transition-colors duration-200"
-                  >
-                    <span>{slide.cta_label}</span>
-                  </SiteLink>
-                )}
-                {hasCta2 && (
-                  <SiteLink
-                    href={slide.cta2_href!}
-                    className="inline-flex items-center text-[10.5px] sm:text-[11px] font-medium tracking-[0.18em] uppercase text-white/75 hover:text-white pb-0.5 border-b border-transparent hover:border-white/70 transition-all duration-200"
-                  >
-                    <span>{slide.cta2_label}</span>
-                  </SiteLink>
-                )}
-              </motion.div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Minimal editorial hero framing: bottom-left scroll cue + bottom-right slide index */}
-      <div
-        aria-hidden="true"
-        className="hidden sm:flex items-center gap-2.5 absolute z-10 bottom-7 left-8 lg:left-14 pointer-events-none text-white/65"
-      >
-        <span className="relative h-6 w-px bg-white/25 overflow-hidden">
-          <motion.span
-            className="absolute inset-x-0 top-0 h-3 bg-white"
-            animate={{ y: ["-100%", "200%"] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-          />
-        </span>
-        <span className="text-[10px] font-medium tracking-[0.22em] uppercase">Scroll</span>
-      </div>
-
-      {data.length > 1 && (
-        <div
-          aria-hidden="true"
-          className="hidden sm:flex items-center gap-1.5 absolute z-10 bottom-7 right-8 lg:right-14 pointer-events-none tabular-nums text-[11px] font-medium tracking-[0.18em] text-white/75"
+        {/* 2. Expanding PiP -> Full-Width Showreel Card */}
+        <motion.div
+          ref={reelBoxRef}
+          onClick={handlePlayShowreel}
+          style={{
+            width: pipWidth,
+            height: pipHeight,
+            right: pipRight,
+            bottom: pipBottom,
+            borderRadius: pipRadius,
+          }}
+          className="group absolute z-20 overflow-hidden bg-zinc-950 cursor-pointer will-change-[width,height,right,bottom]"
         >
-          <span className="text-white">{String(active + 1).padStart(2, "0")}</span>
-          <span className="text-white/40">/</span>
-          <span className="text-white/55">{String(data.length).padStart(2, "0")}</span>
-        </div>
-      )}
+          {reelType === "video" ? (
+            <video
+              ref={reelVideoRef}
+              key={reelSrc}
+              autoPlay
+              loop
+              muted={isMuted}
+              playsInline
+              preload="auto"
+              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+            >
+              <source src={reelSrc} type="video/mp4" />
+            </video>
+          ) : (
+            <img
+              {...responsiveImage(reelSrc, { maxWidth: 3840, sizes: "97vw" })}
+              alt="Studio Deny Showreel"
+              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+            />
+          )}
+
+          {/* Inline Glass Controls (only when expanded and active) */}
+          {showreelActive && isExpanded && (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="absolute inset-x-3 bottom-3 sm:inset-x-5 sm:bottom-5 z-30 flex items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/20 px-2.5 py-1.5 text-white">
+                <button
+                  type="button"
+                  aria-label={isPaused ? "Play" : "Pause"}
+                  onClick={() => setIsPaused((p) => !p)}
+                  className="size-7 rounded-full flex items-center justify-center hover:bg-white/15 transition-colors cursor-pointer"
+                >
+                  {isPaused ? <Play className="size-3.5" weight="fill" /> : <Pause className="size-3.5" weight="fill" />}
+                </button>
+                <button
+                  type="button"
+                  aria-label={isMuted ? "Unmute" : "Mute"}
+                  onClick={() => setIsMuted((m) => !m)}
+                  className="size-7 rounded-full flex items-center justify-center hover:bg-white/15 transition-colors cursor-pointer"
+                >
+                  {isMuted ? <SpeakerSlash className="size-3.5" /> : <SpeakerHigh className="size-3.5" />}
+                </button>
+                {data.length > 1 && (
+                  <>
+                    <span className="h-3.5 w-px bg-white/20 mx-0.5" />
+                    <button
+                      type="button"
+                      aria-label="Previous reel"
+                      onClick={(e) => cycleReel(-1, e)}
+                      className="size-7 rounded-full flex items-center justify-center hover:bg-white/15 transition-colors cursor-pointer"
+                    >
+                      <CaretLeft className="size-3.5" />
+                    </button>
+                    <span className="text-[10px] font-mono tabular-nums px-1 text-white/85">
+                      {String((reelIndex % data.length) + 1).padStart(2, "0")}/
+                      {String(data.length).padStart(2, "0")}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Next reel"
+                      onClick={(e) => cycleReel(1, e)}
+                      className="size-7 rounded-full flex items-center justify-center hover:bg-white/15 transition-colors cursor-pointer"
+                    >
+                      <CaretRight className="size-3.5" />
+                    </button>
+                  </>
+                )}
+              </div>
+
+              <button
+                type="button"
+                aria-label="Toggle fullscreen"
+                onClick={handleToggleFullscreen}
+                className="size-9 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-black/75 transition-colors cursor-pointer"
+              >
+                <ArrowsOutSimple className="size-4" />
+              </button>
+            </div>
+          )}
+        </motion.div>
+      </div>
     </section>
   );
 }
