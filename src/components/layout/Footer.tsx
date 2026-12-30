@@ -67,7 +67,6 @@ export function Footer() {
     getBrandSettings().then(setBrand);
   }, []);
 
-  const tagline = brand.tagline?.trim();
   const socials = [
     { href: instagramHref(brand.social_instagram), label: "Instagram", Icon: InstagramLogo },
     { href: outsideHref(brand.social_youtube), label: "YouTube", Icon: YoutubeLogo },
@@ -80,7 +79,7 @@ export function Footer() {
       onMouseLeave={() => setIsHovered(false)}
       data-hovered={isHovered ? "true" : undefined}
       style={{ backgroundColor: isVenom ? "#000000" : "#FFFFFF" }}
-      className="relative overflow-hidden rounded-none border-t border-black/8 pb-20 sm:pb-0"
+      className="relative overflow-hidden rounded-none border-t border-black/8 pb-16 sm:pb-0"
     >
       {/* Left-to-right background sweep on hover: black in light theme, white in Venom theme */}
       <div
@@ -94,14 +93,14 @@ export function Footer() {
       />
 
       {/* Upper minimal editorial grid */}
-      <div className="relative z-10 px-3 sm:px-5 lg:px-6 py-8 md:py-10 flex flex-col lg:flex-row justify-between gap-10 lg:gap-16">
+      <div className="relative z-10 px-4 sm:px-5 lg:px-6 py-6 md:py-10 flex flex-col lg:flex-row justify-between gap-6 lg:gap-16">
         {/* Brand + Newsletter */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:w-[300px] shrink-0 flex flex-col justify-between gap-5"
+          className="lg:w-[300px] shrink-0 flex flex-col justify-start gap-3 sm:gap-4"
         >
           <div>
             <div
@@ -117,22 +116,12 @@ export function Footer() {
               >
                 <Link to="/" className="inline-block">
                   <BrandLogo
-                    className={`text-xl transition-colors duration-700 ${
-                      isDarkSurface ? "text-white" : "text-zinc-950"
-                    }`}
+                    className={`text-3xl sm:text-4xl tracking-[-0.045em] leading-none transition-colors duration-700 ${isDarkSurface ? "text-white" : "text-zinc-950"
+                      }`}
                   />
                 </Link>
               </motion.div>
             </div>
-            {tagline && (
-              <p
-                className={`mt-2 font-normal leading-relaxed whitespace-pre-line text-xs max-w-[240px] transition-colors duration-700 ${
-                  isDarkSurface ? "text-zinc-400" : "text-zinc-500"
-                }`}
-              >
-                {tagline}
-              </p>
-            )}
           </div>
 
           <div className="max-w-[280px]">
@@ -148,11 +137,10 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className={`transition-colors duration-300 ${
-                    isDarkSurface
-                      ? "text-zinc-400 hover:text-white"
-                      : "text-zinc-500 hover:text-zinc-950"
-                  }`}
+                  className={`transition-colors duration-300 ${isDarkSurface
+                    ? "text-zinc-400 hover:text-white"
+                    : "text-zinc-500 hover:text-zinc-950"
+                    }`}
                 >
                   <Icon className="size-4" weight="regular" />
                 </a>
@@ -166,7 +154,7 @@ export function Footer() {
         </motion.div>
 
         {/* Link columns */}
-        <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-8 md:gap-12 lg:max-w-3xl">
+        <div className="flex-1 grid grid-cols-3 gap-4 sm:gap-8 md:gap-12 lg:max-w-3xl">
           {cols.map((c, idx) => (
             <motion.div
               key={c.h}
@@ -176,22 +164,20 @@ export function Footer() {
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: 0.05 * (idx + 1) }}
             >
               <div
-                className={`text-[10px] font-medium tracking-[0.18em] uppercase mb-3 transition-colors duration-700 ${
-                  isDarkSurface ? "text-zinc-500" : "text-zinc-400"
-                }`}
+                className={`text-[9.5px] sm:text-[10px] font-medium tracking-[0.16em] sm:tracking-[0.18em] uppercase mb-2 sm:mb-3 transition-colors duration-700 ${isDarkSurface ? "text-zinc-500" : "text-zinc-400"
+                  }`}
               >
                 {c.h}
               </div>
-              <ul className="space-y-2">
+              <ul className="space-y-1.5 sm:space-y-2">
                 {c.l.map((i) => (
                   <li key={`${i.label}-${i.href}`}>
                     <SiteLink
                       href={i.href}
-                      className={`font-normal text-[12.5px] transition-colors duration-300 inline-block ${
-                        isDarkSurface
-                          ? "text-zinc-300 hover:text-white"
-                          : "text-zinc-700 hover:text-zinc-950"
-                      }`}
+                      className={`font-normal text-[11.5px] sm:text-[12.5px] transition-colors duration-300 inline-block ${isDarkSurface
+                        ? "text-zinc-300 hover:text-white"
+                        : "text-zinc-700 hover:text-zinc-950"
+                        }`}
                     >
                       {i.label}
                     </SiteLink>
@@ -208,9 +194,8 @@ export function Footer() {
         style={{
           backgroundColor: isDarkSurface ? "rgba(255, 255, 255, 0.03)" : "#FFFFFF",
         }}
-        className={`relative z-10 border-t rounded-none transition-colors duration-700 ${
-          isDarkSurface ? "text-zinc-400 border-white/10" : "text-[#52545A] border-black/8"
-        }`}
+        className={`relative z-10 border-t rounded-none transition-colors duration-700 ${isDarkSurface ? "text-zinc-400 border-white/10" : "text-[#52545A] border-black/8"
+          }`}
       >
         <div className="px-3 sm:px-5 lg:px-6 py-3.5 flex flex-col sm:flex-row flex-wrap items-center justify-between gap-3 text-[10.5px] font-medium tracking-[0.14em] uppercase">
           <span>© {new Date().getFullYear()} Studio Deny · All Rights Reserved</span>
@@ -219,9 +204,8 @@ export function Footer() {
             href="https://www.artechstudio.co.in/"
             target="_blank"
             rel="noopener noreferrer"
-            className={`transition-colors ${
-              isDarkSurface ? "text-zinc-400 hover:text-white" : "text-zinc-500 hover:text-zinc-950"
-            }`}
+            className={`transition-colors ${isDarkSurface ? "text-zinc-400 hover:text-white" : "text-zinc-500 hover:text-zinc-950"
+              }`}
           >
             By AR Tech Studio
           </a>
@@ -242,9 +226,8 @@ export function Footer() {
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className={`transition-colors uppercase ${
-                isDarkSurface ? "hover:text-white" : "hover:text-zinc-950"
-              }`}
+              className={`transition-colors uppercase ${isDarkSurface ? "hover:text-white" : "hover:text-zinc-950"
+                }`}
             >
               Top
             </button>

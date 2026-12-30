@@ -31,8 +31,8 @@ export function ProductSetScroller({
           <div className="w-full shrink-0 snap-start grid grid-cols-2 gap-2.5">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="w-full">
-                <div className="aspect-[3/4] rounded-xl bg-[#EFEFF1] animate-pulse" />
-                <div className="pt-3 h-10" />
+                <div className="aspect-[3/4] rounded-md bg-zinc-100 animate-pulse" />
+                <div className="pt-2.5 h-8" />
               </div>
             ))}
           </div>
@@ -55,16 +55,16 @@ export function ProductSetScroller({
         )}
       </div>
 
-      {/* Desktop: 4-card snap carousel */}
+      {/* Desktop: tight clean snap carousel */}
       <div
         ref={scrollerRef}
-        className="hidden md:flex gap-2.5 overflow-x-auto overflow-y-hidden snap-x snap-mandatory scroll-smooth overscroll-y-auto pb-2 no-scrollbar"
+        className="hidden md:flex gap-2 overflow-x-auto overflow-y-hidden snap-x snap-mandatory scroll-smooth overscroll-y-auto pb-2 no-scrollbar"
       >
         {!loaded
           ? Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className={`shrink-0 ${tileSizeClass} snap-start`}>
-              <div className="md:h-[486px] lg:h-[540px] rounded-xl bg-[#EFEFF1] animate-pulse" />
-              <div className="pt-3 h-10" />
+              <div className="aspect-[3/4] rounded-none bg-zinc-100 animate-pulse" />
+              <div className="pt-2.5 h-8" />
             </div>
           ))
           : products.map((p, idx) => (

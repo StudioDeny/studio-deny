@@ -3,12 +3,12 @@ import { shortProductName } from "@/lib/cardLabels";
 import type { Product } from "@/lib/productsStore";
 
 /**
- * Balanced single-row product card footer:
- * Anchors the title on the left and bold price + cutoff price on the right.
+ * Minimal product card footer:
+ * Clean light/regular title on the left and crisp price + cutoff price on the right.
  */
 export function ProductCardFooter({
   product,
-  className = "pt-3",
+  className = "pt-2.5 pb-0.5",
 }: {
   product: Pick<Product, "name" | "price" | "compareAt">;
   className?: string;
@@ -16,23 +16,23 @@ export function ProductCardFooter({
   const hasDiscount = Boolean(product.compareAt && product.compareAt > product.price);
 
   return (
-    <div className={`${className} px-1 flex items-baseline justify-between gap-4 min-w-0`}>
+    <div className={`${className} flex items-baseline justify-between gap-2.5 min-w-0`}>
       <h3
         title={product.name}
-        className="text-sm sm:text-[15px] font-medium tracking-[-0.015em] leading-snug text-foreground group-hover:text-foreground/70 transition-colors truncate"
+        className="text-[11.5px] sm:text-xs font-normal tracking-[-0.01em] leading-snug text-black/85 group-hover:text-black transition-colors truncate"
       >
         {shortProductName(product.name)}
       </h3>
 
       <div
-        className="flex items-baseline gap-1.5 shrink-0 tabular-nums"
+        className="flex items-baseline gap-1 shrink-0 tabular-nums"
         style={{ fontFamily: "'Space Grotesk', sans-serif" }}
       >
-        <span className="text-[13px] sm:text-sm font-bold tracking-[-0.01em] text-foreground/70">
+        <span className="text-[11.5px] sm:text-xs font-medium tracking-[-0.01em] text-black">
           {formatINR(product.price)}
         </span>
         {hasDiscount && (
-          <span className="text-[11px] text-muted-foreground/50 line-through">
+          <span className="text-[10px] font-normal text-black/45 line-through">
             {formatINR(product.compareAt!)}
           </span>
         )}

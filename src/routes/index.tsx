@@ -14,6 +14,8 @@ import { FaqSection } from "@/components/home/FaqSection";
 import { GenderSplit } from "@/components/home/GenderSplit";
 import { CategoryCarousel } from "@/components/home/CategoryCarousel";
 import { DenySpace } from "@/components/home/DenySpace";
+import { WorksShowcase } from "@/components/home/WorksShowcase";
+import { EditorialStatement } from "@/components/home/EditorialStatement";
 import { PopularNowGrid } from "@/components/home/PopularNowGrid";
 import { FabricTabsSection } from "@/components/home/FabricTabsSection";
 import { MotionPictureSection } from "@/components/home/MotionPictureSection";
@@ -66,8 +68,15 @@ const SECTION_COMPONENTS: Record<string, React.ComponentType> = {
 import { useMemo } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { useWebsiteSectionsOrder, useWebsiteSectionConfig } from "@/lib/websiteSections";
-import { HeroLogo } from "@/components/home/HeroLogo";
 import { sectionAnchor } from "@/lib/siteLinks";
+
+const WORKS_SHOWCASE_TYPES = new Set([
+  "gender_split",
+  "category_carousel",
+  "popular_now",
+  "sale",
+  "new_arrivals",
+]);
 
 function Index() {
   const allowedKeys = useMemo(() => Object.keys(SECTION_COMPONENTS), []);
@@ -122,10 +131,8 @@ function Index() {
   }, [hash, orderedTypes.length]);
 
   return (
-    <div ref={pageRef} className="bg-background text-foreground overflow-x-clip min-h-screen font-body">
-      {/* Carries the preloader's logo to the hero centre, then into the
-          navbar on scroll. Undefined until we know whether there is a hero. */}
-      <HeroLogo hasHero={heroLoaded ? heroVisible && heroSlides.length > 0 : undefined} />
+    <div ref={pageRef} className="bg-transparent text-foreground overflow-x-clip min-h-screen font-body">
+      {/* HeroLogo temporarily disabled per user request (HeroLogo.tsx preserved for later) */}
 
       {/* Only the admin's slides ever show. Until they load, an empty block
           holds the hero's space so the page doesn't jump. */}
@@ -135,15 +142,20 @@ function Index() {
         <HeroSlider slides={heroSlides} />
       ) : null}
 
-      {orderedTypes.map((type) => {
-        const Section = SECTION_COMPONENTS[type];
-        if (!Section) return null;
-        return (
-          <div key={type} id={sectionAnchor(type)} className="scroll-mt-[var(--topbar-h)]">
-            <Section />
-          </div>
-        );
-      })}
+      <WorksShowcase />
+      <EditorialStatement />
+
+      {orderedTypes
+        .filter((type) => !WORKS_SHOWCASE_TYPES.has(type))
+        .map((type) => {
+          const Comp = SECTION_COMPONENTS[type];
+          if (!Comp) return null;
+          return (
+            <div key={type} id={sectionAnchor(type)}>
+              <Comp />
+            </div>
+          );
+        })}
     </div>
   );
 }

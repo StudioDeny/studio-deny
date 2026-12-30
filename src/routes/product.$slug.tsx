@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { preloadResponsive } from "@/lib/preload";
 import { listProducts, getStoredProduct as getProduct, getMatchingProductSlugs, type Product, type GalleryItem, type Color } from "@/lib/productsStore";
 import { useCart, formatINR } from "@/context/CartContext";
-import { ProductCard } from "@/components/product/ProductCard";
+import { ProductTile } from "@/components/home/ProductTile";
 import { Reviews } from "@/components/product/Reviews";
 import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
@@ -396,22 +396,23 @@ function PDP() {
   };
 
   // Wishlist + share sit in the product info column, top-right, above the title.
+  const [openAccordion, setOpenAccordion] = useState<"desc" | "care" | "delivery" | null>("desc");
   const productActions = (
-    <div className="flex items-center gap-2 shrink-0">
+    <div className="flex items-center gap-3 shrink-0">
       <button
         type="button"
         aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
         aria-pressed={wished}
         onClick={() => toggle(product.slug)}
-        className={`size-9 rounded-full border flex items-center justify-center transition-all duration-200 ${wished ? "border-zinc-950 bg-zinc-950 text-white" : "border-black/10 bg-white/80 text-zinc-700 hover:border-zinc-950 hover:text-zinc-950"}`}
+        className="p-1 text-black/55 hover:text-black transition-colors cursor-pointer"
       >
-        <Heart className={`size-4 ${wished ? "fill-white" : ""}`} />
+        <Heart className={`size-4 ${wished ? "fill-black text-black" : ""}`} />
       </button>
       <button
         type="button"
         aria-label="Share product"
         onClick={handleShare}
-        className={`size-9 rounded-full border flex items-center justify-center transition-all duration-200 ${shared ? "border-zinc-950 bg-zinc-950 text-white" : "border-black/10 bg-white/80 text-zinc-700 hover:border-zinc-950 hover:text-zinc-950"}`}
+        className={`p-1 transition-colors cursor-pointer ${shared ? "text-black" : "text-black/55 hover:text-black"}`}
       >
         <Share2 className="size-4" />
       </button>
@@ -424,14 +425,14 @@ function PDP() {
       <div
         key={media.url}
         id={`pdp-photo-${index}`}
-        className="relative group bg-[#EAEBEE] overflow-hidden md:rounded-2xl md:ring-1 md:ring-inset md:ring-black/[0.06]"
-        style={{ aspectRatio: "4/5" }}
+        className="relative group w-full bg-zinc-100 overflow-hidden rounded-none"
+        style={{ aspectRatio: "3/4" }}
       >
         {media.type === "video" ? (
           <video
             src={media.url}
             autoPlay loop muted playsInline
-            className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+            className="absolute inset-0 w-full h-full object-cover object-center"
           />
         ) : (
           <img
@@ -441,205 +442,126 @@ function PDP() {
             })}
             style={skeletonStyle}
             alt={`${product.name} view ${index + 1}`}
-            className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+            className="absolute inset-0 w-full h-full object-cover object-top"
             loading={isFirst ? "eager" : "lazy"}
             fetchPriority={isFirst ? "high" : "auto"}
             decoding={isFirst ? "auto" : "async"}
           />
-        )}
-        {isFirst && product.badge && (
-          <span
-            className="absolute top-4 left-4 rounded-full bg-zinc-950/88 backdrop-blur-md text-white font-medium uppercase px-3 py-1 text-[9.5px] tracking-[0.16em] leading-none"
-          >
-            {product.badge}
-          </span>
-        )}
-        {galleryFlat.length > 1 && (
-          <span
-            className="hidden md:inline-flex items-center absolute bottom-3.5 right-3.5 rounded-full bg-white/75 backdrop-blur-md ring-1 ring-inset ring-black/[0.06] px-2.5 py-1 text-[10px] font-medium tabular-nums tracking-[0.08em] text-zinc-800 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-          >
-            {String(index + 1).padStart(2, "0")} / {String(galleryFlat.length).padStart(2, "0")}
-          </span>
         )}
       </div>
     );
   };
 
   return (
-    <div className="pb-24">
-      {/* Breadcrumbs */}
-      <div className="px-4 sm:px-8 lg:px-14 max-w-[1680px] mx-auto pt-5 pb-1">
-        <PageBreadcrumb
-          items={[
-            { label: "Shop", to: "/shop" },
-            ...(product.category
-              ? [{ label: product.category, to: `/collections/${product.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` }]
-              : []),
-            { label: product.name },
-          ]}
-        />
-      </div>
-
-      {/* grid-cols-1 (minmax(0,1fr)), not the implicit auto column: an auto column grows
-          to the thumbnail strip's min-content width, pushing the gallery off the right
-          edge of narrow phones. */}
-      <section className="px-4 sm:px-8 lg:px-14 max-w-[1680px] mx-auto mt-4 grid grid-cols-1 md:grid-cols-[1.35fr_1fr] lg:grid-cols-[1.55fr_1fr] gap-6 lg:gap-10">
-        {/* Image gallery with minimal vertical thumbnail rail on lg+ */}
-        <div className="flex gap-3.5 min-w-0 -mx-4 md:mx-0">
-          {galleryFlat.length > 1 && (
-            <div className="hidden lg:flex flex-col gap-2.5 w-16 sticky top-[calc(var(--topbar-h)+16px)] self-start shrink-0">
-              {galleryFlat.map((media, i) => {
-                const active = activeThumb === i;
+    <div
+      style={{ fontFamily: "'Helvetica Neue', 'Inter', system-ui, sans-serif" }}
+      className="bg-white text-black pb-24"
+    >
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 md:pt-10 grid grid-cols-1 md:grid-cols-[1.15fr_1fr] gap-8 lg:gap-16 items-start">
+        {/* Left: Vertical Scrollable Editorial Gallery (Uncropped & Viewport-Fitted) */}
+        <div className="min-w-0 w-full">
+          <div className="hidden md:flex md:flex-col gap-2">
+            {(() => {
+              let imgIndex = -1;
+              return galleryRows.map((row, rowIdx) => {
+                if (row.type === "standalone") {
+                  imgIndex += 1;
+                  return renderGalleryTile(row.item, imgIndex);
+                }
                 return (
+                  <div key={`half-${rowIdx}`} className="grid grid-cols-2 gap-2">
+                    {row.items.map((media) => {
+                      imgIndex += 1;
+                      return renderGalleryTile(media, imgIndex, true);
+                    })}
+                  </div>
+                );
+              });
+            })()}
+          </div>
+
+          {/* Mobile Swipe Stage */}
+          <div className="md:hidden -mx-4">
+            <div className="relative">
+              <div
+                ref={mobileGalleryRef}
+                onScroll={handleMobileGalleryScroll}
+                className="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-y-auto no-scrollbar"
+              >
+                {galleryFlat.map((media, i) => (
+                  <div key={media.url} className="w-full shrink-0 snap-center">
+                    {renderGalleryTile(media, i)}
+                  </div>
+                ))}
+              </div>
+              {galleryFlat.length > 1 && (
+                <span className="pointer-events-none absolute bottom-3 right-3 font-mono text-[10px] tabular-nums tracking-[0.12em] text-black/60">
+                  {String(mobileGalleryIndex + 1).padStart(2, "0")} / {String(galleryFlat.length).padStart(2, "0")}
+                </span>
+              )}
+            </div>
+            {galleryFlat.length > 1 && (
+              <div className="flex items-center justify-center gap-1.5 px-4 pt-3 pb-1">
+                {galleryFlat.map((media, i) => (
                   <button
                     key={media.url}
                     type="button"
-                    onClick={() => {
-                      playTap();
-                      setActiveThumb(i);
-                      document.getElementById(`pdp-photo-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-                    }}
-                    aria-label={`Jump to image ${i + 1}`}
-                    className="group/thumb relative w-14 aspect-[4/5] rounded-xl overflow-hidden bg-[#EAEBEE] transition-all duration-200"
-                  >
-                    {media.type === "video" ? (
-                      <video
-                        src={media.url}
-                        className={`w-full h-full object-cover transition-opacity duration-200 ${active ? "opacity-100" : "opacity-55 group-hover/thumb:opacity-90"}`}
-                        muted
-                        playsInline
-                      />
-                    ) : (
-                      <img
-                        src={thumbImage(media.url, 192)}
-                        style={skeletonStyle}
-                        alt=""
-                        width={56}
-                        height={70}
-                        loading="lazy"
-                        decoding="async"
-                        className={`w-full h-full object-cover object-top transition-opacity duration-200 ${active ? "opacity-100" : "opacity-55 group-hover/thumb:opacity-90"}`}
-                      />
-                    )}
-                    {active && (
-                      <motion.span
-                        layoutId="pdp-thumb-ring"
-                        transition={{ type: "spring", stiffness: 520, damping: 38 }}
-                        className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-inset ring-zinc-950"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="flex-1 flex flex-col min-w-0">
-            <div className="hidden md:flex md:flex-col gap-3">
-              {(() => {
-                let imgIndex = -1;
-                return galleryRows.map((row, rowIdx) => {
-                  if (row.type === "standalone") {
-                    imgIndex += 1;
-                    return renderGalleryTile(row.item, imgIndex);
-                  }
-                  return (
-                    <div key={`half-${rowIdx}`} className="grid grid-cols-2 gap-3">
-                      {row.items.map((media) => {
-                        imgIndex += 1;
-                        return renderGalleryTile(media, imgIndex, true);
-                      })}
-                    </div>
-                  );
-                });
-              })()}
-            </div>
-
-            <div className="md:hidden">
-              <div className="relative">
-                <div
-                  ref={mobileGalleryRef}
-                  onScroll={handleMobileGalleryScroll}
-                  className="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-y-auto no-scrollbar"
-                >
-                  {galleryFlat.map((media, i) => (
-                    <div key={media.url} className="w-full shrink-0 snap-center">
-                      {renderGalleryTile(media, i)}
-                    </div>
-                  ))}
-                </div>
-                {galleryFlat.length > 1 && (
-                  <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-white/80 backdrop-blur-md ring-1 ring-inset ring-black/[0.06] px-2.5 py-1 text-[10px] font-medium tabular-nums tracking-[0.08em] text-zinc-900">
-                    {String(mobileGalleryIndex + 1).padStart(2, "0")} / {String(galleryFlat.length).padStart(2, "0")}
-                  </span>
-                )}
+                    onClick={() => scrollMobileGalleryTo(i)}
+                    aria-label={`View image ${i + 1}`}
+                    className={`h-[1.5px] transition-all duration-300 ${mobileGalleryIndex === i ? "w-6 bg-black" : "w-2 bg-black/20"
+                      }`}
+                  />
+                ))}
               </div>
-              {galleryFlat.length > 1 && (
-                <div className="flex items-center justify-center gap-1.5 px-4 pt-3 pb-1">
-                  {galleryFlat.map((media, i) => (
-                    <button
-                      key={media.url}
-                      type="button"
-                      onClick={() => scrollMobileGalleryTo(i)}
-                      aria-label={`View image ${i + 1}`}
-                      className={`h-1 rounded-full transition-all duration-300 ${mobileGalleryIndex === i ? "w-6 bg-zinc-950" : "w-2 bg-black/15"
-                        }`}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
+            )}
           </div>
         </div>
 
-        {/* Product Info — Represent-style unified frosted purchase sheet */}
-        <div className="md:sticky md:top-24 md:self-start flex flex-col min-w-0">
-          <div className="lg:sticky lg:top-[calc(var(--topbar-h)+16px)] rounded-2xl bg-[#F3F4F6]/85 backdrop-blur-md ring-1 ring-inset ring-black/[0.06] p-6 sm:p-7 flex flex-col gap-6">
-            {/* Header: Category, Title, Price, Actions */}
-            <div className="flex flex-col gap-3">
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <span className="text-[10px] font-medium tracking-[0.2em] uppercase text-zinc-500">
-                    {product.category}
-                  </span>
-                  <h1 className="font-display font-medium text-2xl sm:text-[28px] tracking-[-0.03em] leading-[1.1] mt-1.5 text-zinc-950">
-                    {product.name}
-                  </h1>
-                </div>
-                {productActions}
-              </div>
+        {/* Right: Calm, Spacious Purchase Column */}
+        <div className="md:sticky md:top-10 flex flex-col py-2 min-w-0">
+          <div className="w-full max-w-[460px] mx-auto md:mx-0 flex flex-col gap-6">
+            {/* Breadcrumb + Unboxed Wishlist/Share */}
+            <div className="flex items-center justify-between gap-4">
+              <PageBreadcrumb
+                items={[
+                  { label: "Shop", to: "/shop" },
+                  ...(product.category
+                    ? [{ label: product.category, to: `/collections/${product.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` }]
+                    : []),
+                ]}
+              />
+              {productActions}
+            </div>
 
-              <div className="flex items-center justify-between gap-3 pt-1">
-                <div className="flex items-baseline gap-2.5 tabular-nums">
-                  <span className="text-zinc-950 font-semibold text-xl tracking-[-0.02em]">
-                    {formatINR(displayPrice)}
-                  </span>
-                  {product.compareAt && (
-                    <span className="text-zinc-400 line-through text-sm">
-                      {formatINR(product.compareAt)}
-                    </span>
-                  )}
-                </div>
+            {/* Title + Price Row */}
+            <div className="flex items-baseline justify-between gap-4">
+              <h1 className="text-xl sm:text-2xl font-normal tracking-[-0.025em] leading-[1.15] text-black">
+                {product.name}
+              </h1>
+              <div className="flex items-baseline gap-2 shrink-0 tabular-nums">
+                <span
+                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                  className="text-black font-medium text-base sm:text-lg"
+                >
+                  {formatINR(displayPrice)}
+                </span>
                 {product.compareAt && (
-                  <span className="text-[10px] font-medium tracking-[0.12em] uppercase px-2.5 py-1 rounded-full bg-zinc-950 text-white">
-                    Save {Math.round(((product.compareAt - displayPrice) / product.compareAt) * 100)}%
+                  <span
+                    style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                    className="text-black/35 line-through text-xs"
+                  >
+                    {formatINR(product.compareAt)}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-zinc-400">Inclusive of all taxes · Dispatched within 48h</p>
             </div>
 
             {/* Colour */}
             {colorOptions.length > 0 && (
-              <div className="flex items-center justify-between gap-4 pt-5 border-t border-black/[0.06]">
-                <div>
-                  <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-400">
-                    Colour
-                  </div>
-                  <div className="text-xs font-medium text-zinc-950 mt-0.5">
-                    {(colorOptions.find((c) => c.key === effectiveColorKey) ?? colorOptions[0]).name}
-                  </div>
-                </div>
+              <div className="flex items-center justify-between gap-4 pt-5 border-t border-black/10">
+                <span className="text-[11px] font-normal tracking-[-0.01em] text-black/50">
+                  {(colorOptions.find((c) => c.key === effectiveColorKey) ?? colorOptions[0]).name}
+                </span>
                 <div className="flex flex-wrap justify-end gap-2">
                   {colorOptions.map((c) => {
                     const isSelected = effectiveColorKey === c.key;
@@ -649,20 +571,13 @@ function PDP() {
                         type="button"
                         onClick={() => { playTap(); setSelectedColor(c.key); }}
                         aria-pressed={isSelected}
-                        className="relative size-8 shrink-0 rounded-full flex items-center justify-center p-[3px]"
+                        className={`relative size-5 shrink-0 p-[2px] cursor-pointer border transition-colors ${
+                          isSelected ? "border-black" : "border-transparent hover:border-black/35"
+                        }`}
                         aria-label={`Select color ${c.name}`}
                       >
-                        {isSelected ? (
-                          <motion.span
-                            layoutId="pdp-color-ring"
-                            transition={{ type: "spring", stiffness: 520, damping: 38 }}
-                            className="absolute inset-0 rounded-full border-[1.5px] border-zinc-950"
-                          />
-                        ) : (
-                          <span className="absolute inset-0 rounded-full border border-black/15 hover:border-zinc-500 transition-colors" />
-                        )}
                         <span
-                          className="relative z-10 w-full h-full block rounded-full border border-black/10"
+                          className="w-full h-full block border border-black/10"
                           style={{ backgroundColor: c.hex }}
                         />
                       </button>
@@ -674,291 +589,173 @@ function PDP() {
 
             {/* Size */}
             {!singleVariant && (
-              <div className="space-y-3 pt-5 border-t border-black/[0.06]">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-400">
-                    Select Size{size ? <span className="text-zinc-950 ml-1.5">— {size}</span> : null}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-black/45 flex items-center">
+                    <span>Size</span>
+                    <AnimatePresence mode="wait" initial={false}>
+                      {size && (
+                        <motion.span
+                          key={size}
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.16, ease: "easeOut" }}
+                          className="text-black ml-1.5 inline-block"
+                        >
+                          {size}
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </span>
                   <Link
                     to="/size-guide"
-                    className="text-[11px] font-medium text-zinc-600 hover:text-zinc-950 transition-colors"
+                    className="text-black/50 hover:text-black transition-colors"
                   >
-                    Size Guide
+                    Size guide
                   </Link>
                 </div>
-                <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
+                <div className="grid grid-cols-4 sm:grid-cols-5 gap-1.5">
                   {sizeOptions.map((opt: SizeOption) => {
                     const isSelected = opt.variantId ? opt.variantId === variantId : size === opt.size;
                     return (
-                      <button
+                      <motion.button
                         key={opt.variantId ?? opt.size}
+                        type="button"
+                        whileTap={opt.inStock ? { scale: 0.96 } : undefined}
                         onClick={() => { playTap(); handleSizeSelect(opt); }}
                         disabled={!opt.inStock}
-                        className={`relative h-10 rounded-lg text-xs font-medium transition-colors duration-200 flex items-center justify-center ${isSelected
-                          ? "text-white"
+                        className={`relative h-9 font-mono text-[11px] transition-colors duration-200 flex items-center justify-center cursor-pointer ${isSelected
+                          ? "text-white border border-black"
                           : opt.inStock
-                            ? "bg-white text-zinc-900 ring-1 ring-inset ring-black/[0.08] hover:ring-zinc-950"
-                            : "bg-black/[0.03] text-zinc-400/50 cursor-not-allowed line-through"
+                            ? "bg-white text-black border border-black/15 hover:border-black"
+                            : "bg-white text-black/25 border border-black/10 cursor-not-allowed line-through"
                           }`}
                       >
                         {isSelected && (
                           <motion.span
-                            layoutId="pdp-size-pill"
+                            layoutId="pdp-size-active"
                             transition={{ type: "spring", stiffness: 520, damping: 38 }}
-                            className="absolute inset-0 rounded-lg bg-zinc-950"
+                            className="absolute inset-0 bg-black"
                           />
                         )}
                         <span className="relative z-10">{opt.size}</span>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
               </div>
             )}
 
-            {/* Stock Warning */}
+            {/* Stock Note (only when low or OOS) */}
             {(isOOS ||
               (singleVariant && singleVariant.stock <= 5) ||
               (!singleVariant && sizeOptions.filter((o) => o.inStock).length <= 2 && sizeOptions.length > 0) ||
               (!singleVariant && product.stock <= 5 && sizeOptions.length === 0)) && (
-                <div className="-mt-3">
-                  {isOOS ? (
-                    <div className="text-zinc-500 flex items-center gap-2 text-xs">
-                      Sold out — check back soon
-                    </div>
-                  ) : singleVariant ? (
-                    singleVariant.stock <= 5 ? (
-                      <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 text-amber-800 px-3 py-1 text-[11px] font-medium">
-                        <Zap className="size-3" /> Only {singleVariant.stock} left in stock
-                      </div>
-                    ) : null
-                  ) : sizeOptions.filter((o) => o.inStock).length <= 2 && sizeOptions.length > 0 ? (
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 text-amber-800 px-3 py-1 text-[11px] font-medium">
-                      <Zap className="size-3" /> Limited stock left
-                    </div>
-                  ) : product.stock <= 5 && sizeOptions.length === 0 ? (
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 text-amber-800 px-3 py-1 text-[11px] font-medium">
-                      <Zap className="size-3" /> Only {product.stock} left in stock
-                    </div>
-                  ) : null}
+                <div className="-mt-3 text-[11px] text-black/55">
+                  {isOOS
+                    ? "Out of stock"
+                    : singleVariant && singleVariant.stock <= 5
+                      ? `Only ${singleVariant.stock} left`
+                      : sizeOptions.filter((o) => o.inStock).length <= 2 && sizeOptions.length > 0
+                        ? "Limited stock"
+                        : product.stock <= 5 && sizeOptions.length === 0
+                          ? `Only ${product.stock} left`
+                          : null}
                 </div>
               )}
 
-            {/* Primary CTA */}
-            <div className="flex items-center gap-2.5">
-              {!isOOS && (
-                <div className="hidden sm:flex items-center rounded-full bg-white ring-1 ring-inset ring-black/[0.08] h-12 px-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setQty((q) => Math.max(1, q - 1))}
-                    disabled={qty <= 1}
-                    className="size-9 rounded-full flex items-center justify-center text-zinc-700 hover:bg-black/5 transition-colors disabled:opacity-30 disabled:pointer-events-none"
-                    aria-label="Decrease quantity"
-                  >
-                    <Minus className="size-3.5" />
-                  </button>
-                  <span className="text-center w-7 text-xs font-medium tabular-nums text-zinc-950">{qty}</span>
-                  <button
-                    type="button"
-                    onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
-                    disabled={qty >= maxQty}
-                    className="size-9 rounded-full flex items-center justify-center text-zinc-700 hover:bg-black/5 transition-colors disabled:opacity-30 disabled:pointer-events-none"
-                    aria-label="Increase quantity"
-                  >
-                    <Plus className="size-3.5" />
-                  </button>
-                </div>
-              )}
-
+            {/* Single Primary CTA */}
+            <div>
               {isOOS ? (
                 <button
                   onClick={handleNotifyMe}
                   disabled={notifyRequested}
-                  className="cta cta-secondary w-full h-12 rounded-full font-medium text-xs tracking-[0.14em] transition-all duration-300 flex items-center justify-center gap-2.5 border border-zinc-950 text-zinc-950 hover:bg-zinc-950 hover:text-white disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full h-11 rounded-none font-mono font-medium text-[10.5px] tracking-[0.2em] uppercase transition-colors border border-black text-black hover:bg-black hover:text-white disabled:opacity-50 cursor-pointer"
                 >
-                  {notifyRequested ? "✓ We'll let you know" : "Notify me when back"}
+                  {notifyRequested ? "We'll notify you" : "Notify when available"}
                 </button>
               ) : (
                 <button
                   onClick={handleAdd}
                   disabled={!size}
-                  className={`cta w-full sm:flex-1 h-12 ${added ? "cta-success" : "cta-primary"}`}
+                  className={`w-full h-11 rounded-none font-mono font-medium text-[10.5px] tracking-[0.2em] uppercase transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                    added ? "bg-red-600 text-white" : "bg-black text-white hover:bg-black/85"
+                  }`}
                 >
-                  {added ? "✓ Added to bag" : size ? "Add to bag" : "Select a size"}
+                  {added ? "Added to bag" : size ? "Add to bag" : "Select size"}
                 </button>
               )}
             </div>
 
-            {/* Trust Strip — 3 clean micro-cards */}
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { icon: Truck, label: "Free Ship", sub: "₹999+" },
-                { icon: RotateCcw, label: "7-Day", sub: "Easy Returns" },
-                { icon: ShieldCheck, label: "Secure", sub: "COD & UPI" },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-xl bg-black/[0.03] px-2 py-2.5 flex flex-col items-center text-center gap-1"
-                >
-                  <item.icon className="size-3.5 text-zinc-700" strokeWidth={1.6} />
-                  <span className="text-[10.5px] font-medium text-zinc-900 leading-none">{item.label}</span>
-                  <span className="text-[9.5px] text-zinc-400 leading-none">{item.sub}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Details / Washcare / Shipping Tabs */}
-            <div className="pt-5 border-t border-black/[0.06]">
-              <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-black/[0.045]">
-                {[
-                  { id: "desc" as const, label: "Details" },
-                  { id: "care" as const, label: "Washcare" },
-                  { id: "delivery" as const, label: "Shipping" },
-                ].map((t) => {
-                  const active = tab === t.id;
-                  return (
+            {/* Minimal Hairline Accordions */}
+            <div className="border-t border-black/10 divide-y divide-black/10">
+              {([
+                { id: "desc" as const, label: "Details" },
+                { id: "care" as const, label: "Care" },
+                { id: "delivery" as const, label: "Shipping & Returns" },
+              ]).map((item) => {
+                const isOpen = openAccordion === item.id;
+                return (
+                  <div key={item.id}>
                     <button
-                      key={t.id}
                       type="button"
-                      onClick={() => { playTap(); setTab(t.id); }}
-                      className={`relative py-2 px-3 rounded-full text-center text-[11px] font-medium transition-colors ${active ? "text-zinc-950" : "text-zinc-500 hover:text-zinc-800"
-                        }`}
+                      onClick={() => {
+                        playTap();
+                        setOpenAccordion(isOpen ? null : item.id);
+                      }}
+                      className="w-full py-3.5 flex items-center justify-between text-left text-[12px] font-normal tracking-[-0.01em] text-black hover:opacity-70 transition-opacity cursor-pointer"
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="pdp-desc-tab"
-                          transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                          className="absolute inset-0 rounded-full bg-white shadow-2xs"
-                        />
-                      )}
-                      <span className="relative z-10">{t.label}</span>
+                      <span>{item.label}</span>
+                      <span className="font-mono text-xs text-black/45">{isOpen ? "−" : "+"}</span>
                     </button>
-                  );
-                })}
-              </div>
 
-              <div className="pt-4 text-zinc-600 overflow-hidden">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={tab}
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -10 }}
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    {tab === "desc" && (() => {
-                      const rawMat: string = (product.material ?? "").trim();
-                      const specLines: string[] = rawMat
-                        ? rawMat
-                          .split(/<\/p>|<\/li>|<br\s*\/?>|\n/i)
-                          .map((chunk: string) => stripHtml(chunk).trim())
-                          .filter(Boolean)
-                        : [];
-
-                      const keyValueSpecs: { label: string; value: string }[] = specLines
-                        .map((line: string) => {
-                          const idx = line.indexOf(":");
-                          if (idx <= 0 || idx > 28) return null;
-                          return { label: line.slice(0, idx).trim(), value: line.slice(idx + 1).trim() };
-                        })
-                        .filter((x: { label: string; value: string } | null): x is { label: string; value: string } => Boolean(x && x.label && x.value));
-
-                      const plainMat = stripHtml(rawMat);
-                      const gsmMatch = plainMat.match(/(\d+\s*GSM)/i)?.[1];
-                      const cleanFabric = plainMat
-                        .replace(/,?\s*\d+\s*GSM\.?/i, "")
-                        .replace(/\.$/, "")
-                        .trim();
-
-                      return (
-                        <div className="space-y-4">
-                          {(keyValueSpecs.length > 0 || plainMat) && (
-                            <div className="divide-y divide-black/[0.06] border-y border-black/[0.06]">
-                              {keyValueSpecs.length > 0 ? (
-                                keyValueSpecs.map((spec) => (
-                                  <div key={spec.label} className="py-2.5 flex items-baseline justify-between gap-4">
-                                    <span className="text-[10.5px] uppercase tracking-[0.14em] text-zinc-400 shrink-0">
-                                      {spec.label}
-                                    </span>
-                                    <span className="text-xs font-medium text-zinc-900 text-right">
-                                      {spec.value}
-                                    </span>
-                                  </div>
-                                ))
-                              ) : (
-                                <>
-                                  <div className="py-2.5 flex items-baseline justify-between gap-4">
-                                    <span className="text-[10.5px] uppercase tracking-[0.14em] text-zinc-400 shrink-0">
-                                      Material
-                                    </span>
-                                    <span className="text-xs font-medium text-zinc-900 text-right">
-                                      {cleanFabric || plainMat}
-                                    </span>
-                                  </div>
-                                  {gsmMatch && (
-                                    <div className="py-2.5 flex items-baseline justify-between gap-4">
-                                      <span className="text-[10.5px] uppercase tracking-[0.14em] text-zinc-400 shrink-0">
-                                        Weight
-                                      </span>
-                                      <span className="text-xs font-medium text-zinc-900 text-right">
-                                        {gsmMatch.toUpperCase()}
-                                      </span>
-                                    </div>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                          className="overflow-hidden"
+                        >
+                          <div className="pb-4 text-[12.5px] leading-relaxed text-black/60">
+                            {item.id === "desc" && (() => {
+                              const rawMat: string = (product.material ?? "").trim();
+                              const plainMat = stripHtml(rawMat);
+                              return (
+                                <div className="space-y-2.5">
+                                  {plainMat && <p className="text-black/75">{plainMat}</p>}
+                                  {stripHtml(product.description) && (
+                                    <RichText
+                                      html={product.description}
+                                      className="text-[12.5px] text-black/60 leading-relaxed space-y-2 [&_strong]:font-medium [&_strong]:text-black"
+                                    />
                                   )}
-                                </>
-                              )}
-                            </div>
-                          )}
-
-                          {stripHtml(product.description) && (
-                            <RichText
-                              html={product.description}
-                              className="text-[13px] text-zinc-600 leading-relaxed space-y-2 [&_strong]:font-medium [&_strong]:text-zinc-900"
-                            />
-                          )}
-                        </div>
-                      );
-                    })()}
-
-                    {tab === "care" && (
-                      <RichText
-                        html={
-                          product.materialCare ||
-                          "Machine wash cold inside out. Hang dry. Do not bleach. Do not tumble dry. Do not iron directly over prints."
-                        }
-                        className="text-[13px] text-zinc-600 leading-relaxed space-y-2"
-                      />
-                    )}
-
-                    {tab === "delivery" && (
-                      <div className="space-y-3">
-                        <div className="divide-y divide-black/[0.06] border-y border-black/[0.06]">
-                          {[
-                            { label: "Dispatch", value: "Within 48 hours" },
-                            { label: "Free Shipping", value: "Orders ₹999+" },
-                            { label: "Returns", value: "7-day easy exchange" },
-                          ].map((row) => (
-                            <div key={row.label} className="py-2.5 flex items-baseline justify-between gap-4">
-                              <span className="text-[10.5px] uppercase tracking-[0.14em] text-zinc-400 shrink-0">
-                                {row.label}
-                              </span>
-                              <span className="text-xs font-medium text-zinc-900 text-right">
-                                {row.value}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                        <p className="text-[13px] text-zinc-600 leading-relaxed">
-                          Cash on Delivery and Razorpay accepted.{" "}
-                          <Link to="/track-order" className="text-zinc-950 font-medium hover:opacity-70 transition-opacity">
-                            Track order
-                          </Link>
-                        </p>
-                      </div>
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+                                </div>
+                              );
+                            })()}
+                            {item.id === "care" && (
+                              <RichText
+                                html={
+                                  product.materialCare ||
+                                  "Machine wash cold inside out. Hang dry. Do not bleach, tumble dry, or iron directly over prints."
+                                }
+                                className="text-[12.5px] text-black/60 leading-relaxed"
+                              />
+                            )}
+                            {item.id === "delivery" && (
+                              <p>
+                                Dispatched within 48 hours. Free shipping on orders ₹999+. 7-day easy returns &amp; exchanges.
+                              </p>
+                            )}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -966,45 +763,39 @@ function PDP() {
 
       {/* Matching / Pair It With Products */}
       {matchingProducts.length > 0 && (
-        <section className="px-4 sm:px-8 lg:px-14 mt-16 md:mt-20 max-w-[1680px] mx-auto">
-          <div className="mb-7">
-            <div className="text-mono text-[10px] tracking-[0.26em] uppercase text-zinc-500 mb-1.5">
-              COMPLETE THE LOOK
-            </div>
-            <h2
-              className="font-medium tracking-[-0.02em] text-zinc-950 uppercase"
-              style={{ fontSize: "clamp(1.35rem, 2.2vw, 1.9rem)" }}
-            >
-              PAIR IT WITH
+        <section className="px-4 sm:px-8 lg:px-12 mt-16 md:mt-24 max-w-[1680px] mx-auto border-t border-black/10 pt-10">
+          <div className="mb-6 flex items-baseline justify-between gap-4">
+            <h2 className="text-lg sm:text-xl font-bold tracking-[-0.03em] text-black uppercase">
+              Pair It With
             </h2>
+            <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-black/45">
+              COMPLETE THE LOOK
+            </span>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-2.5 gap-y-7 sm:gap-x-3.5 sm:gap-y-10">
-            {matchingProducts.map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5 sm:gap-2">
+            {matchingProducts.map((p) => <ProductTile key={p.slug} product={p} sizeClass="w-full" />)}
           </div>
         </section>
       )}
 
       {/* Reviews Section */}
-      <div className="mt-16 md:mt-20 border-t border-black/8 pt-14 md:pt-16">
+      <div className="mt-16 md:mt-24 border-t border-black/10 pt-14 md:pt-16">
         <Reviews slug={product.slug} />
       </div>
 
       {/* Related Products */}
       {related.length > 0 && (
-        <section className="px-4 sm:px-8 lg:px-14 max-w-[1680px] mx-auto mt-16 md:mt-20">
-          <div className="mb-7">
-            <div className="text-mono text-[10px] tracking-[0.26em] uppercase text-zinc-500 mb-1.5">
-              MORE FROM THE DROP
-            </div>
-            <h2
-              className="font-medium tracking-[-0.02em] text-zinc-950 uppercase"
-              style={{ fontSize: "clamp(1.35rem, 2.2vw, 1.9rem)" }}
-            >
-              YOU MIGHT ALSO RUN
+        <section className="px-4 sm:px-8 lg:px-12 max-w-[1680px] mx-auto mt-16 md:mt-24 border-t border-black/10 pt-10">
+          <div className="mb-6 flex items-baseline justify-between gap-4">
+            <h2 className="text-lg sm:text-xl font-bold tracking-[-0.03em] text-black uppercase">
+              You Might Also Like
             </h2>
+            <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-black/45">
+              MORE FROM THE DROP
+            </span>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-2.5 gap-y-7 sm:gap-x-3.5 sm:gap-y-10">
-            {related.map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5 sm:gap-2">
+            {related.map((p) => <ProductTile key={p.slug} product={p} sizeClass="w-full" />)}
           </div>
         </section>
       )}

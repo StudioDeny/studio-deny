@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { buildMeta, buildLinks, SITE_URL } from "@/lib/seo";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { PageBreadcrumb } from "@/components/ui/PageBreadcrumb";
 import { useScrollAnchor } from "@/hooks/useScrollAnchor";
 import { listProducts, type Product } from "@/lib/productsStore";
@@ -15,7 +16,7 @@ import {
   activeFilterCount,
   type Filters,
 } from "@/lib/productFilters";
-import { ProductCard } from "@/components/product/ProductCard";
+import { ProductTile } from "@/components/home/ProductTile";
 import { ProductFilterBar, ProductFilterSidebar, useFilterFacts, useSidebarOpen } from "@/components/product/ProductFilterBar";
 import { preloadResponsive } from "@/lib/preload";
 import { responsiveImage } from "@/lib/image";
@@ -41,6 +42,8 @@ function Shop() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [gridCols, setGridCols] = useState<2 | 4 | 6>(4);
+  const [mobileCols, setMobileCols] = useState<1 | 2>(2);
   const [loyaltySettings, setLoyaltySettings] = useState(DEFAULT_LOYALTY_SETTINGS);
   const facts = useFilterFacts();
   const [sidebarOpen, toggleSidebar] = useSidebarOpen();
@@ -90,117 +93,202 @@ function Shop() {
   };
 
   const pageLabel = filters.best ? "Best Sellers" : filters.arrivals ? "New Arrivals" : filters.onSale ? "Sale" : "Shop";
+  const pageTitle = filters.best ? "BEST SELLERS" : filters.arrivals ? "NEW ARRIVALS" : filters.onSale ? "SALE" : "SHOP";
+  const bannerVideo = filters.arrivals
+    ? "/videos/studio-deny-2.mp4"
+    : filters.best
+      ? "/videos/studio-deny-3.mp4"
+      : filters.onSale
+        ? "/videos/studio-deny-4.mp4"
+        : "/videos/studio-deny-1.mp4";
+
+  const gridSwitcher = (
+    <>
+      <div className="flex md:hidden items-center gap-2" role="group" aria-label="Grid columns">
+        {([1, 2] as const).map((cols) => {
+          const active = mobileCols === cols;
+          return (
+            <button
+              key={cols}
+              type="button"
+              onClick={() => setMobileCols(cols)}
+              aria-label={`${cols} column${cols > 1 ? "s" : ""}`}
+              aria-pressed={active}
+              className={`p-1 transition-colors cursor-pointer ${
+                active ? "text-black" : "text-black/25 hover:text-black/65"
+              }`}
+            >
+              <span className="flex items-center gap-[1.5px] h-3">
+                {Array.from({ length: cols }).map((_, idx) => (
+                  <span key={idx} className={`${cols === 1 ? "w-[4px]" : "w-[2px]"} h-full bg-current block`} />
+                ))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="hidden md:flex items-center gap-2" role="group" aria-label="Grid columns">
+        {([2, 4, 6] as const).map((cols) => {
+          const active = gridCols === cols;
+          return (
+            <button
+              key={cols}
+              type="button"
+              onClick={() => setGridCols(cols)}
+              aria-label={`${cols} columns`}
+              aria-pressed={active}
+              className={`p-1 transition-colors cursor-pointer ${
+                active ? "text-black" : "text-black/25 hover:text-black/65"
+              }`}
+            >
+              <span className="flex items-center gap-[1.5px] h-3">
+                {Array.from({ length: cols }).map((_, idx) => (
+                  <span key={idx} className="w-[2px] h-full bg-current block" />
+                ))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+
+  const gridClass = `grid ${mobileCols === 1 ? "grid-cols-1" : "grid-cols-2"} ${
+    gridCols === 2 ? "md:grid-cols-2" : gridCols === 6 ? "md:grid-cols-6" : "md:grid-cols-4"
+  } gap-1.5 sm:gap-2`;
 
   return (
-    <section ref={pageRef} className="px-4 sm:px-8 lg:px-14 pt-6 md:pt-10 pb-20 max-w-[1680px] mx-auto">
-      <div className="mb-5 flex justify-center md:justify-start">
-        <PageBreadcrumb items={[{ label: pageLabel }]} />
-      </div>
-      <header className="mb-8 md:mb-10 max-w-2xl mx-auto text-center">
-        <div className="text-mono text-[10px] tracking-[0.28em] text-zinc-500 uppercase mb-2">
-          STUDIO DENY
-        </div>
-        {/* ?best=1 is the Best Sellers page; ?arrivals=1 is the New Arrivals page. */}
-        <h1
-          className="font-medium tracking-[-0.025em] text-zinc-950 uppercase"
-          style={{ fontSize: "clamp(1.75rem, 3vw, 2.5rem)", lineHeight: 1.08 }}
+    <section ref={pageRef} className="bg-white min-h-screen">
+      {/* Full-Bleed Shop Banner Hero */}
+      <div className="dark-section relative w-full h-[46svh] sm:h-[58svh] min-h-[320px] overflow-hidden bg-black">
+        <video
+          key={bannerVideo}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
         >
-          {filters.best ? "BEST SELLERS" : filters.arrivals ? "NEW ARRIVALS" : filters.onSale ? "SALE" : "SHOP"}
-        </h1>
-      </header>
+          <source src={bannerVideo} type="video/mp4" />
+        </video>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/15"
+        />
 
-      <div className="md:flex md:items-start md:gap-6">
-      <ProductFilterSidebar
-        open={sidebarOpen}
-        filters={filters}
-        options={options}
-        onChange={setFilters}
-        onClear={clearAll}
-        allCategoriesLabel="ALL CATEGORIES"
-        showSearch
-      />
-      <div className="min-w-0 flex-1">
-      <ProductFilterBar
-        sidebar
-        sidebarOpen={sidebarOpen}
-        onToggleSidebar={toggleSidebar}
-        filters={filters}
-        options={options}
-        onChange={setFilters}
-        onClear={clearAll}
-        resultCount={filteredItems.length}
-        allCategoriesLabel="ALL CATEGORIES"
-        showSearch
-      />
-
-      <div className="mt-7">
-        {!loaded ? (
-          <div className="grid gap-x-2.5 gap-y-7 sm:gap-x-3.5 sm:gap-y-10 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i}>
-                <div className="aspect-[3/4] rounded-2xl media-shimmer" />
-                <div className="mt-2.5 h-8 rounded bg-black/[0.04]" />
-              </div>
-            ))}
+        <div className="relative z-10 h-full flex flex-col justify-end px-4 sm:px-8 lg:px-14 pb-8 sm:pb-12 text-white">
+          <div className="mb-3">
+            <PageBreadcrumb variant="dark" items={[{ label: pageLabel }]} />
           </div>
-        ) : items.length === 0 ? (
-          <div className="py-32 text-center">
-            <div className="text-display text-muted-foreground/30" style={{ fontSize: "clamp(48px, 8vw, 96px)" }}>
-              NOTHING
-            </div>
-            <p className="text-mono text-muted-foreground mt-3" style={{ fontSize: "11px", letterSpacing: "0.3em" }}>
-              TRY ANOTHER FILTER COMBO
-            </p>
-            {activeFilterCount(filters) > 0 && (
-              <button
-                onClick={clearAll}
-                className="mt-6 border border-border px-6 py-2.5 text-mono text-muted-foreground hover:border-primary hover:text-primary transition-colors inline-block"
-                style={{ fontSize: "11px", letterSpacing: "0.2em" }}
-              >
-                CLEAR FILTERS
-              </button>
-            )}
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-2.5 gap-y-7 sm:gap-x-3.5 sm:gap-y-10">
-              {items.map((p, i) => <ProductCard key={p.slug} product={p} index={i} priority={i < 4} />)}
-            </div>
+          <h1
+            style={{ fontFamily: "'Helvetica Neue', 'Inter', system-ui, sans-serif" }}
+            className="font-bold uppercase tracking-[-0.045em] leading-[0.95] text-white"
+          >
+            <span className="text-4xl sm:text-5xl lg:text-6xl block">{pageTitle}</span>
+          </h1>
+        </div>
+      </div>
 
-            {totalPages > 1 && (
-              <div className="mt-20 border-t border-border pt-10 flex items-center justify-between">
-                <button
-                  disabled={page === 1}
-                  onClick={() => goToPage(page - 1)}
-                  className="text-mono text-xs tracking-[0.2em] uppercase disabled:opacity-20 hover:text-primary transition-colors"
-                >
-                  PREV
-                </button>
-                <div className="flex gap-4">
-                  {Array.from({ length: totalPages }).map((_, i) => (
-                    <button
-                      key={i}
-                      onClick={() => goToPage(i + 1)}
-                      aria-current={page === i + 1 ? "page" : undefined}
-                      className={`text-mono text-xs tracking-widest ${page === i + 1 ? "text-primary font-bold" : "text-muted-foreground hover:text-foreground"}`}
-                    >
-                      {i + 1}
-                    </button>
+      {/* Sharp Product Grid + Sidebar Filters */}
+      <div className="px-3 sm:px-5 lg:px-8 pt-6 sm:pt-8 pb-20">
+        <div className="md:flex md:items-start md:gap-6">
+          <ProductFilterSidebar
+            open={sidebarOpen}
+            filters={filters}
+            options={options}
+            onChange={setFilters}
+            onClear={clearAll}
+            allCategoriesLabel="ALL CATEGORIES"
+            showSearch
+          />
+          <div className="min-w-0 flex-1">
+            <ProductFilterBar
+              sidebar
+              sidebarOpen={sidebarOpen}
+              onToggleSidebar={toggleSidebar}
+              filters={filters}
+              options={options}
+              onChange={setFilters}
+              onClear={clearAll}
+              resultCount={filteredItems.length}
+              allCategoriesLabel="ALL CATEGORIES"
+              showSearch
+              trailing={gridSwitcher}
+            />
+
+            <div className="mt-5">
+              {!loaded ? (
+                <div className={gridClass}>
+                  {Array.from({ length: 8 }).map((_, i) => (
+                    <div key={i}>
+                      <div className="aspect-[3/4] rounded-none bg-zinc-100 animate-pulse" />
+                      <div className="mt-2 h-7" />
+                    </div>
                   ))}
                 </div>
-                <button
-                  disabled={page === totalPages}
-                  onClick={() => goToPage(page + 1)}
-                  className="text-mono text-xs tracking-[0.2em] uppercase disabled:opacity-20 hover:text-primary transition-colors"
-                >
-                  NEXT
-                </button>
-              </div>
-            )}
-          </>
-        )}
-      </div>
-      </div>
+              ) : items.length === 0 ? (
+                <div className="py-20 px-8 text-center rounded-none border border-black/10 bg-white">
+                  <p className="text-xs font-mono text-black/50 uppercase tracking-[0.2em] mb-4">
+                    Try another filter combo.
+                  </p>
+                  {activeFilterCount(filters) > 0 && (
+                    <button
+                      onClick={clearAll}
+                      className="rounded-none border border-black px-5 py-2 text-[11px] font-mono font-medium tracking-[0.18em] uppercase text-black hover:bg-black hover:text-white transition-colors cursor-pointer"
+                    >
+                      Clear filters
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <div className={gridClass}>
+                    {items.map((p) => (
+                      <motion.div
+                        key={p.slug}
+                        layout
+                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                      >
+                        <ProductTile product={p} sizeClass="w-full" />
+                      </motion.div>
+                    ))}
+                  </div>
+
+                  {totalPages > 1 && (
+                    <div className="mt-16 border-t border-black/10 pt-8 flex items-center justify-between">
+                      <button
+                        disabled={page === 1}
+                        onClick={() => goToPage(page - 1)}
+                        className="text-mono text-xs tracking-[0.2em] uppercase disabled:opacity-20 hover:opacity-60 transition-opacity cursor-pointer"
+                      >
+                        PREV
+                      </button>
+                      <div className="flex gap-4">
+                        {Array.from({ length: totalPages }).map((_, i) => (
+                          <button
+                            key={i}
+                            onClick={() => goToPage(i + 1)}
+                            aria-current={page === i + 1 ? "page" : undefined}
+                            className={`text-mono text-xs tracking-widest cursor-pointer ${page === i + 1 ? "text-black font-bold underline underline-offset-4" : "text-black/40 hover:text-black"}`}
+                          >
+                            {i + 1}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        disabled={page === totalPages}
+                        onClick={() => goToPage(page + 1)}
+                        className="text-mono text-xs tracking-[0.2em] uppercase disabled:opacity-20 hover:opacity-60 transition-opacity cursor-pointer"
+                      >
+                        NEXT
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

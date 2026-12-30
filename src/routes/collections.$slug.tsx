@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { PageBreadcrumb } from "@/components/ui/PageBreadcrumb";
 import { useScrollAnchor } from "@/hooks/useScrollAnchor";
 import { productsInCategory, listCategories } from "@/lib/catalog";
@@ -15,20 +16,36 @@ import {
   activeFilterCount,
   type Filters,
 } from "@/lib/productFilters";
-import { ProductCard } from "@/components/product/ProductCard";
+import { ProductTile } from "@/components/home/ProductTile";
 import { ProductFilterBar, ProductFilterSidebar, useFilterFacts, useSidebarOpen } from "@/components/product/ProductFilterBar";
 import { useSectionHeading } from "@/lib/sectionHeadings";
+import { useWebsiteSectionConfig } from "@/lib/websiteSections";
 import { preloadResponsive } from "@/lib/preload";
 import { responsiveImage } from "@/lib/image";
 import { buildMeta, buildLinks, SITE_URL, collectionJsonLd } from "@/lib/seo";
 
 const COL_DESC: Record<string, string> = {
-  men: "Shop men's streetwear from Studio Deny. Heavyweight tees, oversized hoodies, cargos, and outerwear — built for those who move different.",
-  women: "Shop women's streetwear from Studio Deny. Premium fabrics, raw silhouettes, and limited drops made for the streets.",
-  accessories: "Studio Deny accessories — caps, bags, and essentials that complete the fit without trying too hard.",
-  tops: "Shop all tops from Studio Deny. Graphic tees, shirts, and hoodies in heavyweight cotton with a structured, oversized cut.",
-  bottoms: "Cargos, joggers, and trousers from Studio Deny. Built for movement, styled for the streets.",
-  outerwear: "Studio Deny outerwear. Bombers, windbreakers, and jackets that outlast every season.",
+  men: "Heavyweight tees, oversized hoodies, cargos, and outerwear — built for those who move different.",
+  women: "Premium fabrics, raw silhouettes, and limited drops made for the streets.",
+  accessories: "Caps, chains, and essentials that complete the fit without trying too hard.",
+  tops: "Graphic tees, shirts, and hoodies in heavyweight cotton with a structured, oversized cut.",
+  bottoms: "Cargos, joggers, and trousers built for movement and styled for the streets.",
+  outerwear: "Bombers, windbreakers, and jackets that outlast every season.",
+};
+
+const FALLBACK_BANNERS: Record<string, string> = {
+  men: "/videos/studio-deny-1.mp4",
+  women: "/videos/studio-deny-2.mp4",
+  accessories: "/videos/studio-deny-3.mp4",
+};
+
+type GenderSplitConfig = {
+  cards: {
+    media_type: "image" | "video";
+    src: string;
+    label: string;
+    cta_href: string;
+  }[];
 };
 
 export const Route = createFileRoute("/collections/$slug")({
@@ -53,7 +70,8 @@ function CollectionPage() {
   const navigate = Route.useNavigate();
   const [items, setItems] = useState<Product[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [gridCols, setGridCols] = useState<2 | 4>(4);
+  const [gridCols, setGridCols] = useState<2 | 4 | 6>(4);
+  const [mobileCols, setMobileCols] = useState<1 | 2>(2);
   const [all, setAll] = useState<Category[]>([]);
   const [loyaltySettings, setLoyaltySettings] = useState(DEFAULT_LOYALTY_SETTINGS);
   const facts = useFilterFacts();
@@ -61,14 +79,16 @@ function CollectionPage() {
   const pageRef = useRef<HTMLElement>(null);
   useScrollAnchor(pageRef);
 
+  const { config: genderCfg } = useWebsiteSectionConfig<GenderSplitConfig>("gender_split", {
+    cards: [],
+  });
+
   useEffect(() => {
     let cancelled = false;
     setLoaded(false);
     productsInCategory(slug).then(async (r) => {
       if (cancelled) return;
       setItems(r);
-      // Hold the loading screen until the first screenful of photos is warm,
-      // so the grid arrives complete instead of filling in tile by tile.
       await preloadResponsive(
         r.slice(0, 12).map((item) =>
           responsiveImage(item.image, { maxWidth: 1280, sizes: "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" }),
@@ -87,7 +107,19 @@ function CollectionPage() {
     subtitle: COL_DESC[slug.toLowerCase()],
   });
 
-  // On a collection, the category filter picks one of its subcategories.
+  // Resolve full-bleed banner media from gender_split config or fallback video
+  const banner = useMemo(() => {
+    const key = slug.toLowerCase();
+    const card = genderCfg.cards.find(
+      (c) => c.label.toLowerCase().includes(key) || c.cta_href.toLowerCase().includes(key)
+    );
+    if (card?.src) return { src: card.src, type: card.media_type };
+    return {
+      src: FALLBACK_BANNERS[key] ?? "/videos/studio-deny-1.mp4",
+      type: "video" as const,
+    };
+  }, [genderCfg.cards, slug]);
+
   const filters = useMemo(() => filtersFromSearch(search), [search]);
   const options = useMemo(
     () => buildFilterOptions(items, facts, cat ? all : [], { scope: cat, curatedColors: loyaltySettings.filterColors }),
@@ -101,120 +133,168 @@ function CollectionPage() {
     navigate({ search: searchFromFilters({ ...filtersFromSearch({}), sort: filters.sort }), replace: true, resetScroll: false });
 
   const gridSwitcher = (
-    <div className="hidden sm:flex items-center rounded-full overflow-hidden border border-black/10 bg-white/80 backdrop-blur-sm h-9">
-      <button
-        type="button"
-        aria-label="2 columns view"
-        aria-pressed={gridCols === 2}
-        onClick={() => setGridCols(2)}
-        className={`px-3 h-full transition-colors ${gridCols === 2 ? "bg-zinc-950 text-white" : "text-zinc-500 hover:text-zinc-950"}`}
-      >
-        <div className="w-3.5 h-3.5 border border-current flex justify-between p-[1px]">
-          <div className="w-[5px] h-full bg-current" />
-          <div className="w-[5px] h-full bg-current" />
-        </div>
-      </button>
-      <button
-        type="button"
-        aria-label="4 columns view"
-        aria-pressed={gridCols === 4}
-        onClick={() => setGridCols(4)}
-        className={`px-3 h-full transition-colors border-l border-black/10 ${gridCols === 4 ? "bg-zinc-950 text-white" : "text-zinc-500 hover:text-zinc-950"}`}
-      >
-        <div className="w-3.5 h-3.5 grid grid-cols-2 gap-[1px] p-[1px]">
-          <div className="bg-current" />
-          <div className="bg-current" />
-          <div className="bg-current" />
-          <div className="bg-current" />
-        </div>
-      </button>
-    </div>
+    <>
+      <div className="flex md:hidden items-center gap-2" role="group" aria-label="Grid columns">
+        {([1, 2] as const).map((cols) => {
+          const active = mobileCols === cols;
+          return (
+            <button
+              key={cols}
+              type="button"
+              onClick={() => setMobileCols(cols)}
+              aria-label={`${cols} column${cols > 1 ? "s" : ""}`}
+              aria-pressed={active}
+              className={`p-1 transition-colors cursor-pointer ${
+                active ? "text-black" : "text-black/25 hover:text-black/65"
+              }`}
+            >
+              <span className="flex items-center gap-[1.5px] h-3">
+                {Array.from({ length: cols }).map((_, idx) => (
+                  <span key={idx} className={`${cols === 1 ? "w-[4px]" : "w-[2px]"} h-full bg-current block`} />
+                ))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="hidden md:flex items-center gap-2" role="group" aria-label="Grid columns">
+        {([2, 4, 6] as const).map((cols) => {
+          const active = gridCols === cols;
+          return (
+            <button
+              key={cols}
+              type="button"
+              onClick={() => setGridCols(cols)}
+              aria-label={`${cols} columns`}
+              aria-pressed={active}
+              className={`p-1 transition-colors cursor-pointer ${
+                active ? "text-black" : "text-black/25 hover:text-black/65"
+              }`}
+            >
+              <span className="flex items-center gap-[1.5px] h-3">
+                {Array.from({ length: cols }).map((_, idx) => (
+                  <span key={idx} className="w-[2px] h-full bg-current block" />
+                ))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </>
   );
 
-  const gridClass = `grid gap-x-2.5 gap-y-7 sm:gap-x-3.5 sm:gap-y-10 ${gridCols === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"}`;
+  const gridClass = `grid ${mobileCols === 1 ? "grid-cols-1" : "grid-cols-2"} ${
+    gridCols === 2 ? "md:grid-cols-2" : gridCols === 6 ? "md:grid-cols-6" : "md:grid-cols-4"
+  } gap-1.5 sm:gap-2`;
 
   return (
-    <section ref={pageRef} className="px-4 sm:px-8 lg:px-14 pt-6 md:pt-10 pb-20 max-w-[1680px] mx-auto">
-      <div className="mb-5 flex justify-center md:justify-start">
-        <PageBreadcrumb items={[{ label: "Shop", to: "/shop" }, { label: title }]} />
-      </div>
-      {/* Minimal Editorial Collection Header */}
-      <header className="mb-8 md:mb-10 max-w-2xl mx-auto text-center">
-        <div className="text-mono text-[10px] tracking-[0.28em] text-zinc-500 uppercase mb-2">
-          {collectionHeading.eyebrow || "COLLECTION"}
-        </div>
-        <h1
-          className="font-medium tracking-[-0.025em] text-zinc-950 uppercase"
-          style={{ fontSize: "clamp(1.75rem, 3vw, 2.5rem)", lineHeight: 1.08 }}
-        >
-          {title}
-        </h1>
-        {collectionHeading.subtitle && (
-          <p className="mt-3 text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-lg mx-auto font-normal">
-            {collectionHeading.subtitle}
-          </p>
+    <section ref={pageRef} className="bg-white min-h-screen">
+      {/* Full-Bleed Category Banner Hero */}
+      <div className="dark-section relative w-full h-[46svh] sm:h-[58svh] min-h-[320px] overflow-hidden bg-black">
+        {banner.type === "video" ? (
+          <video
+            key={banner.src}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover"
+          >
+            <source src={banner.src} type="video/mp4" />
+          </video>
+        ) : (
+          <img
+            {...responsiveImage(banner.src, { maxWidth: 2560, sizes: "100vw" })}
+            alt={title}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
         )}
-      </header>
-
-      <div className="md:flex md:items-start md:gap-6">
-        <ProductFilterSidebar
-          open={sidebarOpen}
-          filters={filters}
-          options={options}
-          onChange={setFilters}
-          onClear={clearAll}
-          allCategoriesLabel={`ALL ${title}`}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/15"
         />
-        <div className="min-w-0 flex-1">
-          <ProductFilterBar
-            sidebar
-            sidebarOpen={sidebarOpen}
-            onToggleSidebar={toggleSidebar}
+
+        <div className="relative z-10 h-full flex flex-col justify-end px-4 sm:px-8 lg:px-14 pb-8 sm:pb-12 text-white">
+          <div className="mb-3">
+            <PageBreadcrumb variant="dark" items={[{ label: "Shop", to: "/shop" }, { label: title }]} />
+          </div>
+          <h1
+            style={{ fontFamily: "'Helvetica Neue', 'Inter', system-ui, sans-serif" }}
+            className="font-bold uppercase tracking-[-0.045em] leading-[0.95] text-white"
+          >
+            <span className="text-4xl sm:text-5xl lg:text-6xl block">{title}</span>
+          </h1>
+          {collectionHeading.subtitle && (
+            <p className="mt-2.5 text-xs sm:text-sm text-white/80 leading-relaxed max-w-lg font-normal">
+              {collectionHeading.subtitle}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Sharp Product Grid + Sidebar Filters */}
+      <div className="px-3 sm:px-5 lg:px-8 pt-6 sm:pt-8 pb-20">
+        <div className="md:flex md:items-start md:gap-6">
+          <ProductFilterSidebar
+            open={sidebarOpen}
             filters={filters}
             options={options}
             onChange={setFilters}
             onClear={clearAll}
-            resultCount={filtered.length}
             allCategoriesLabel={`ALL ${title}`}
-            trailing={gridSwitcher}
           />
+          <div className="min-w-0 flex-1">
+            <ProductFilterBar
+              sidebar
+              sidebarOpen={sidebarOpen}
+              onToggleSidebar={toggleSidebar}
+              filters={filters}
+              options={options}
+              onChange={setFilters}
+              onClear={clearAll}
+              resultCount={filtered.length}
+              allCategoriesLabel={`ALL ${title}`}
+              trailing={gridSwitcher}
+            />
 
-          <div className="mt-7">
-            {!loaded ? (
-              <div className={gridClass}>
-                {Array.from({ length: 8 }).map((_, i) => (
-                  <div key={i}>
-                    <div className="aspect-[3/4] rounded-2xl media-shimmer" />
-                    <div className="mt-2.5 h-8 rounded bg-black/[0.04]" />
-                  </div>
-                ))}
-              </div>
-            ) : filtered.length === 0 ? (
-              <div className="py-20 px-8 text-center rounded-2xl bg-white/60 border border-black/8">
-                <p className="text-xs font-mono text-zinc-500 uppercase tracking-[0.2em] mb-4">
-                  {items.length === 0 ? "Nothing in this collection yet." : "No products match these filters."}
-                </p>
-                {activeFilterCount(filters) > 0 && (
-                  <button
-                    onClick={clearAll}
-                    className="cta cta-secondary rounded-full border border-zinc-950 px-5 py-2 text-mono text-[11px] font-medium tracking-[0.18em] uppercase text-zinc-950 hover:bg-zinc-950 hover:text-white transition-colors"
-                  >
-                    CLEAR FILTERS
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div className={gridClass}>
-                {filtered.map((p, i) => (
-                  <ProductCard
-                    key={p.slug}
-                    product={p}
-                    priority={i < 4}
-                    imageSizes={gridCols === 2 ? "(min-width: 640px) 50vw, 100vw" : undefined}
-                  />
-                ))}
-              </div>
-            )}
+            <div className="mt-5">
+              {!loaded ? (
+                <div className={gridClass}>
+                  {Array.from({ length: 8 }).map((_, i) => (
+                    <div key={i}>
+                      <div className="aspect-[3/4] rounded-none bg-zinc-100 animate-pulse" />
+                      <div className="mt-2 h-7" />
+                    </div>
+                  ))}
+                </div>
+              ) : filtered.length === 0 ? (
+                <div className="py-20 px-8 text-center rounded-none border border-black/10 bg-white">
+                  <p className="text-xs font-mono text-black/50 uppercase tracking-[0.2em] mb-4">
+                    {items.length === 0 ? "Nothing in this collection yet." : "No products match these filters."}
+                  </p>
+                  {activeFilterCount(filters) > 0 && (
+                    <button
+                      onClick={clearAll}
+                      className="rounded-none border border-black px-5 py-2 text-[11px] font-mono font-medium tracking-[0.18em] uppercase text-black hover:bg-black hover:text-white transition-colors cursor-pointer"
+                    >
+                      Clear filters
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className={gridClass}>
+                  {filtered.map((p) => (
+                    <motion.div
+                      key={p.slug}
+                      layout
+                      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <ProductTile product={p} sizeClass="w-full" />
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
